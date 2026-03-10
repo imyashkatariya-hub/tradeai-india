@@ -171,6 +171,15 @@ export function getUserById(id: string) {
   return d.prepare('SELECT * FROM users WHERE id = ?').get(id) as Record<string, unknown> | undefined;
 }
 
+export function resetUserPassword(email: string, newPassword: string): boolean {
+  const d = getDb();
+  const user = d.prepare('SELECT id FROM users WHERE email = ?').get(email) as { id: string } | undefined;
+  if (!user) return false;
+  const hashedPassword = bcrypt.hashSync(newPassword, 10);
+  d.prepare('UPDATE users SET password = ? WHERE email = ?').run(hashedPassword, email);
+  return true;
+}
+
 export function verifyPassword(password: string, hash: string) {
   return bcrypt.compareSync(password, hash);
 }
