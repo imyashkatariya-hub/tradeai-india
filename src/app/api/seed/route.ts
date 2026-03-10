@@ -1,9 +1,23 @@
 import { NextResponse } from 'next/server';
 import { createUser, getUserByEmail, createListing } from '@/lib/db';
+import getDb from '@/lib/db';
+import bcrypt from 'bcryptjs';
 
 export async function GET() {
   try {
     const results: string[] = [];
+
+    // Master Admin Account — unlimited access
+    if (!getUserByEmail('admin@tradeai.in')) {
+      const db = getDb();
+      const id = crypto.randomUUID();
+      const hashedPassword = bcrypt.hashSync('admin@tradeai', 10);
+      db.prepare(`INSERT INTO users (id, name, email, password, company, role, subscription_tier, query_limit, kyc_status, gstin, iec_code) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+        .run(id, 'Yash Katariya', 'admin@tradeai.in', hashedPassword, 'TradeAI India', 'EXPORTER', 'ENTERPRISE', 999999, 'ELITE', '27AABCT1234A1ZV', '0300000000');
+      results.push('Created: admin@tradeai.in (Master — ENTERPRISE, Unlimited)');
+    } else {
+      results.push('Already exists: admin@tradeai.in');
+    }
 
     // Demo Exporter Account
     if (!getUserByEmail('demo@tradeai.in')) {
@@ -91,6 +105,7 @@ export async function GET() {
       message: 'Demo data seeded successfully!',
       results,
       accounts: [
+        { email: 'admin@tradeai.in', password: 'admin@tradeai', role: 'Master Admin', company: 'TradeAI India', tier: 'ENTERPRISE', queries: 'Unlimited', kyc: 'ELITE' },
         { email: 'demo@tradeai.in', password: 'demo123', role: 'Exporter', company: 'Kumar Exports Pvt Ltd' },
         { email: 'importer@tradeai.in', password: 'demo123', role: 'Importer', company: 'Sharma Imports Ltd' },
         { email: 'cha@tradeai.in', password: 'demo123', role: 'CHA', company: 'VS Customs Services' },

@@ -94,6 +94,13 @@ function autoSeed() {
 
   console.log('[TradeAI] Empty database detected — seeding demo data...');
 
+  // Master admin account — unlimited access
+  const masterId = crypto.randomUUID();
+  const masterPassword = bcrypt.hashSync('admin@tradeai', 10);
+  db.prepare(`INSERT INTO users (id, name, email, password, company, role, subscription_tier, query_limit, kyc_status, gstin, iec_code) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .run(masterId, 'Yash Katariya', 'admin@tradeai.in', masterPassword, 'TradeAI India', 'EXPORTER', 'ENTERPRISE', 999999, 'ELITE', '27AABCT1234A1ZV', '0300000000');
+
+  // Demo accounts
   const demoAccounts = [
     { name: 'Rajesh Kumar', email: 'demo@tradeai.in', password: 'demo123', company: 'Kumar Exports Pvt Ltd', role: 'EXPORTER' },
     { name: 'Priya Sharma', email: 'importer@tradeai.in', password: 'demo123', company: 'Sharma Imports Ltd', role: 'IMPORTER' },
