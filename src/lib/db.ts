@@ -83,6 +83,60 @@ function initDb() {
       FOREIGN KEY (listing_id) REFERENCES marketplace_listings(id)
     );
   `);
+
+  // Auto-seed demo accounts if database is empty (for fresh deployments)
+  autoSeed();
+}
+
+function autoSeed() {
+  const userCount = db.prepare('SELECT COUNT(*) as count FROM users').get() as { count: number };
+  if (userCount.count > 0) return; // Already seeded
+
+  console.log('[TradeAI] Empty database detected — seeding demo data...');
+
+  const demoAccounts = [
+    { name: 'Rajesh Kumar', email: 'demo@tradeai.in', password: 'demo123', company: 'Kumar Exports Pvt Ltd', role: 'EXPORTER' },
+    { name: 'Priya Sharma', email: 'importer@tradeai.in', password: 'demo123', company: 'Sharma Imports Ltd', role: 'IMPORTER' },
+    { name: 'Vikram Singh', email: 'cha@tradeai.in', password: 'demo123', company: 'VS Customs Services', role: 'CHA' },
+  ];
+
+  for (const acc of demoAccounts) {
+    const id = crypto.randomUUID();
+    const hashedPassword = bcrypt.hashSync(acc.password, 10);
+    db.prepare(`INSERT INTO users (id, name, email, password, company, role, subscription_tier, query_limit) VALUES (?, ?, ?, ?, ?, ?, 'FREE', 10)`)
+      .run(id, acc.name, acc.email, hashedPassword, acc.company, acc.role);
+  }
+
+  // Sample marketplace listings
+  const exporter = db.prepare('SELECT id FROM users WHERE email = ?').get('demo@tradeai.in') as { id: string } | undefined;
+  const importer = db.prepare('SELECT id FROM users WHERE email = ?').get('importer@tradeai.in') as { id: string } | undefined;
+
+  if (exporter) {
+    const sellListings = [
+      { product: 'Basmati Rice 1121 Sella', hsCode: '1006.30.90', quantity: '50 MT', price: '1250', currency: 'USD', country: 'India', description: 'Premium quality 1121 Sella Basmati Rice. Length: 8.35mm+. Moisture: 12% max. Sortex clean.' },
+      { product: 'Cotton Bed Sheets (King Size)', hsCode: '6302.21.00', quantity: '10,000 pieces', price: '8.50', currency: 'USD', country: 'India', description: '100% cotton bed sheets, 300 TC, King size. OEKO-TEX certified.' },
+      { product: 'Hand-knotted Wool Carpets', hsCode: '5701.10.00', quantity: '500 pieces', price: '120', currency: 'USD', country: 'India', description: 'Traditional Kashmiri hand-knotted wool carpets. 6x9 ft. 200 knots per sq inch.' },
+      { product: 'Organic Turmeric Powder', hsCode: '0910.30.10', quantity: '20 MT', price: '2800', currency: 'USD', country: 'India', description: 'USDA Organic certified turmeric powder. Curcumin 3%+. From Erode, Tamil Nadu.' },
+    ];
+    for (const l of sellListings) {
+      db.prepare(`INSERT INTO marketplace_listings (id, user_id, type, product, hs_code, quantity, price, currency, country, description) VALUES (?, ?, 'SELL', ?, ?, ?, ?, ?, ?, ?)`)
+        .run(crypto.randomUUID(), exporter.id, l.product, l.hsCode, l.quantity, l.price, l.currency, l.country, l.description);
+    }
+  }
+
+  if (importer) {
+    const buyListings = [
+      { product: 'Solar Panels (Mono PERC)', hsCode: '8541.40.00', quantity: '5000 units', price: '0.22', currency: 'USD', country: 'China', description: '550W mono PERC solar panels. Tier 1 brands preferred. BIS certification needed.' },
+      { product: 'CNC Machine Parts', hsCode: '8466.93.00', quantity: '200 sets', price: '450', currency: 'USD', country: 'Germany', description: 'Precision CNC machine spare parts. ISO 9001 certified suppliers only.' },
+      { product: 'Crude Palm Oil (CPO)', hsCode: '1511.10.00', quantity: '1000 MT', price: '850', currency: 'USD', country: 'Malaysia', description: 'Crude palm oil in flexi-bags. FFA max 5%. CFR Kandla port.' },
+    ];
+    for (const l of buyListings) {
+      db.prepare(`INSERT INTO marketplace_listings (id, user_id, type, product, hs_code, quantity, price, currency, country, description) VALUES (?, ?, 'BUY', ?, ?, ?, ?, ?, ?, ?)`)
+        .run(crypto.randomUUID(), importer.id, l.product, l.hsCode, l.quantity, l.price, l.currency, l.country, l.description);
+    }
+  }
+
+  console.log('[TradeAI] Demo data seeded successfully! 3 accounts + 7 listings created.');
 }
 
 export function createUser(name: string, email: string, password: string, company?: string, role?: string) {

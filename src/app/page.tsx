@@ -474,16 +474,27 @@ export default function LandingPage() {
           <div>
             <h4 className="font-heading font-bold text-white-off mb-4">Company</h4>
             <ul className="space-y-2">
-              {['About Us', 'Pricing', 'Blog', 'Careers', 'Contact'].map(t => (
-                <li key={t}><span className="text-gray-text text-sm hover:text-white-off transition-colors cursor-pointer">{t}</span></li>
+              {[
+                { label: 'About Us', href: '/about' },
+                { label: 'Pricing', href: '/pricing' },
+                { label: 'Blog', href: '/blog' },
+                { label: 'Careers', href: '/careers' },
+                { label: 'Contact', href: '/contact' },
+              ].map(t => (
+                <li key={t.label}><Link href={t.href} className="text-gray-text text-sm hover:text-white-off transition-colors">{t.label}</Link></li>
               ))}
             </ul>
           </div>
           <div>
             <h4 className="font-heading font-bold text-white-off mb-4">Legal</h4>
             <ul className="space-y-2">
-              {['Terms of Service', 'Privacy Policy', 'Disclaimer', 'Refund Policy'].map(t => (
-                <li key={t}><span className="text-gray-text text-sm hover:text-white-off transition-colors cursor-pointer">{t}</span></li>
+              {[
+                { label: 'Terms of Service', href: '/terms' },
+                { label: 'Privacy Policy', href: '/privacy' },
+                { label: 'Disclaimer', href: '/disclaimer' },
+                { label: 'Refund Policy', href: '/refund' },
+              ].map(t => (
+                <li key={t.label}><Link href={t.href} className="text-gray-text text-sm hover:text-white-off transition-colors">{t.label}</Link></li>
               ))}
             </ul>
           </div>
