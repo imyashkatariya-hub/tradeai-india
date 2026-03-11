@@ -7,10 +7,10 @@ export async function GET() {
   try {
     const results: string[] = [];
 
-    // Master Admin Account — unlimited access
+    // Master Admin Account — unlimited access (FIXED ID for persistent sessions)
     if (!getUserByEmail('admin@tradeai.in')) {
       const db = getDb();
-      const id = crypto.randomUUID();
+      const id = 'master-admin-tradeai-permanent-id';
       const hashedPassword = bcrypt.hashSync('admin@tradeai', 10);
       db.prepare(`INSERT INTO users (id, name, email, password, company, role, subscription_tier, query_limit, kyc_status, gstin, iec_code) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
         .run(id, 'Yash Katariya', 'admin@tradeai.in', hashedPassword, 'TradeAI India', 'EXPORTER', 'ENTERPRISE', 999999, 'ELITE', '27AABCT1234A1ZV', '0300000000');
