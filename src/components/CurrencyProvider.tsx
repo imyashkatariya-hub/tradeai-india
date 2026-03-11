@@ -9,6 +9,8 @@ interface CurrencyContextType {
   setCurrency: (code: string) => void;
   rates: Record<string, number> | null;
   ratesLoading: boolean;
+  ratesUpdatedAt: string | null;
+  ratesSource: string | null;
   convert: (amount: number, from: string, to: string) => number;
   formatInCurrency: (amountInINR: number) => string;
 }
@@ -19,6 +21,8 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
   const [currency, setCurrencyState] = useState<string>(DEFAULT_CURRENCY);
   const [rates, setRates] = useState<Record<string, number> | null>(null);
   const [ratesLoading, setRatesLoading] = useState(true);
+  const [ratesUpdatedAt, setRatesUpdatedAt] = useState<string | null>(null);
+  const [ratesSource, setRatesSource] = useState<string | null>(null);
 
   // Load saved preference
   useEffect(() => {
@@ -33,14 +37,18 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
         const res = await fetch('/api/exchange-rates');
         const data = await res.json();
         setRates(data.rates);
+        setRatesUpdatedAt(data.cachedAt);
+        setRatesSource(data.source || null);
       } catch {
-        setRates({ INR: 1, USD: 83.5, EUR: 91.0, GBP: 106.0, AED: 22.7, JPY: 0.56, CNY: 11.5 });
+        setRates({ INR: 1, USD: 85.5, EUR: 92.0, GBP: 108.0, AED: 23.3, JPY: 0.57, CNY: 11.8 });
+        setRatesUpdatedAt(null);
       } finally {
         setRatesLoading(false);
       }
     }
     fetchRates();
-    const interval = setInterval(fetchRates, 60 * 60 * 1000);
+    // Refresh every 30 minutes to stay current
+    const interval = setInterval(fetchRates, 30 * 60 * 1000);
     return () => clearInterval(interval);
   }, []);
 
@@ -71,7 +79,8 @@ export function CurrencyProvider({ children }: { children: React.ReactNode }) {
   return (
     <CurrencyContext.Provider value={{
       currency, currencyInfo, setCurrency,
-      rates, ratesLoading, convert, formatInCurrency,
+      rates, ratesLoading, ratesUpdatedAt, ratesSource,
+      convert, formatInCurrency,
     }}>
       {children}
     </CurrencyContext.Provider>

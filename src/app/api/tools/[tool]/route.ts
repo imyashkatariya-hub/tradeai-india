@@ -5,6 +5,45 @@ import { queryTool, TOOL_PROMPTS, AIServiceError } from '@/lib/anthropic';
 import { incrementQueryCount, getUserQueryCount, logQuery } from '@/lib/db';
 import { getDemoResponse } from '@/lib/demo-responses';
 
+// Tools that need live exchange rates injected
+const RATE_SENSITIVE_TOOLS = ['duty-calculator', 'landed-cost', 'freight-predictor', 'trade-finance'];
+
+async function getLiveRates(): Promise<Record<string, number> | null> {
+  try {
+    const baseUrl = process.env.NEXTAUTH_URL || 'http://localhost:3000';
+    const res = await fetch(`${baseUrl}/api/exchange-rates`, { cache: 'no-store' });
+    if (res.ok) {
+      const data = await res.json();
+      return data.rates;
+    }
+  } catch {
+    // If internal fetch fails, try external API directly
+    try {
+      const res = await fetch('https://open.er-api.com/v6/latest/INR', { cache: 'no-store' });
+      if (res.ok) {
+        const data = await res.json();
+        const allRates = data.rates as Record<string, number>;
+        const ratesToINR: Record<string, number> = { INR: 1 };
+        for (const code of ['USD', 'EUR', 'GBP', 'AED', 'JPY', 'CNY', 'SAR']) {
+          if (allRates[code]) ratesToINR[code] = Math.round((1 / allRates[code]) * 100) / 100;
+        }
+        return ratesToINR;
+      }
+    } catch {}
+  }
+  return null;
+}
+
+function buildRateInjection(rates: Record<string, number>): string {
+  const today = new Date().toISOString().split('T')[0];
+  const lines = Object.entries(rates)
+    .filter(([code]) => code !== 'INR')
+    .map(([code, rate]) => `  1 ${code} = ₹${rate}`)
+    .join('\n');
+
+  return `\n\n📊 LIVE EXCHANGE RATES (as of ${today} — use these EXACT rates for ALL calculations):\n${lines}\n\n⚠️ IMPORTANT: You MUST use the exchange rates provided above for all currency conversions. Do NOT use your own estimated rates. These are live market rates.`;
+}
+
 export async function POST(req: Request, { params }: { params: Promise<{ tool: string }> }) {
   try {
     const session = await getServerSession(authOptions);
@@ -26,9 +65,17 @@ export async function POST(req: Request, { params }: { params: Promise<{ tool: s
       }, { status: 429 });
     }
 
-    const systemPrompt = TOOL_PROMPTS[tool];
+    let systemPrompt = TOOL_PROMPTS[tool];
     if (!systemPrompt) {
       return NextResponse.json({ error: 'Tool not found', errorCode: 'TOOL_NOT_FOUND' }, { status: 404 });
+    }
+
+    // Inject live exchange rates for calculation tools
+    if (RATE_SENSITIVE_TOOLS.includes(tool)) {
+      const rates = await getLiveRates();
+      if (rates) {
+        systemPrompt += buildRateInjection(rates);
+      }
     }
 
     const body = await req.json();
@@ -99,15 +146,15 @@ function estimateConfidence(tool: string): string {
 function getDataSource(tool: string): string {
   const sources: Record<string, string> = {
     'hs-code': 'DGFT ITC-HS Schedule, CBIC Custom Tariff',
-    'duty-calculator': 'CBIC Custom Tariff, CBIC Notifications',
+    'duty-calculator': 'CBIC Custom Tariff, CBIC Notifications, Live Exchange Rates',
     'document-checker': 'CBIC Document Rules, Incoterms 2020',
-    'landed-cost': 'CBIC Tariff, RBI Exchange Rates',
+    'landed-cost': 'CBIC Tariff, Live Exchange Rates (RBI Reference)',
     'sanctions-checker': 'OFAC, UN, EU, India MEA Lists',
-    'freight-predictor': 'Drewry WCI, Market Data',
+    'freight-predictor': 'Drewry WCI, Market Data, Live Exchange Rates',
     'buyer-finder': 'Trade Data, Market Intelligence',
     'packaging-compliance': 'FDA, EUR-Lex, Country Regulations',
     'trade-intelligence': 'UN Comtrade, ITC Trade Map',
-    'trade-finance': 'RBI FEMA Guidelines, Banking Regulations',
+    'trade-finance': 'RBI FEMA Guidelines, Banking Regulations, Live Rates',
   };
   return sources[tool] || 'TradeAI India Database';
 }

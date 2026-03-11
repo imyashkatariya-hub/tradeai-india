@@ -2,19 +2,30 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { ChevronDown, RefreshCw } from 'lucide-react';
+import { ChevronDown, RefreshCw, Wifi } from 'lucide-react';
 import { useCurrency } from './CurrencyProvider';
 import { SUPPORTED_CURRENCIES } from '@/lib/currency';
 
 export default function CurrencySelector() {
   const [open, setOpen] = useState(false);
-  const { currency, currencyInfo, setCurrency, rates, ratesLoading } = useCurrency();
+  const { currency, currencyInfo, setCurrency, rates, ratesLoading, ratesUpdatedAt } = useCurrency();
 
   const rateDisplay = rates && currency !== 'INR'
-    ? `1 ${currency} = ₹${rates[currency]?.toFixed(1)}`
+    ? `1 ${currency} = ₹${rates[currency]?.toFixed(2)}`
     : rates
-      ? `1 USD = ₹${rates['USD']?.toFixed(1)}`
+      ? `1 USD = ₹${rates['USD']?.toFixed(2)}`
       : null;
+
+  // Format "last updated" time
+  const getTimeAgo = (isoDate: string | null) => {
+    if (!isoDate) return null;
+    const diff = Date.now() - new Date(isoDate).getTime();
+    const mins = Math.floor(diff / 60000);
+    if (mins < 1) return 'Just now';
+    if (mins < 60) return `${mins}m ago`;
+    const hrs = Math.floor(mins / 60);
+    return `${hrs}h ago`;
+  };
 
   return (
     <div className="relative">
@@ -28,6 +39,9 @@ export default function CurrencySelector() {
           <span className="hidden md:inline text-xs text-gray-text ml-0.5">{rateDisplay}</span>
         )}
         {ratesLoading && <RefreshCw size={12} className="animate-spin text-gray-text" />}
+        {!ratesLoading && rates && (
+          <Wifi size={10} className="text-green-light hidden md:inline" />
+        )}
         <ChevronDown size={12} className={`transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
       </button>
 
@@ -40,10 +54,18 @@ export default function CurrencySelector() {
               animate={{ opacity: 1, y: 0, scale: 1 }}
               exit={{ opacity: 0, y: -8, scale: 0.95 }}
               transition={{ duration: 0.15 }}
-              className="absolute right-0 mt-2 w-56 glass rounded-xl shadow-2xl shadow-black/30 py-2 z-20"
+              className="absolute right-0 mt-2 w-60 glass rounded-xl shadow-2xl shadow-black/30 py-2 z-20"
             >
               <div className="px-3 py-2 border-b border-white/8">
-                <p className="text-gray-text text-[10px] font-bold uppercase tracking-widest">Currency</p>
+                <div className="flex items-center justify-between">
+                  <p className="text-gray-text text-[10px] font-bold uppercase tracking-widest">Live Rates</p>
+                  {ratesUpdatedAt && (
+                    <span className="flex items-center gap-1 text-[10px] text-green-light">
+                      <span className="w-1.5 h-1.5 bg-green-light rounded-full" style={{ animation: 'pulse-dot 2s infinite' }} />
+                      {getTimeAgo(ratesUpdatedAt)}
+                    </span>
+                  )}
+                </div>
               </div>
               {SUPPORTED_CURRENCIES.map((c) => (
                 <button
@@ -58,11 +80,14 @@ export default function CurrencySelector() {
                   <span className="text-base w-6 text-center">{c.flag}</span>
                   <span className="font-medium">{c.code}</span>
                   <span className="text-xs text-gray-text/60">{c.symbol}</span>
-                  {rates && c.code !== 'INR' && (
-                    <span className="ml-auto text-xs text-gray-text/50">₹{rates[c.code]?.toFixed(1)}</span>
+                  {rates && c.code !== 'INR' && rates[c.code] && (
+                    <span className="ml-auto text-xs text-gray-text/50">₹{rates[c.code].toFixed(2)}</span>
                   )}
                 </button>
               ))}
+              <div className="px-3 pt-2 pb-1 border-t border-white/8 mt-1">
+                <p className="text-[9px] text-gray-text/40 text-center">Rates refresh every 30 min</p>
+              </div>
             </motion.div>
           </>
         )}
