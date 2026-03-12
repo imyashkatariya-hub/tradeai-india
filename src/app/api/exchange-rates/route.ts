@@ -7,33 +7,29 @@ interface CachedRates {
 }
 
 let cachedRates: CachedRates | null = null;
-const CACHE_DURATION = 30 * 60 * 1000; // 30 minutes (refreshes 2x/hour)
+const CACHE_DURATION = 10 * 60 * 1000; // 10 minutes — refresh 6x/hour for fresher rates
 
-export async function GET() {
+// Shared function to fetch rates directly (used by both this route AND tools API)
+export async function fetchLiveRates(): Promise<{ rates: Record<string, number>; source: string } | null> {
   const now = Date.now();
 
-  // Return cached rates if fresh
+  // Return cached if fresh
   if (cachedRates && (now - cachedRates.timestamp) < CACHE_DURATION) {
-    return NextResponse.json({
-      rates: cachedRates.rates,
-      cachedAt: new Date(cachedRates.timestamp).toISOString(),
-      fresh: false,
-      source: cachedRates.source,
-    });
+    return { rates: cachedRates.rates, source: cachedRates.source };
   }
 
-  // Try primary API: open.er-api.com (supports ALL currencies including AED)
+  // Try primary API: open.er-api.com
   try {
-    const res = await fetch('https://open.er-api.com/v6/latest/INR', { cache: 'no-store' });
-
-    if (!res.ok) throw new Error(`er-api returned ${res.status}`);
+    const res = await fetch('https://open.er-api.com/v6/latest/INR', {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) throw new Error(`er-api ${res.status}`);
 
     const data = await res.json();
     const allRates = data.rates as Record<string, number>;
-
-    // Convert to "1 foreign = X INR" format
     const ratesToINR: Record<string, number> = { INR: 1 };
-    const needed = ['USD', 'EUR', 'GBP', 'AED', 'JPY', 'CNY', 'SAR', 'AUD', 'CAD', 'SGD'];
+    const needed = ['USD', 'EUR', 'GBP', 'AED', 'JPY', 'CNY', 'SAR', 'AUD', 'CAD', 'SGD', 'THB', 'MYR', 'KRW', 'BDT', 'LKR'];
 
     for (const code of needed) {
       if (allRates[code]) {
@@ -41,70 +37,94 @@ export async function GET() {
       }
     }
 
-    cachedRates = { rates: ratesToINR, timestamp: now, source: 'er-api' };
-
-    return NextResponse.json({
-      rates: ratesToINR,
-      cachedAt: new Date(now).toISOString(),
-      fresh: true,
-      source: 'er-api',
-    });
+    cachedRates = { rates: ratesToINR, timestamp: now, source: 'open.er-api.com' };
+    return { rates: ratesToINR, source: 'open.er-api.com' };
   } catch (err) {
     console.error('[ExchangeRates] Primary API failed:', err);
   }
 
-  // Try backup API: Frankfurter (doesn't support AED, SAR)
+  // Try backup: fawazahmed0 currency-api on CDN (very reliable, free, open-source)
   try {
-    const res = await fetch(
-      'https://api.frankfurter.app/latest?from=INR&to=USD,EUR,GBP,JPY,CNY',
-      { cache: 'no-store' }
-    );
+    const res = await fetch('https://cdn.jsdelivr.net/npm/@fawazahmed0/currency-api@latest/v1/currencies/inr.json', {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) throw new Error(`currency-api CDN ${res.status}`);
 
-    if (!res.ok) throw new Error(`Frankfurter returned ${res.status}`);
+    const data = await res.json();
+    const inrRates = data.inr as Record<string, number>;
+    const ratesToINR: Record<string, number> = { INR: 1 };
+    const codeMap: Record<string, string> = {
+      usd: 'USD', eur: 'EUR', gbp: 'GBP', aed: 'AED', jpy: 'JPY',
+      cny: 'CNY', sar: 'SAR', aud: 'AUD', cad: 'CAD', sgd: 'SGD',
+      thb: 'THB', myr: 'MYR', krw: 'KRW', bdt: 'BDT', lkr: 'LKR',
+    };
+
+    for (const [lower, upper] of Object.entries(codeMap)) {
+      if (inrRates[lower]) {
+        ratesToINR[upper] = Math.round((1 / inrRates[lower]) * 100) / 100;
+      }
+    }
+
+    cachedRates = { rates: ratesToINR, timestamp: now, source: 'currency-api-cdn' };
+    return { rates: ratesToINR, source: 'currency-api-cdn' };
+  } catch (err) {
+    console.error('[ExchangeRates] CDN API failed:', err);
+  }
+
+  // Try third backup: Frankfurter
+  try {
+    const res = await fetch('https://api.frankfurter.app/latest?from=INR&to=USD,EUR,GBP,JPY,CNY,AUD,CAD,SGD', {
+      cache: 'no-store',
+      signal: AbortSignal.timeout(8000),
+    });
+    if (!res.ok) throw new Error(`Frankfurter ${res.status}`);
 
     const data = await res.json();
     const ratesFromINR = data.rates as Record<string, number>;
-
     const ratesToINR: Record<string, number> = { INR: 1 };
     for (const [code, rate] of Object.entries(ratesFromINR)) {
       ratesToINR[code] = Math.round((1 / (rate as number)) * 100) / 100;
     }
 
-    // Calculate AED & SAR cross-rates via USD (pegged currencies)
+    // Cross-rates for AED & SAR via USD peg
     if (ratesToINR['USD']) {
       ratesToINR['AED'] = Math.round((ratesToINR['USD'] / 3.6725) * 100) / 100;
       ratesToINR['SAR'] = Math.round((ratesToINR['USD'] / 3.75) * 100) / 100;
     }
 
     cachedRates = { rates: ratesToINR, timestamp: now, source: 'frankfurter' };
-
-    return NextResponse.json({
-      rates: ratesToINR,
-      cachedAt: new Date(now).toISOString(),
-      fresh: true,
-      source: 'frankfurter',
-    });
+    return { rates: ratesToINR, source: 'frankfurter' };
   } catch (err) {
-    console.error('[ExchangeRates] Backup API also failed:', err);
+    console.error('[ExchangeRates] Frankfurter API failed:', err);
   }
 
-  // Stale cache fallback
+  // Return stale cache if available
   if (cachedRates) {
+    return { rates: cachedRates.rates, source: `${cachedRates.source} (stale)` };
+  }
+
+  return null;
+}
+
+export async function GET() {
+  const result = await fetchLiveRates();
+
+  if (result) {
     return NextResponse.json({
-      rates: cachedRates.rates,
-      cachedAt: new Date(cachedRates.timestamp).toISOString(),
-      fresh: false,
-      stale: true,
-      source: cachedRates.source,
+      rates: result.rates,
+      cachedAt: new Date().toISOString(),
+      fresh: true,
+      source: result.source,
     });
   }
 
-  // Hardcoded fallback (last resort)
+  // Absolute last resort — hardcoded rates
   return NextResponse.json({
-    rates: { INR: 1, USD: 85.5, EUR: 92.0, GBP: 108.0, AED: 23.3, JPY: 0.57, CNY: 11.8, SAR: 22.8 },
-    cachedAt: new Date(now).toISOString(),
+    rates: { INR: 1, USD: 85.5, EUR: 92.0, GBP: 108.0, AED: 23.3, JPY: 0.57, CNY: 11.8, SAR: 22.8, AUD: 55.0, CAD: 62.0, SGD: 63.0 },
+    cachedAt: new Date().toISOString(),
     fresh: false,
     fallback: true,
-    source: 'hardcoded',
+    source: 'hardcoded-emergency',
   });
 }
