@@ -3,6 +3,7 @@
 import PublicPageLayout from '@/components/PublicPageLayout';
 import { CheckCircle, Star, X, ArrowRight } from 'lucide-react';
 import { FadeIn, StaggerContainer, StaggerItem, HoverScale, ScrollReveal, Accordion } from '@/components/motion';
+import { TrustLogosBar } from '@/components/TrustBar';
 import Link from 'next/link';
 import { useState } from 'react';
 
@@ -219,6 +220,9 @@ export default function PricingPage() {
           </div>
         </ScrollReveal>
       </div>
+
+      {/* Trust Logos Below Pricing */}
+      <TrustLogosBar />
     </PublicPageLayout>
   );
 }

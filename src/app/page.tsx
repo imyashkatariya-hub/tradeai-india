@@ -5,6 +5,9 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { FadeIn, StaggerContainer, StaggerItem, HoverScale, GlowOrb, TypewriterText, ScrollReveal, Accordion } from '@/components/motion';
 import { LogoFull } from '@/components/Logo';
+import DashboardPreview from '@/components/DashboardPreview';
+import ChatWidget from '@/components/ChatWidget';
+import { TrustLogosBar, DataSourcesBar, DemoBanner } from '@/components/TrustBar';
 import {
   Search, Calculator, FileCheck, DollarSign, Users, Ship,
   Package, Shield, BarChart3, Landmark, ArrowRight, CheckCircle,
@@ -68,6 +71,9 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-navy">
+      {/* Demo Banner */}
+      <DemoBanner />
+
       {/* Background effects */}
       <div className="fixed inset-0 z-0 pointer-events-none">
         <div className="absolute inset-0" style={{
@@ -235,6 +241,14 @@ export default function LandingPage() {
         </div>
       </section>
 
+      {/* ===================== TRUST LOGOS BAR ===================== */}
+      <TrustLogosBar />
+
+      {/* ===================== DATA SOURCES BAR ===================== */}
+      <div className="relative z-10">
+        <DataSourcesBar />
+      </div>
+
       {/* ===================== PAIN POINTS COMPARISON ===================== */}
       <section className="relative z-10 section-padding bg-navy-light/50">
         <div className="container-narrow">
@@ -359,6 +373,11 @@ export default function LandingPage() {
           </StaggerContainer>
         </div>
       </section>
+
+      {/* ===================== DASHBOARD PREVIEW ===================== */}
+      <div className="relative z-10">
+        <DashboardPreview />
+      </div>
 
       {/* ===================== TRADEGUIDE HIGHLIGHT ===================== */}
       <section className="relative z-10 section-padding">
@@ -591,6 +610,9 @@ export default function LandingPage() {
           </div>
         </FadeIn>
       </section>
+
+      {/* Chat Widget */}
+      <ChatWidget />
 
       {/* ===================== FOOTER ===================== */}
       <footer className="relative z-10 border-t border-white/8 py-16 px-6">

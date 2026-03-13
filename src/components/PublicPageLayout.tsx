@@ -5,6 +5,8 @@ import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LogoFull } from '@/components/Logo';
 import { Menu, X, ChevronDown } from 'lucide-react';
+import ChatWidget from '@/components/ChatWidget';
+import { TrustTextBar } from '@/components/TrustBar';
 
 export default function PublicPageLayout({
   title,
@@ -154,6 +156,12 @@ export default function PublicPageLayout({
           {children}
         </motion.div>
       </section>
+
+      {/* Trust Text Bar */}
+      <TrustTextBar />
+
+      {/* Chat Widget */}
+      <ChatWidget />
 
       {/* Footer */}
       <footer className="relative z-10 border-t border-white/8 py-16 px-6">

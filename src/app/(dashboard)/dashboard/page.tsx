@@ -1,223 +1,787 @@
 'use client';
 
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
 import { useSession } from 'next-auth/react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { motion, AnimatePresence, useInView } from 'framer-motion';
 import {
-  Search, Calculator, FileCheck, DollarSign, Users, Ship,
-  Package, Shield, BarChart3, Landmark, MessageCircle,
-  ArrowRight, Zap, TrendingUp, Activity, AlertTriangle, X
+  Search, Tag, FileCheck, IndianRupee, ArrowRight, X,
+  Calculator, MessageCircle, Eye, ArrowUpRight,
+  AlertTriangle, Info, Lightbulb, Users, Ship,
 } from 'lucide-react';
+import {
+  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
+  ResponsiveContainer, PieChart, Pie, Cell,
+} from 'recharts';
+import {
+  mockUser, mockStats, mockActivityData, mockToolUsage,
+  mockRecentQueries, mockTradeAlerts,
+} from '@/lib/mockData';
+import {
+  FadeIn, StaggerContainer, StaggerItem, ScrollReveal, HoverScale,
+} from '@/components/motion';
 
-const tools = [
-  { href: '/tools/hs-code', icon: Search, name: 'HS Code Classifier', desc: 'Find ITC-HS codes', color: 'from-blue-brand to-blue-light' },
-  { href: '/tools/duty-calculator', icon: Calculator, name: 'Duty Calculator', desc: 'Calculate customs duty', color: 'from-saffron to-saffron-light' },
-  { href: '/tools/document-checker', icon: FileCheck, name: 'Document Checker', desc: 'Check trade documents', color: 'from-green-brand to-green-light' },
-  { href: '/tools/landed-cost', icon: DollarSign, name: 'Landed Cost', desc: 'Calculate total cost', color: 'from-gold to-gold-light' },
-  { href: '/tools/buyer-finder', icon: Users, name: 'Buyer Finder', desc: 'Find verified buyers', color: 'from-purple-500 to-purple-400' },
-  { href: '/tools/sanctions-checker', icon: Shield, name: 'Sanctions Checker', desc: 'Screen entities', color: 'from-red-500 to-red-400' },
-  { href: '/tools/freight-predictor', icon: Ship, name: 'Freight Predictor', desc: 'Predict shipping rates', color: 'from-cyan-500 to-cyan-400' },
-  { href: '/tools/packaging-compliance', icon: Package, name: 'Packaging Compliance', desc: 'Check requirements', color: 'from-amber-500 to-amber-400' },
-  { href: '/tools/trade-intelligence', icon: BarChart3, name: 'Trade Intelligence', desc: 'Market insights', color: 'from-indigo-500 to-indigo-400' },
-  { href: '/tools/trade-finance', icon: Landmark, name: 'Trade Finance', desc: 'Payment guidance', color: 'from-emerald-500 to-emerald-400' },
-];
+// ========== Icon map for stat cards ==========
+const statIconMap: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
+  Search,
+  Tag,
+  FileCheck,
+  IndianRupee,
+};
 
-function ServiceStatusBanner() {
-  const [status, setStatus] = useState<{ status: string; ai: string; message: string } | null>(null);
-  const [dismissed, setDismissed] = useState(false);
+// ========== Icon map for tool icons in recent queries ==========
+const toolIconMap: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
+  Search,
+  Calculator,
+  FileCheck,
+  Users,
+  Ship,
+};
+
+// ========== Animated count-up component ==========
+function CountUp({
+  value,
+  prefix = '',
+  suffix = '',
+}: {
+  value: string | number;
+  prefix?: string;
+  suffix?: string;
+}) {
+  const ref = useRef<HTMLSpanElement>(null);
+  const isInView = useInView(ref, { once: true });
+  const [displayValue, setDisplayValue] = useState(0);
+
+  // Parse numeric portion from values like "47/100", "₹34.2L", "23"
+  const parsed = useMemo(() => {
+    const str = String(value);
+    // Handle "47/100" format
+    const slashMatch = str.match(/^([₹$]?)(\d+(?:\.\d+)?)(\/\d+)?(.*)$/);
+    if (slashMatch) {
+      return {
+        currencyPrefix: slashMatch[1] || '',
+        num: parseFloat(slashMatch[2]),
+        remainder: (slashMatch[3] || '') + (slashMatch[4] || ''),
+        decimals: slashMatch[2].includes('.') ? slashMatch[2].split('.')[1].length : 0,
+      };
+    }
+    // Handle plain number
+    const numMatch = str.match(/(\d+(?:\.\d+)?)/);
+    if (numMatch) {
+      const beforeNum = str.substring(0, str.indexOf(numMatch[1]));
+      const afterNum = str.substring(str.indexOf(numMatch[1]) + numMatch[1].length);
+      return {
+        currencyPrefix: beforeNum,
+        num: parseFloat(numMatch[1]),
+        remainder: afterNum,
+        decimals: numMatch[1].includes('.') ? numMatch[1].split('.')[1].length : 0,
+      };
+    }
+    return { currencyPrefix: '', num: 0, remainder: str, decimals: 0 };
+  }, [value]);
 
   useEffect(() => {
-    fetch('/api/health')
-      .then(r => r.json())
-      .then(data => setStatus(data))
-      .catch(() => setStatus({ status: 'error', ai: 'unreachable', message: 'Could not check AI service' }));
-  }, []);
+    if (!isInView) return;
 
-  if (!status || dismissed) return null;
+    const duration = 1200;
+    const startTime = performance.now();
+    const target = parsed.num;
 
-  // Show green banner for operational, amber for demo mode
-  const isDemo = status.ai === 'demo_mode';
-  const isOk = status.status === 'ok';
+    function animate(currentTime: number) {
+      const elapsed = currentTime - startTime;
+      const progress = Math.min(elapsed / duration, 1);
+      // Ease out cubic
+      const eased = 1 - Math.pow(1 - progress, 3);
+      setDisplayValue(eased * target);
 
-  if (isOk) return null; // All good, no banner needed
+      if (progress < 1) {
+        requestAnimationFrame(animate);
+      }
+    }
+
+    requestAnimationFrame(animate);
+  }, [isInView, parsed.num]);
 
   return (
-    <AnimatePresence>
-      {!dismissed && (
-        <motion.div
-          initial={{ opacity: 0, y: -10, height: 0 }}
-          animate={{ opacity: 1, y: 0, height: 'auto' }}
-          exit={{ opacity: 0, y: -10, height: 0 }}
-          className={`rounded-xl p-4 border flex items-start gap-3 ${
-            isDemo
-              ? 'bg-amber-500/10 border-amber-500/20'
-              : 'bg-red-500/10 border-red-500/20'
-          }`}
-        >
-          {isDemo ? (
-            <Zap size={18} className="text-amber-400 flex-shrink-0 mt-0.5" />
-          ) : (
-            <AlertTriangle size={18} className="text-red-400 flex-shrink-0 mt-0.5" />
-          )}
-          <div className="flex-1">
-            <p className={`text-sm font-medium ${isDemo ? 'text-amber-300' : 'text-red-300'}`}>
-              {isDemo ? '⚡ Demo Mode Active' : 'AI Service: Issue Detected'}
-            </p>
-            <p className="text-gray-text text-xs mt-1">
-              {isDemo
-                ? 'AI tools are showing sample data. All features work — results are realistic examples. When API credits are available, you\'ll get real-time AI-powered analysis.'
-                : 'AI features may be temporarily unavailable. Other features work normally.'}
-            </p>
-          </div>
-          <button onClick={() => setDismissed(true)} className="text-gray-text hover:text-white-off p-1 rounded-lg hover:bg-white/5 transition-colors">
-            <X size={16} />
-          </button>
-        </motion.div>
-      )}
-    </AnimatePresence>
+    <span ref={ref}>
+      {prefix}
+      {parsed.currencyPrefix}
+      {isInView ? displayValue.toFixed(parsed.decimals) : '0'}
+      {parsed.remainder}
+      {suffix}
+    </span>
   );
 }
 
+// ========== Custom Recharts Tooltip ==========
+function ChartTooltip({ active, payload, label }: {
+  active?: boolean;
+  payload?: Array<{ value: number; name: string; color: string }>;
+  label?: string;
+}) {
+  if (!active || !payload || payload.length === 0) return null;
+
+  return (
+    <div className="glass-card rounded-lg px-4 py-3 shadow-xl border border-white/10">
+      <p className="text-gray-text text-xs mb-2">{label}</p>
+      {payload.map((entry, index) => (
+        <div key={index} className="flex items-center gap-2 text-sm">
+          <span
+            className="w-2 h-2 rounded-full"
+            style={{ backgroundColor: entry.color }}
+          />
+          <span className="text-gray-text capitalize">{entry.name}:</span>
+          <span className="text-white-off font-medium">{entry.value}</span>
+        </div>
+      ))}
+    </div>
+  );
+}
+
+// ========== Alert type config ==========
+const alertTypeConfig = {
+  warning: {
+    bg: 'bg-amber-500/8',
+    border: 'border-amber-500/20',
+    iconColor: 'text-amber-400',
+    titleColor: 'text-amber-300',
+    Icon: AlertTriangle,
+  },
+  info: {
+    bg: 'bg-blue-light/8',
+    border: 'border-blue-light/20',
+    iconColor: 'text-blue-light',
+    titleColor: 'text-blue-light',
+    Icon: Info,
+  },
+  tip: {
+    bg: 'bg-purple-500/8',
+    border: 'border-purple-500/20',
+    iconColor: 'text-purple-400',
+    titleColor: 'text-purple-300',
+    Icon: Lightbulb,
+  },
+};
+
+// ========== Time range filter type ==========
+type TimeRange = '7d' | '30d' | '90d' | '1y';
+
+// ========== Container/item variants for framer ==========
 const containerVariants = {
   hidden: { opacity: 0 },
   visible: {
     opacity: 1,
-    transition: { staggerChildren: 0.06 },
+    transition: { staggerChildren: 0.1 },
   },
 };
 
 const itemVariants = {
-  hidden: { opacity: 0, y: 16, scale: 0.97 },
+  hidden: { opacity: 0, y: 20, scale: 0.97 },
   visible: {
     opacity: 1,
     y: 0,
     scale: 1,
-    transition: { duration: 0.4, ease: [0.22, 0.61, 0.36, 1] as [number, number, number, number] },
+    transition: {
+      duration: 0.5,
+      ease: [0.22, 0.61, 0.36, 1] as [number, number, number, number],
+    },
   },
 };
 
+// ========== MAIN DASHBOARD PAGE ==========
 export default function DashboardPage() {
   const { data: session } = useSession();
   const user = session?.user as Record<string, unknown> | undefined;
   const firstName = (user?.name as string)?.split(' ')[0] || 'Trader';
 
+  const [timeRange, setTimeRange] = useState<TimeRange>('30d');
+  const [dismissedAlerts, setDismissedAlerts] = useState<string[]>([]);
+
+  // Quick action inputs
+  const [classifyInput, setClassifyInput] = useState('');
+  const [dutyInput, setDutyInput] = useState('');
+  const [guideInput, setGuideInput] = useState('');
+
+  // Filter activity data based on selected time range
+  const filteredActivityData = useMemo(() => {
+    const sliceMap: Record<TimeRange, number> = {
+      '7d': 7,
+      '30d': 30,
+      '90d': 30, // we only have 30 days of mock data
+      '1y': 30,
+    };
+    const count = sliceMap[timeRange];
+    return mockActivityData.slice(-count);
+  }, [timeRange]);
+
+  const visibleAlerts = mockTradeAlerts.filter(
+    (alert) => !dismissedAlerts.includes(alert.id)
+  );
+
+  const userPlan = (user?.subscriptionTier as string) || mockUser.plan;
+  const queriesRemaining = mockUser.queriesLimit - mockUser.queriesUsed;
+
   return (
     <div className="max-w-7xl mx-auto space-y-8">
-      {/* Service Status Banner */}
-      <ServiceStatusBanner />
-
-      {/* Welcome */}
-      <motion.div
-        initial={{ opacity: 0, y: 12 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4 }}
-        className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4"
-      >
-        <div>
-          <h1 className="font-heading text-2xl md:text-3xl font-extrabold text-white-off">
-            Welcome back, {firstName}!
-          </h1>
-          <p className="text-gray-text mt-1">Your AI-powered trade dashboard</p>
-        </div>
-        <motion.div whileHover={{ scale: 1.03, y: -1 }} whileTap={{ scale: 0.97 }}>
-          <Link href="/tradeguide" className="bg-gradient-to-br from-saffron to-saffron-light text-white px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 shadow-lg shadow-saffron/25 btn-glow">
-            <MessageCircle size={16} /> Open TradeGuide AI
-          </Link>
-        </motion.div>
-      </motion.div>
-
-      {/* Stats */}
-      <motion.div
-        variants={containerVariants}
-        initial="hidden"
-        animate="visible"
-        className="grid grid-cols-2 md:grid-cols-4 gap-4"
-      >
-        {[
-          { icon: Zap, label: 'Queries Used', value: '0 / 10', color: 'text-saffron', bgColor: 'bg-saffron/10' },
-          { icon: TrendingUp, label: 'Plan', value: (user?.subscriptionTier as string) || 'Free', color: 'text-blue-light', bgColor: 'bg-blue-brand/10' },
-          { icon: Shield, label: 'KYC Status', value: (user?.kycStatus as string) || 'None', color: 'text-green-light', bgColor: 'bg-green-brand/10' },
-          { icon: Activity, label: 'Tools Available', value: '10', color: 'text-gold', bgColor: 'bg-gold/10' },
-        ].map((stat) => (
-          <motion.div key={stat.label} variants={itemVariants} className="glass-card rounded-xl p-4">
-            <div className="flex items-center gap-2 mb-3">
-              <div className={`w-7 h-7 rounded-lg ${stat.bgColor} flex items-center justify-center`}>
-                <stat.icon size={14} className={stat.color} />
-              </div>
-              <span className="text-gray-text text-xs font-medium">{stat.label}</span>
-            </div>
-            <span className="font-heading font-bold text-xl text-white-off">{stat.value}</span>
-          </motion.div>
-        ))}
-      </motion.div>
-
-      {/* TradeGuide CTA */}
-      <motion.div
-        initial={{ opacity: 0, y: 16 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ delay: 0.3, duration: 0.5 }}
-        className="gradient-border rounded-2xl p-6 md:p-8"
-        style={{ background: 'linear-gradient(135deg, rgba(26,94,255,0.08), rgba(255,111,0,0.08))' }}
-      >
-        <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-          <div className="flex items-start gap-4">
-            <motion.div
-              animate={{ scale: [1, 1.05, 1] }}
-              transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-              className="w-12 h-12 rounded-xl bg-saffron/20 flex items-center justify-center shadow-lg shadow-saffron/10"
-            >
-              <MessageCircle size={24} className="text-saffron" />
-            </motion.div>
+      {/* ========== ROW 1: Welcome Banner ========== */}
+      <FadeIn>
+        <div className="glass-card rounded-2xl p-6 md:p-8 relative overflow-hidden">
+          {/* Subtle gradient orb background */}
+          <div
+            className="absolute -top-20 -right-20 w-60 h-60 rounded-full blur-3xl pointer-events-none opacity-30"
+            style={{ background: 'radial-gradient(circle, rgba(255,111,0,0.2), transparent)' }}
+          />
+          <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
-              <h3 className="font-heading font-bold text-lg text-white-off">TradeGuide AI — Your Personal Export Guide</h3>
-              <p className="text-gray-text text-sm mt-1">
-                Tell TradeGuide what you want to export or import. It will walk you through every step — registration, documentation, customs, payment. In Hindi & English.
+              <h1 className="font-heading text-2xl md:text-3xl font-extrabold text-white-off">
+                Namaste, {firstName}! <span className="inline-block">&#x1F44B;</span>
+              </h1>
+              <p className="text-gray-text mt-2 text-sm md:text-base">
+                Your trade dashboard is ready. You have{' '}
+                <span className="text-saffron font-semibold">{queriesRemaining} queries</span>{' '}
+                remaining this month.
               </p>
             </div>
-          </div>
-          <motion.div whileHover={{ scale: 1.03, y: -1 }} whileTap={{ scale: 0.97 }}>
-            <Link href="/tradeguide" className="bg-saffron hover:bg-saffron-light text-white px-6 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 whitespace-nowrap transition-all btn-glow shadow-md shadow-saffron/20">
-              Start Chat <ArrowRight size={16} />
-            </Link>
-          </motion.div>
-        </div>
-      </motion.div>
-
-      {/* Tools Grid */}
-      <div>
-        <motion.h2
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ delay: 0.4 }}
-          className="font-heading font-bold text-xl text-white-off mb-4"
-        >
-          AI Tools
-        </motion.h2>
-        <motion.div
-          variants={containerVariants}
-          initial="hidden"
-          animate="visible"
-          className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-5 gap-4"
-        >
-          {tools.map((tool) => (
-            <motion.div key={tool.href} variants={itemVariants}>
-              <Link href={tool.href}
-                className="group glass-card rounded-xl p-4 block card-shine h-full">
-                <motion.div
-                  whileHover={{ scale: 1.1, rotate: 3 }}
-                  transition={{ type: 'spring', stiffness: 400, damping: 17 }}
-                  className={`w-10 h-10 rounded-lg bg-gradient-to-br ${tool.color} flex items-center justify-center mb-3 shadow-lg`}
+            {userPlan !== 'Pro' && userPlan !== 'Enterprise' && (
+              <motion.div whileHover={{ scale: 1.03, y: -1 }} whileTap={{ scale: 0.97 }}>
+                <Link
+                  href="/pricing"
+                  className="bg-gradient-to-br from-saffron to-saffron-light text-white px-5 py-2.5 rounded-xl font-semibold text-sm flex items-center gap-2 shadow-lg shadow-saffron/25 btn-glow whitespace-nowrap"
                 >
-                  <tool.icon size={18} className="text-white" />
-                </motion.div>
-                <h3 className="font-heading font-bold text-sm text-white-off mb-1">{tool.name}</h3>
-                <p className="text-gray-text text-xs">{tool.desc}</p>
+                  Upgrade to Pro <ArrowUpRight size={16} />
+                </Link>
+              </motion.div>
+            )}
+          </div>
+        </div>
+      </FadeIn>
+
+      {/* ========== ROW 2: Stats Cards ========== */}
+      <StaggerContainer className="grid grid-cols-2 md:grid-cols-4 gap-4" staggerDelay={0.1}>
+        {mockStats.map((stat) => {
+          const IconComponent = statIconMap[stat.icon] || Search;
+          return (
+            <StaggerItem key={stat.label}>
+              <Link href={stat.href} className="block h-full">
+                <HoverScale>
+                  <div
+                    className="glass-card rounded-xl p-5 h-full relative overflow-hidden card-shine"
+                    style={{
+                      background: `linear-gradient(135deg, ${stat.bgColor}, rgba(15,32,53,0.4))`,
+                    }}
+                  >
+                    {/* Icon top-right */}
+                    <div className="absolute top-4 right-4">
+                      <div
+                        className="w-9 h-9 rounded-lg flex items-center justify-center"
+                        style={{ backgroundColor: stat.bgColor }}
+                      >
+                        <IconComponent size={18} className="text-white-off" />
+                      </div>
+                    </div>
+
+                    {/* Label */}
+                    <p className="text-gray-text text-xs font-medium mb-2 uppercase tracking-wide">
+                      {stat.label}
+                    </p>
+
+                    {/* Animated value */}
+                    <p className="font-heading text-2xl md:text-3xl font-bold text-white-off mb-1">
+                      <CountUp value={stat.value} />
+                    </p>
+
+                    {/* Sub-label */}
+                    <p className="text-gray-text text-xs">{stat.subLabel}</p>
+                  </div>
+                </HoverScale>
               </Link>
-            </motion.div>
-          ))}
-        </motion.div>
+            </StaggerItem>
+          );
+        })}
+      </StaggerContainer>
+
+      {/* ========== ROW 3: Charts - Two Column Layout ========== */}
+      <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
+        {/* LEFT: Trade Activity Chart (60%) */}
+        <ScrollReveal className="lg:col-span-3">
+          <div className="glass-card rounded-2xl p-6 h-full">
+            <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
+              <h2 className="font-heading font-bold text-lg text-white-off">
+                Your Trade Activity
+              </h2>
+              <div className="flex items-center bg-white/5 rounded-lg p-0.5">
+                {(
+                  [
+                    { key: '7d', label: '7 Days' },
+                    { key: '30d', label: '30 Days' },
+                    { key: '90d', label: '90 Days' },
+                    { key: '1y', label: '1 Year' },
+                  ] as { key: TimeRange; label: string }[]
+                ).map((tab) => (
+                  <button
+                    key={tab.key}
+                    onClick={() => setTimeRange(tab.key)}
+                    className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
+                      timeRange === tab.key
+                        ? 'bg-saffron/20 text-saffron border border-saffron/30'
+                        : 'text-gray-text hover:text-white-off hover:bg-white/5'
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                ))}
+              </div>
+            </div>
+
+            {filteredActivityData.length === 0 ? (
+              <div className="flex items-center justify-center h-64 text-gray-text text-sm">
+                No activity data for this period.
+              </div>
+            ) : (
+              <div className="h-72">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={filteredActivityData}>
+                    <defs>
+                      <linearGradient id="importGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#2E75B6" stopOpacity={0.3} />
+                        <stop offset="95%" stopColor="#2E75B6" stopOpacity={0} />
+                      </linearGradient>
+                      <linearGradient id="exportGradient" x1="0" y1="0" x2="0" y2="1">
+                        <stop offset="5%" stopColor="#FF6B35" stopOpacity={0.3} />
+                        <stop offset="95%" stopColor="#FF6B35" stopOpacity={0} />
+                      </linearGradient>
+                    </defs>
+                    <CartesianGrid
+                      strokeDasharray="3 3"
+                      stroke="rgba(255,255,255,0.05)"
+                      vertical={false}
+                    />
+                    <XAxis
+                      dataKey="date"
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fill: '#8a9ab5', fontSize: 11 }}
+                      interval="preserveStartEnd"
+                    />
+                    <YAxis
+                      axisLine={false}
+                      tickLine={false}
+                      tick={{ fill: '#8a9ab5', fontSize: 11 }}
+                      allowDecimals={false}
+                    />
+                    <Tooltip
+                      content={<ChartTooltip />}
+                      cursor={{ stroke: 'rgba(255,255,255,0.1)' }}
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="imports"
+                      stroke="#2E75B6"
+                      strokeWidth={2}
+                      fill="url(#importGradient)"
+                      animationDuration={1500}
+                      animationEasing="ease-out"
+                    />
+                    <Area
+                      type="monotone"
+                      dataKey="exports"
+                      stroke="#FF6B35"
+                      strokeWidth={2}
+                      fill="url(#exportGradient)"
+                      animationDuration={1500}
+                      animationEasing="ease-out"
+                    />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            )}
+
+            {/* Chart legend */}
+            <div className="flex items-center gap-6 mt-4">
+              <div className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-full" style={{ backgroundColor: '#2E75B6' }} />
+                <span className="text-gray-text text-xs">Imports</span>
+              </div>
+              <div className="flex items-center gap-2">
+                <span className="w-3 h-3 rounded-full" style={{ backgroundColor: '#FF6B35' }} />
+                <span className="text-gray-text text-xs">Exports</span>
+              </div>
+            </div>
+          </div>
+        </ScrollReveal>
+
+        {/* RIGHT: Tool Usage Pie Chart (40%) */}
+        <ScrollReveal className="lg:col-span-2" delay={0.15}>
+          <div className="glass-card rounded-2xl p-6 h-full">
+            <h2 className="font-heading font-bold text-lg text-white-off mb-6">
+              Most Used Tools
+            </h2>
+
+            <div className="h-52 mb-4">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={mockToolUsage}
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={55}
+                    outerRadius={85}
+                    paddingAngle={3}
+                    dataKey="value"
+                    animationDuration={1200}
+                    animationEasing="ease-out"
+                  >
+                    {mockToolUsage.map((entry, index) => (
+                      <Cell key={index} fill={entry.color} stroke="transparent" />
+                    ))}
+                  </Pie>
+                  <Tooltip
+                    contentStyle={{
+                      background: 'rgba(15, 32, 53, 0.9)',
+                      border: '1px solid rgba(255,255,255,0.1)',
+                      borderRadius: '8px',
+                      color: '#f0f4ff',
+                      fontSize: '12px',
+                    }}
+                    itemStyle={{ color: '#f0f4ff' }}
+                    formatter={(val) => [`${val}%`, 'Usage']}
+                  />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+
+            {/* Custom legend */}
+            <div className="space-y-2.5">
+              {mockToolUsage.map((tool) => (
+                <div key={tool.name} className="flex items-center justify-between">
+                  <div className="flex items-center gap-2.5">
+                    <span
+                      className="w-3 h-3 rounded-sm flex-shrink-0"
+                      style={{ backgroundColor: tool.color }}
+                    />
+                    <span className="text-gray-text text-sm">{tool.name}</span>
+                  </div>
+                  <span className="text-white-off text-sm font-medium">{tool.value}%</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </ScrollReveal>
       </div>
+
+      {/* ========== ROW 4: Recent Activity Table ========== */}
+      <ScrollReveal>
+        <div className="glass-card rounded-2xl p-6">
+          <div className="flex items-center justify-between mb-6">
+            <h2 className="font-heading font-bold text-lg text-white-off">
+              Recent Queries
+            </h2>
+            <Link
+              href="/dashboard/activity"
+              className="text-saffron text-sm font-medium hover:text-saffron-light transition-colors flex items-center gap-1"
+            >
+              View All Activity <ArrowRight size={14} />
+            </Link>
+          </div>
+
+          {/* Desktop Table */}
+          <div className="hidden md:block overflow-x-auto">
+            <table className="w-full">
+              <thead>
+                <tr className="border-b border-white/8">
+                  <th className="text-left text-gray-text text-xs font-medium uppercase tracking-wider pb-3 pr-4">
+                    Tool
+                  </th>
+                  <th className="text-left text-gray-text text-xs font-medium uppercase tracking-wider pb-3 pr-4">
+                    Query
+                  </th>
+                  <th className="text-left text-gray-text text-xs font-medium uppercase tracking-wider pb-3 pr-4">
+                    Result
+                  </th>
+                  <th className="text-left text-gray-text text-xs font-medium uppercase tracking-wider pb-3 pr-4">
+                    Confidence
+                  </th>
+                  <th className="text-left text-gray-text text-xs font-medium uppercase tracking-wider pb-3 pr-4">
+                    Date
+                  </th>
+                  <th className="text-right text-gray-text text-xs font-medium uppercase tracking-wider pb-3">
+                    Action
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {mockRecentQueries.map((query, index) => {
+                  const ToolIcon = toolIconMap[query.toolIcon] || Search;
+                  const confidenceColor =
+                    query.confidenceLevel === 'HIGH'
+                      ? 'text-green-light bg-green-light/10 border-green-light/20'
+                      : query.confidenceLevel === 'MEDIUM'
+                      ? 'text-amber-400 bg-amber-400/10 border-amber-400/20'
+                      : 'text-red-400 bg-red-400/10 border-red-400/20';
+
+                  return (
+                    <motion.tr
+                      key={query.id}
+                      initial={{ opacity: 0, y: 10 }}
+                      animate={{ opacity: 1, y: 0 }}
+                      transition={{ delay: index * 0.05, duration: 0.3 }}
+                      className="border-b border-white/5 last:border-0 hover:bg-white/[0.02] transition-colors"
+                    >
+                      <td className="py-3.5 pr-4">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-7 h-7 rounded-lg bg-white/5 flex items-center justify-center">
+                            <ToolIcon size={14} className="text-gray-text" />
+                          </div>
+                          <span className="text-white-off text-sm font-medium">
+                            {query.tool}
+                          </span>
+                        </div>
+                      </td>
+                      <td className="py-3.5 pr-4">
+                        <span className="text-gray-text text-sm max-w-[200px] truncate block">
+                          {query.query}
+                        </span>
+                      </td>
+                      <td className="py-3.5 pr-4">
+                        <span className="text-white-off text-sm font-mono">
+                          {query.result}
+                        </span>
+                      </td>
+                      <td className="py-3.5 pr-4">
+                        {query.confidence > 0 ? (
+                          <span
+                            className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${confidenceColor}`}
+                          >
+                            {query.confidenceLevel}
+                          </span>
+                        ) : (
+                          <span className="text-gray-text text-xs">--</span>
+                        )}
+                      </td>
+                      <td className="py-3.5 pr-4">
+                        <span className="text-gray-text text-sm">{query.relativeTime}</span>
+                      </td>
+                      <td className="py-3.5 text-right">
+                        <button className="text-blue-light hover:text-white-off text-sm font-medium flex items-center gap-1 ml-auto transition-colors">
+                          <Eye size={14} /> View
+                        </button>
+                      </td>
+                    </motion.tr>
+                  );
+                })}
+              </tbody>
+            </table>
+          </div>
+
+          {/* Mobile Card List */}
+          <div className="md:hidden space-y-3">
+            {mockRecentQueries.map((query, index) => {
+              const ToolIcon = toolIconMap[query.toolIcon] || Search;
+              const confidenceColor =
+                query.confidenceLevel === 'HIGH'
+                  ? 'text-green-light bg-green-light/10 border-green-light/20'
+                  : query.confidenceLevel === 'MEDIUM'
+                  ? 'text-amber-400 bg-amber-400/10 border-amber-400/20'
+                  : 'text-red-400 bg-red-400/10 border-red-400/20';
+
+              return (
+                <motion.div
+                  key={query.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: index * 0.08, duration: 0.4 }}
+                  className="bg-white/[0.03] rounded-xl p-4 border border-white/5"
+                >
+                  <div className="flex items-center justify-between mb-3">
+                    <div className="flex items-center gap-2">
+                      <div className="w-7 h-7 rounded-lg bg-white/5 flex items-center justify-center">
+                        <ToolIcon size={14} className="text-gray-text" />
+                      </div>
+                      <span className="text-white-off text-sm font-medium">
+                        {query.tool}
+                      </span>
+                    </div>
+                    <span className="text-gray-text text-xs">{query.relativeTime}</span>
+                  </div>
+
+                  <p className="text-gray-text text-sm mb-2">{query.query}</p>
+
+                  <div className="flex items-center justify-between">
+                    <div className="flex items-center gap-3">
+                      <span className="text-white-off text-sm font-mono">{query.result}</span>
+                      {query.confidence > 0 && (
+                        <span
+                          className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${confidenceColor}`}
+                        >
+                          {query.confidenceLevel}
+                        </span>
+                      )}
+                    </div>
+                    <button className="text-blue-light text-sm font-medium flex items-center gap-1">
+                      <Eye size={14} /> View
+                    </button>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </div>
+        </div>
+      </ScrollReveal>
+
+      {/* ========== ROW 5: Quick Actions Grid ========== */}
+      <ScrollReveal>
+        <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-4" staggerDelay={0.1}>
+          {/* Classify a Product */}
+          <StaggerItem>
+            <div className="glass-card rounded-2xl p-6 h-full">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-xl bg-blue-light/10 flex items-center justify-center">
+                  <Search size={20} className="text-blue-light" />
+                </div>
+                <h3 className="font-heading font-bold text-white-off">Classify a Product</h3>
+              </div>
+              <p className="text-gray-text text-sm mb-4">
+                Enter a product description to find the correct ITC-HS code instantly.
+              </p>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={classifyInput}
+                  onChange={(e) => setClassifyInput(e.target.value)}
+                  placeholder="e.g., Cotton t-shirts"
+                  className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-light/40 input-glow transition-all"
+                />
+                <Link
+                  href={`/tools/hs-code${classifyInput ? `?q=${encodeURIComponent(classifyInput)}` : ''}`}
+                  className="bg-blue-light/15 hover:bg-blue-light/25 text-blue-light px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  Classify <ArrowRight size={14} />
+                </Link>
+              </div>
+            </div>
+          </StaggerItem>
+
+          {/* Calculate Duty */}
+          <StaggerItem>
+            <div className="glass-card rounded-2xl p-6 h-full">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-xl bg-saffron/10 flex items-center justify-center">
+                  <Calculator size={20} className="text-saffron" />
+                </div>
+                <h3 className="font-heading font-bold text-white-off">Calculate Duty</h3>
+              </div>
+              <p className="text-gray-text text-sm mb-4">
+                Enter an HS code to calculate customs duties, IGST, and total landed cost.
+              </p>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={dutyInput}
+                  onChange={(e) => setDutyInput(e.target.value)}
+                  placeholder="e.g., 8517.12"
+                  className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-saffron/40 input-glow transition-all"
+                />
+                <Link
+                  href={`/tools/duty-calculator${dutyInput ? `?hs=${encodeURIComponent(dutyInput)}` : ''}`}
+                  className="bg-saffron/15 hover:bg-saffron/25 text-saffron px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  Calculate <ArrowRight size={14} />
+                </Link>
+              </div>
+            </div>
+          </StaggerItem>
+
+          {/* Ask TradeGuide */}
+          <StaggerItem>
+            <div className="glass-card rounded-2xl p-6 h-full">
+              <div className="flex items-center gap-3 mb-3">
+                <div className="w-10 h-10 rounded-xl bg-green-light/10 flex items-center justify-center">
+                  <MessageCircle size={20} className="text-green-light" />
+                </div>
+                <h3 className="font-heading font-bold text-white-off">Ask TradeGuide</h3>
+              </div>
+              <p className="text-gray-text text-sm mb-4">
+                Ask anything about Indian trade - procedures, regulations, documentation, and more.
+              </p>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={guideInput}
+                  onChange={(e) => setGuideInput(e.target.value)}
+                  placeholder="e.g., How to export spices?"
+                  className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-green-light/40 input-glow transition-all"
+                />
+                <Link
+                  href={`/tradeguide${guideInput ? `?q=${encodeURIComponent(guideInput)}` : ''}`}
+                  className="bg-green-light/15 hover:bg-green-light/25 text-green-light px-4 py-2 rounded-lg text-sm font-medium transition-colors flex items-center gap-1.5 whitespace-nowrap"
+                >
+                  Ask <ArrowRight size={14} />
+                </Link>
+              </div>
+            </div>
+          </StaggerItem>
+        </StaggerContainer>
+      </ScrollReveal>
+
+      {/* ========== ROW 6: Trade Alerts ========== */}
+      <ScrollReveal>
+        <div className="space-y-4">
+          <h2 className="font-heading font-bold text-lg text-white-off">Trade Alerts</h2>
+
+          <AnimatePresence mode="popLayout">
+            {visibleAlerts.map((alert, index) => {
+              const config = alertTypeConfig[alert.type];
+              const AlertIcon = config.Icon;
+
+              return (
+                <motion.div
+                  key={alert.id}
+                  initial={{ opacity: 0, y: 16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, x: -100, height: 0, marginBottom: 0, paddingTop: 0, paddingBottom: 0 }}
+                  transition={{ duration: 0.3, delay: index * 0.05 }}
+                  layout
+                  className={`glass-card rounded-xl p-4 md:p-5 border ${config.border} ${config.bg} relative overflow-hidden`}
+                >
+                  <div className="flex items-start gap-3">
+                    <div className="flex-shrink-0 mt-0.5">
+                      <AlertIcon size={18} className={config.iconColor} />
+                    </div>
+                    <div className="flex-1 min-w-0">
+                      <h3 className={`font-medium text-sm ${config.titleColor}`}>
+                        {alert.title}
+                      </h3>
+                      <p className="text-gray-text text-sm mt-1 leading-relaxed">
+                        {alert.description}
+                      </p>
+                      <p className="text-gray-text/60 text-xs mt-2">{alert.date}</p>
+                    </div>
+                    <button
+                      onClick={() =>
+                        setDismissedAlerts((prev) => [...prev, alert.id])
+                      }
+                      className="text-gray-text hover:text-white-off p-1 rounded-lg hover:bg-white/5 transition-colors flex-shrink-0"
+                      aria-label="Dismiss alert"
+                    >
+                      <X size={16} />
+                    </button>
+                  </div>
+                </motion.div>
+              );
+            })}
+          </AnimatePresence>
+
+          {visibleAlerts.length === 0 && (
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="glass-card rounded-xl p-6 text-center"
+            >
+              <p className="text-gray-text text-sm">No active trade alerts. You are all caught up!</p>
+            </motion.div>
+          )}
+        </div>
+      </ScrollReveal>
     </div>
   );
 }
