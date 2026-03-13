@@ -12,8 +12,10 @@ const RATE_SENSITIVE_TOOLS = [
   'landed-cost',
   'freight-predictor',
   'trade-finance',
-  'buyer-finder',       // buyer deals involve currency
-  'trade-intelligence', // market data involves currency values
+  'buyer-finder',
+  'trade-intelligence',
+  'trade-intelligence-pro',
+  'supply-chain',
 ];
 
 function buildRateInjection(rates: Record<string, number>, source: string): string {
@@ -133,6 +135,11 @@ function estimateConfidence(tool: string): string {
     'packaging-compliance': '88-93%',
     'trade-intelligence': '80-85%',
     'trade-finance': '90-95%',
+    'trade-intelligence-pro': '82-88%',
+    'smart-doc-processor': '90-95%',
+    'icegate-dgft': '85-92%',
+    'compliance-dashboard': '88-93%',
+    'supply-chain': '78-85%',
   };
   return ranges[tool] || '85-90%';
 }
@@ -149,6 +156,11 @@ function getDataSource(tool: string): string {
     'packaging-compliance': 'FDA, EUR-Lex, Country Regulations',
     'trade-intelligence': 'UN Comtrade, ITC Trade Map, Live Rates',
     'trade-finance': 'RBI FEMA Guidelines, Banking Regulations, Live Rates',
+    'trade-intelligence-pro': 'UN Comtrade, ITC Trade Map, DGFT Export Data, CBIC Import Data, Live Rates',
+    'smart-doc-processor': 'CBIC Document Rules, DGFT Guidelines, UCP 600, Incoterms 2020',
+    'icegate-dgft': 'ICEGATE EDI, DGFT Portal, CBIC Notifications, RBI FEMA',
+    'compliance-dashboard': 'CBIC, DGFT, RBI FEMA, GST Portal, Sanctions Lists',
+    'supply-chain': 'Port Performance Data, Shipping Line Rates, Drewry WCI, Live Rates',
   };
   return sources[tool] || 'TradeAI India Database';
 }

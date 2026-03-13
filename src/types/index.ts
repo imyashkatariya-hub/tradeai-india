@@ -59,4 +59,9 @@ export type ToolName =
   | 'packaging-compliance'
   | 'sanctions-checker'
   | 'trade-intelligence'
-  | 'trade-finance';
+  | 'trade-finance'
+  | 'trade-intelligence-pro'
+  | 'smart-doc-processor'
+  | 'icegate-dgft'
+  | 'compliance-dashboard'
+  | 'supply-chain';

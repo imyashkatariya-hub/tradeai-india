@@ -13,7 +13,7 @@ import {
   Package, Shield, BarChart3, Landmark, ArrowRight, CheckCircle,
   Globe, MessageCircle, Zap, Lock, Star, Menu, X, ChevronRight,
   Clock, XCircle, AlertTriangle, TrendingUp, BookOpen, HelpCircle,
-  Handshake, Mail
+  Handshake, Mail, FileSearch, Building2, ShieldCheck, Route
 } from 'lucide-react';
 
 const toolCategories = [
@@ -42,6 +42,16 @@ const toolCategories = [
       { icon: BarChart3, name: 'Trade Intelligence', desc: 'Market trends & demand forecasting', slug: 'trade-intelligence', color: 'from-indigo-500 to-indigo-400' },
     ],
   },
+  {
+    category: 'Expert Tools',
+    tools: [
+      { icon: TrendingUp, name: 'Trade Intel Pro', desc: 'Live trade flows, competitor tracking & price benchmarks', slug: 'trade-intelligence-pro', color: 'from-amber-500 to-yellow-400' },
+      { icon: FileSearch, name: 'Smart Doc Processor', desc: 'AI extraction & cross-validation of trade documents', slug: 'smart-doc-processor', color: 'from-amber-500 to-yellow-400' },
+      { icon: Building2, name: 'ICEGATE & DGFT Hub', desc: 'Shipping bill tracking, IEC dashboard & notifications', slug: 'icegate-dgft', color: 'from-amber-500 to-yellow-400' },
+      { icon: ShieldCheck, name: 'Compliance Dashboard', desc: 'Health score, deadlines & regulatory impact alerts', slug: 'compliance-dashboard', color: 'from-amber-500 to-yellow-400' },
+      { icon: Route, name: 'Supply Chain Optimizer', desc: 'Port comparison, shipping rates & cost savings', slug: 'supply-chain', color: 'from-amber-500 to-yellow-400' },
+    ],
+  },
 ];
 
 const painPoints = [
@@ -53,8 +63,8 @@ const painPoints = [
 
 const pricingPlans = [
   { name: 'Free', price: '₹0', period: 'forever', features: ['10 AI queries/month', 'Basic HS code lookup', 'Basic duty calculator', 'Community support'], cta: 'Start Free', popular: false },
-  { name: 'Starter', price: '₹999', period: '/month', features: ['Unlimited AI queries', 'All 10 tools', 'Document checker', 'Email support', 'PDF reports'], cta: 'Get Started', popular: false },
-  { name: 'Pro', price: '₹2,999', period: '/month', features: ['Everything in Starter', 'TradeGuide AI assistant', 'Buyer/Supplier finder', 'Trade intelligence', 'Priority support', 'API access'], cta: 'Go Pro', popular: true },
+  { name: 'Starter', price: '₹999', period: '/month', features: ['Unlimited AI queries', 'All 10 basic tools', 'Document checker', 'Email support', 'PDF reports'], cta: 'Get Started', popular: false },
+  { name: 'Pro', price: '₹2,999', period: '/month', features: ['Everything in Starter', '5 Expert tools (Trade Intel Pro, Smart Doc, ICEGATE Hub, Compliance, Supply Chain)', 'TradeGuide AI assistant', 'Priority support', 'API access'], cta: 'Go Pro', popular: true },
 ];
 
 const homeFaqs = [
@@ -313,6 +323,9 @@ export default function LandingPage() {
                 <h3 className="text-gray-text text-sm font-semibold tracking-wider uppercase mb-5 flex items-center gap-2">
                   <span className="w-8 h-px bg-gray-text/30" />
                   {cat.category}
+                  {cat.category === 'Expert Tools' && (
+                    <span className="text-[10px] font-bold tracking-wider px-2 py-0.5 rounded-full bg-gold/15 text-gold border border-gold/25">PRO</span>
+                  )}
                 </h3>
               </ScrollReveal>
               <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 gap-4" staggerDelay={0.08}>

@@ -675,6 +675,238 @@ The following name variations were checked:
 
 ⚠️ *This is a demo verification report. AI service is currently unavailable. Upload your document when AI is active for real analysis.*`,
   },
+
+  'trade-intelligence-pro': {
+    default: `## Trade Intelligence Pro — Market Analysis (Demo)
+
+### 📊 Trade Flow Analysis: Indian Spices (HS 0902-0910)
+
+| Metric | Value |
+|--------|-------|
+| India Total Exports (12mo) | ₹28,450 crores (USD 3.42 billion) |
+| YoY Growth | ▲ +14.2% |
+| Top HS Code | 0902.40.10 (Black Tea) |
+| Avg Unit Price | USD 4.85/kg |
+
+### 🌍 Top 10 Importing Countries
+
+| Rank | Country | Value (USD M) | Share % | Growth |
+|------|---------|--------------|---------|--------|
+| 1 | 🇺🇸 USA | 485 | 14.2% | ▲ +8% |
+| 2 | 🇦🇪 UAE | 412 | 12.0% | ▲ +15% |
+| 3 | 🇸🇦 Saudi Arabia | 298 | 8.7% | ▲ +12% |
+| 4 | 🇬🇧 UK | 265 | 7.7% | ▼ -3% |
+| 5 | 🇩🇪 Germany | 198 | 5.8% | ▲ +6% |
+| 6 | 🇧🇩 Bangladesh | 185 | 5.4% | ▲ +22% |
+| 7 | 🇯🇵 Japan | 156 | 4.6% | ▲ +9% |
+| 8 | 🇳🇱 Netherlands | 142 | 4.1% | ▲ +11% |
+| 9 | 🇸🇬 Singapore | 128 | 3.7% | ▲ +7% |
+| 10 | 🇨🇦 Canada | 115 | 3.4% | ▲ +5% |
+
+### 📈 Monthly Trend (Last 12 Months)
+
+| Month | Exports (USD M) | % Change |
+|-------|----------------|----------|
+| Mar 2025 | 285 | — |
+| Apr 2025 | 272 | ▼ -4.6% |
+| May 2025 | 290 | ▲ +6.6% |
+| Jun 2025 | 265 | ▼ -8.6% |
+| Jul 2025 | 278 | ▲ +4.9% |
+| Aug 2025 | 310 | ▲ +11.5% |
+| Sep 2025 | 325 | ▲ +4.8% |
+| Oct 2025 | 342 | ▲ +5.2% |
+| Nov 2025 | 298 | ▼ -12.9% |
+| Dec 2025 | 255 | ▼ -14.4% |
+| Jan 2026 | 312 | ▲ +22.4% |
+| Feb 2026 | 335 | ▲ +7.4% |
+
+### 🔑 Key Insights
+- **Peak months**: Aug-Oct (festival season demand)
+- **Emerging opportunity**: Bangladesh (+22% growth) — consider FTA benefits under SAFTA
+- **Price trending up**: +8.5% vs last year due to lower supply from Kenya/Sri Lanka
+- **Policy update**: RoDTEP rate for spices maintained at 2.1-4.3%
+
+⚠️ *Demo data — AI service unavailable. Real analysis uses live trade databases.*`,
+  },
+
+  'smart-doc-processor': {
+    default: `## Smart Document Processing — Extraction & Validation (Demo)
+
+### 📄 Document Classified: **Commercial Invoice**
+**Confidence:** 96%
+
+### 📋 Extracted Fields
+
+| Field | Value | Confidence |
+|-------|-------|------------|
+| Invoice Number | INV-2025-001 | 98% |
+| Invoice Date | 15-Feb-2025 | 99% |
+| Exporter | Kumar Exports Pvt Ltd | 97% |
+| Exporter IEC | 0300012345 | 99% |
+| Buyer | Al Rashid Trading LLC, Dubai | 95% |
+| HS Code | 09024010 | 98% |
+| Product | Darjeeling Tea, First Flush FTGFOP | 94% |
+| Quantity | 500 KG (25 cartons x 20 KG) | 97% |
+| Unit Price | USD 25.00/kg | 99% |
+| Total Value | USD 12,500.00 | 99% |
+| Currency | USD | 99% |
+| Incoterms | FOB Kolkata | 96% |
+| Country of Origin | India | 99% |
+
+### ✅ Validation Results
+
+**Shipment Readiness Score: 78/100** ⚠️
+
+| # | Severity | Issue | Fix Suggestion |
+|---|----------|-------|----------------|
+| 1 | 🔴 Critical | IEC format incomplete — should be 10 digits | Verify IEC with DGFT portal |
+| 2 | 🟡 Warning | Incoterms FOB but no port specified clearly | Change to "FOB Kolkata Port (INCCU)" |
+| 3 | 🟡 Warning | Missing pre-shipment inspection ref for tea | Add Tea Board of India certificate number |
+| 4 | 🟢 Info | No FSSAI license number on food product | Add FSSAI License No. for food exports |
+
+### 📊 Score Breakdown
+- Documentation Completeness: **85%** ✅
+- Data Consistency: **82%** ⚠️
+- Regulatory Compliance: **68%** ⚠️
+
+⚠️ *Demo analysis — upload actual documents when AI service is active.*`,
+  },
+
+  'icegate-dgft': {
+    default: `## ICEGATE & DGFT Hub — Status Report (Demo)
+
+### 📦 Shipping Bill Status: SB 9876543
+
+**Current Status: Under Assessment** 🟡
+
+| Stage | Date | Status |
+|-------|------|--------|
+| ✅ Filed | 10-Mar-2026 | Completed |
+| ✅ Registered | 10-Mar-2026 | Completed |
+| 🟡 Under Assessment | 11-Mar-2026 | **In Progress** |
+| ⬜ Examination | — | Pending |
+| ⬜ LEO Granted | — | Pending |
+| ⬜ Shipped | — | Pending |
+
+**Port:** JNPT (INJNP)
+**Est. Time to LEO:** 2-3 business days
+**Avg. JNPT processing:** 4.5 days
+
+### 📊 IEC Dashboard: 0300012345
+
+| Dimension | Status |
+|-----------|--------|
+| IEC Status | ✅ ACTIVE |
+| RCMC Validity | ✅ Valid till Dec 2026 |
+| AD Code | ✅ Registered |
+| Annual Update | ⚠️ Due in Sep 2026 |
+| Export Obligations | ✅ No pending |
+| RoDTEP Claims | 12 filed, 10 approved, 2 pending |
+
+**IEC Health: HEALTHY** ✅
+
+### 💰 Drawback Claims Summary
+
+| SB Number | Amount (₹) | Status | Filed | Credited |
+|-----------|-----------|--------|-------|----------|
+| SB 9876540 | ₹18,500 | ✅ Credited | 01-Jan | 15-Feb |
+| SB 9876541 | ₹22,300 | ✅ Credited | 15-Jan | 28-Feb |
+| SB 9876542 | ₹15,800 | 🟡 Assessed | 01-Feb | — |
+| SB 9876543 | ₹19,200 | 🟡 Filed | 10-Mar | — |
+
+**Total Claimed:** ₹75,800 | **Received:** ₹40,800 | **Pending:** ₹35,000
+
+### 📢 Recent Notifications
+
+1. **CBIC 12/2026** (11-Mar-2026) — BCD on tea increased to 15% for import. *Does not affect your exports.*
+2. **DGFT PN 45/2026** (08-Mar-2026) — 🎯 **Affects You** — New FSSAI requirement for spice exports effective April 2026.
+3. **RBI/2026-27/15** (05-Mar-2026) — Updated FEMA remittance timeline guidance.
+
+⚠️ *Demo data — verify on official ICEGATE/DGFT portals.*`,
+  },
+
+  'compliance-dashboard': {
+    default: `## Compliance Dashboard — Health Score (Demo)
+
+### 🛡️ Overall Compliance Score: **82/100** 🟢
+
+### 📊 Dimension Breakdown
+
+| # | Dimension | Score | Status | Action |
+|---|-----------|-------|--------|--------|
+| 1 | IEC Status | 100 | ✅ Active | None |
+| 2 | RCMC Validity | 100 | ✅ Valid till Dec 2026 | None |
+| 3 | AD Code Registration | 100 | ✅ Registered | None |
+| 4 | GST Filing (GSTR-1/3B) | 90 | ✅ Up to date | File GSTR-1 by 11-Apr |
+| 5 | Export Obligation | 60 | ⚠️ 60% fulfilled | ₹20L obligation remaining on AA-031001 |
+| 6 | RoDTEP/Drawback Claims | 85 | ✅ Mostly filed | 2 claims pending filing |
+| 7 | Foreign Remittance | 70 | ⚠️ 2 pending >6 months | Chase buyers for ₹8.5L remittance |
+| 8 | SB Amendments | 100 | ✅ None pending | None |
+| 9 | Customs Queries | 50 | 🔴 2 queries pending | Respond to JNPT query by 15-Mar |
+| 10 | Sanctions Screening | 100 | ✅ All clear | None |
+| 11 | FEMA Compliance | 80 | ⚠️ 1 declaration pending | File FEMA declaration for SB 9876541 |
+| 12 | Annual IEC Update | 75 | ⚠️ Due Sep 2026 | Schedule update reminder |
+
+### 📅 Upcoming Deadlines (Next 30 Days)
+
+| Deadline | Date | Days Left | Amount | Consequence |
+|----------|------|-----------|--------|-------------|
+| 🔴 Customs Query Response | 15-Mar-2026 | **2 days** | — | Shipment hold |
+| 🟡 GSTR-1 Filing | 11-Apr-2026 | 29 days | — | Late fee ₹200/day |
+| 🟡 Drawback Claim (SB 9876538) | 20-Apr-2026 | 38 days | ₹24,500 | Claim forfeited |
+| 🟢 FEMA Remittance (SB 9876535) | 15-Jun-2026 | 94 days | ₹4.2L | RBI penalty |
+| 🟢 RCMC Renewal | 31-Dec-2026 | 293 days | ₹5,000 | Cannot export |
+
+### ⚡ Priority Actions
+1. **URGENT:** Respond to JNPT customs query on SB 9876543 — due in 2 days
+2. **Important:** Accelerate exports to fulfill AA-031001 obligation (₹20L remaining, 3 months left)
+3. **Follow up:** Chase foreign remittance for 2 shipments (>6 months old)
+
+⚠️ *Demo compliance data — engage a qualified CA/CHA for official assessment.*`,
+  },
+
+  'supply-chain': {
+    default: `## Supply Chain Optimizer — Analysis (Demo)
+
+### 🏗️ Port Performance Comparison
+
+| Port | Avg Clearance | Congestion | THC (₹) | CFS (₹) | Container | Reliability |
+|------|--------------|------------|---------|---------|-----------|-------------|
+| Mundra (INMUN) | 2.5 days | 🟢 Low | ₹8,500 | ₹4,200 | 🟢 Good | ★★★★★ |
+| JNPT (INJNP) | 4.5 days | 🟡 Medium | ₹12,000 | ₹6,500 | 🟡 Moderate | ★★★☆☆ |
+| Chennai (INMAA) | 3.0 days | 🟢 Low | ₹9,200 | ₹4,800 | 🟢 Good | ★★★★☆ |
+| Kochi (INCOK) | 3.5 days | 🟢 Low | ₹7,800 | ₹3,900 | 🟡 Moderate | ★★★★☆ |
+| Vizag (INVTZ) | 2.8 days | 🟢 Low | ₹7,500 | ₹3,600 | 🟡 Moderate | ★★★☆☆ |
+
+**Recommendation:** For your spice exports to UAE, **Mundra saves 2 days and ₹5,800** vs JNPT.
+
+### 🚢 Shipping Line Comparison (Mundra → Jebel Ali, 40ft)
+
+| Line | Rate (USD) | Transit | Reliability | Free Days | Next Sailing |
+|------|-----------|---------|-------------|-----------|--------------|
+| **MSC** | **$1,650** | 5 days | ★★★★☆ | 14 | 16-Mar |
+| Maersk | $1,850 | 4 days | ★★★★★ | 14 | 15-Mar |
+| CMA CGM | $1,720 | 6 days | ★★★★☆ | 10 | 17-Mar |
+| Hapag-Lloyd | $1,780 | 5 days | ★★★★☆ | 14 | 18-Mar |
+| ONE | $1,690 | 6 days | ★★★☆☆ | 7 | 19-Mar |
+
+**Best Value:** MSC at $1,650 (save $200/container vs Maersk with only 1 day extra)
+
+### 💰 Cost Optimization Recommendations
+
+**Total Potential Annual Savings: ₹7,85,000**
+
+| # | Recommendation | Savings/yr | Difficulty |
+|---|---------------|-----------|------------|
+| 1 | Switch JNPT → Mundra for UAE route | ₹2,78,000 | 🟢 Easy |
+| 2 | Switch Maersk → MSC for UAE (comparable reliability) | ₹1,15,200 | 🟢 Easy |
+| 3 | Consolidate 3 monthly LCL → 1 FCL for Singapore | ₹2,16,000 | 🟡 Medium |
+| 4 | Ship in Feb instead of Mar (pre-peak rates) | ₹75,800 | 🟡 Medium |
+
+**Quick Win:** Items 1 & 2 save ₹3.93L/year with minimal effort — just change your booking.
+
+⚠️ *Demo analysis — get actual quotes from freight forwarders.*`,
+  },
 };
 
 // Match demo response based on user query keywords

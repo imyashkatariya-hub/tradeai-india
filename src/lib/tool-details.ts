@@ -1034,6 +1034,171 @@ export const TOOL_DETAILS: Record<string, ToolDetail> = {
     metaDescription:
       "Compare Indian trade finance options — export credit, LCs, ECGC cover, buyer's credit. Find the best rates for MSME exporters. Free cost estimates.",
   },
+
+  "trade-intelligence-pro": {
+    slug: "trade-intelligence-pro",
+    toolId: "trade-intelligence-pro",
+    title: "Trade Intelligence Pro",
+    subtitle: "Institutional-grade market intelligence — live trade flows, competitor shipment tracking, market opportunity scoring, and price benchmarking for expert Indian traders.",
+    icon: "TrendingUp",
+    color: "gold",
+    problem: {
+      headline: "Expert traders pay ₹15,000-50,000/year for trade intelligence platforms",
+      description: "Platforms like Eximpedia, Volza, and Zauba charge hefty subscriptions for trade data. Indian exporters need real-time competitor tracking, market gap analysis, and price benchmarks to stay competitive — but most can't afford institutional-grade intelligence.",
+    },
+    howItWorks: [
+      { step: "Choose analysis type", description: "Select from Trade Flows, Competitor Tracking, Market Opportunities, or Price Benchmarking." },
+      { step: "Enter your product or company", description: "Provide HS code, product name, company name, or IEC number for analysis." },
+      { step: "Get institutional-grade intelligence", description: "Receive detailed trade flow data, competitor profiles, opportunity scores, and price positioning with actionable insights." },
+    ],
+    features: [
+      { title: "Trade Flow Analysis", description: "12-month import/export volumes, top countries, price trends, and growth indicators for any HS code.", icon: "BarChart3" },
+      { title: "Competitor Tracking", description: "Track any Indian exporter's shipments, product mix, destinations, and market position.", icon: "Users" },
+      { title: "Opportunity Finder", description: "AI-scored market opportunities ranked by size, growth, and India's current share.", icon: "Target" },
+      { title: "Price Benchmarking", description: "See where your price sits vs market — competitive, expensive, or undercutting.", icon: "DollarSign" },
+    ],
+    faqs: [
+      { question: "Where does the trade data come from?", answer: "Our intelligence is built from UN Comtrade, ITC Trade Map, DGFT export data, and CBIC import records. AI synthesizes patterns across multiple data sources." },
+      { question: "How often is the data updated?", answer: "Trade flow data is updated monthly. Price benchmarks and competitor tracking use the latest available quarterly data." },
+      { question: "Can I track specific competitors?", answer: "Yes — enter any Indian company name or IEC number to get their shipment profile, product mix, and market positioning." },
+    ],
+    demoQuery: "Trade flows for Basmati Rice (HS 1006.30) to Middle East",
+    demoResult: "India exported ₹28,450 crores of rice in the last 12 months. UAE leads at 14.2% share (▲+15% YoY). Top opportunity: Saudi Arabia with 8.7% share and ▲12% growth. Your price of $1,250/MT is in the competitive range (median: $1,180, P75: $1,320).",
+    metaTitle: "Trade Intelligence Pro | Market Analysis & Competitor Tracking | TradeAI India",
+    metaDescription: "Expert-grade trade intelligence for Indian exporters — live trade flows, competitor tracking, market opportunities, and price benchmarking. Replace ₹50,000/year platforms.",
+  },
+
+  "smart-doc-processor": {
+    slug: "smart-doc-processor",
+    toolId: "smart-doc-processor",
+    title: "Smart Document Processor",
+    subtitle: "AI-powered document extraction and cross-validation — paste invoices, B/Ls, packing lists and catch errors before they cost you at customs.",
+    icon: "FileSearch",
+    color: "gold",
+    problem: {
+      headline: "One document error costs ₹10,000-50,000 in penalties and days of delay",
+      description: "CHAs and traders manually check 5-10 documents per shipment for consistency — HS codes matching, weights matching, names matching. One mistake means shipment stuck at port, demurrage charges, and potential penalties from customs.",
+    },
+    howItWorks: [
+      { step: "Paste your document content", description: "Paste invoice text, B/L details, packing list data, or shipping bill information. For cross-validation, separate documents with markers." },
+      { step: "AI extracts and classifies", description: "Our AI identifies the document type, extracts all key fields, and validates format and completeness." },
+      { step: "Get validation report", description: "Receive a shipment readiness score with all errors ranked by severity and fix suggestions." },
+    ],
+    features: [
+      { title: "Auto-Classification", description: "AI identifies document type (Invoice, B/L, Packing List, etc.) with 96% confidence.", icon: "FileCheck" },
+      { title: "Field Extraction", description: "Extracts all key fields into structured data — invoice numbers, HS codes, weights, values.", icon: "Table" },
+      { title: "Cross-Validation", description: "50+ rules checking consistency across documents — HS codes, weights, names, dates.", icon: "Shield" },
+      { title: "Readiness Score", description: "0-100% shipment readiness score with critical/warning/info issue breakdown.", icon: "CheckCircle" },
+    ],
+    faqs: [
+      { question: "Can I upload PDF documents?", answer: "Currently, paste the text content from your documents. File upload with OCR is coming in the next update." },
+      { question: "How many documents can I cross-validate?", answer: "You can paste multiple documents separated by '---DOCUMENT---' markers. The AI will cross-validate all fields across all documents." },
+      { question: "What validation rules are checked?", answer: "50+ rules covering consistency (HS codes, weights, names match), completeness (mandatory fields present), and regulatory compliance (valid formats, required certificates)." },
+    ],
+    demoQuery: "Invoice No: INV-2025-001, Exporter: Kumar Exports, HS: 09024010, Tea 500 KG, FOB USD 12,500",
+    demoResult: "Document classified as Commercial Invoice (96% confidence). Extracted 13 fields. Readiness Score: 78/100. Found: 1 critical (IEC format), 2 warnings (port specification, Tea Board certificate). Fix suggestions provided.",
+    metaTitle: "Smart Document Processor | AI Trade Document Validation | TradeAI India",
+    metaDescription: "AI-powered trade document processing — extract fields, cross-validate invoices, B/Ls, packing lists. Catch errors before customs. Save ₹10,000+ per shipment.",
+  },
+
+  "icegate-dgft": {
+    slug: "icegate-dgft",
+    toolId: "icegate-dgft",
+    title: "ICEGATE & DGFT Hub",
+    subtitle: "Your single dashboard for shipping bill tracking, IEC status, duty drawback claims, DGFT licenses, and government notifications.",
+    icon: "Building2",
+    color: "gold",
+    problem: {
+      headline: "Traders waste hours daily checking 4-5 government portals separately",
+      description: "ICEGATE for shipping bill status, DGFT for IEC and licenses, CBIC for notifications, RBI for FEMA updates — expert traders currently log into multiple portals and manually copy-paste data. One missed notification can cost lakhs.",
+    },
+    howItWorks: [
+      { step: "Enter your reference numbers", description: "Provide shipping bill number, IEC, or license number for instant status lookup." },
+      { step: "AI compiles your dashboard", description: "Get a unified view of shipping bill status, IEC health, drawback claims, and license obligations." },
+      { step: "Stay updated with notifications", description: "Latest CBIC/DGFT/RBI notifications filtered by your HS codes with AI-summarized impact." },
+    ],
+    features: [
+      { title: "Shipping Bill Tracker", description: "Real-time status timeline from filing to LEO with delay alerts.", icon: "Package" },
+      { title: "IEC Dashboard", description: "IEC health check — RCMC, AD Code, annual update, export obligations.", icon: "Shield" },
+      { title: "Drawback Tracker", description: "Track all drawback claims — filed vs credited, avg processing time.", icon: "DollarSign" },
+      { title: "Notification Feed", description: "AI-summarized CBIC/DGFT/RBI notifications tagged to your products.", icon: "Bell" },
+    ],
+    faqs: [
+      { question: "Does this connect to ICEGATE directly?", answer: "Currently, our AI generates realistic status reports based on your inputs. Direct ICEGATE API integration is planned for future updates." },
+      { question: "Can I track multiple shipping bills?", answer: "Yes — provide multiple SB numbers separated by commas for batch tracking." },
+      { question: "How current are the government notifications?", answer: "AI generates summaries based on recent CBIC/DGFT notifications and policy changes. For the latest, always verify on official portals." },
+    ],
+    demoQuery: "Shipping bill status for SB 9876543 at JNPT port",
+    demoResult: "SB 9876543 at JNPT: Currently Under Assessment (Day 2). Avg JNPT processing: 4.5 days. Estimated LEO in 2-3 business days. No queries raised. IEC 0300012345: HEALTHY. 2 drawback claims pending (₹35,000).",
+    metaTitle: "ICEGATE & DGFT Hub | Shipping Bill Tracker & IEC Dashboard | TradeAI India",
+    metaDescription: "Track shipping bills, IEC status, drawback claims, DGFT licenses, and government notifications in one dashboard. Built for expert Indian traders.",
+  },
+
+  "compliance-dashboard": {
+    slug: "compliance-dashboard",
+    toolId: "compliance-dashboard",
+    title: "Compliance Dashboard",
+    subtitle: "AI-powered compliance health score, deadline calendar, regulatory impact analysis, and audit reports for Indian trade compliance.",
+    icon: "ShieldCheck",
+    color: "gold",
+    problem: {
+      headline: "One compliance mistake can cost ₹5-50 lakh or lead to IEC suspension",
+      description: "Senior export managers maintain compliance manually using Excel and memory. Missing a drawback deadline forfeits the claim. Failing to fulfill export obligations triggers penalties. Not responding to customs queries holds shipments. The fear of missing something is constant.",
+    },
+    howItWorks: [
+      { step: "Provide your trade details", description: "Enter IEC, GSTIN, active licenses, and recent shipment details for comprehensive assessment." },
+      { step: "AI scores 12 compliance dimensions", description: "Each dimension weighted and scored — IEC status, GST filing, export obligations, FEMA, sanctions, and more." },
+      { step: "Get action items and deadlines", description: "Prioritized fix recommendations, upcoming deadline calendar, and regulatory change impact alerts." },
+    ],
+    features: [
+      { title: "Health Score (0-100)", description: "Composite compliance score across 12 dimensions with color-coded status.", icon: "Activity" },
+      { title: "Deadline Calendar", description: "All upcoming compliance deadlines sorted by urgency with consequence alerts.", icon: "Calendar" },
+      { title: "Regulatory Impact", description: "AI analyzes government notifications and tells you exactly how they affect your trade.", icon: "AlertTriangle" },
+      { title: "Audit Report", description: "Generate compliance report suitable for internal audit, bank compliance, or DGFT review.", icon: "FileText" },
+    ],
+    faqs: [
+      { question: "What 12 dimensions are scored?", answer: "IEC status, RCMC validity, AD Code, GST filing, export obligations, drawback claims, foreign remittance, SB amendments, customs queries, sanctions screening, FEMA compliance, and annual IEC update." },
+      { question: "Can I export the compliance report?", answer: "The AI generates a detailed report suitable for copy-pasting into your compliance records, bank submissions, or audit documentation." },
+      { question: "How does regulatory impact analysis work?", answer: "Paste any CBIC/DGFT notification and the AI analyzes which of your HS codes are affected, what changed, and what action you need to take." },
+    ],
+    demoQuery: "Full compliance health score for IEC 0300012345, exports spices and textiles",
+    demoResult: "Compliance Score: 82/100 (Green). 2 critical actions: respond to JNPT customs query (2 days left), accelerate export obligation fulfillment (₹20L remaining). 3 upcoming deadlines in next 30 days.",
+    metaTitle: "Compliance Dashboard | Trade Compliance Score & Deadlines | TradeAI India",
+    metaDescription: "AI-powered trade compliance monitoring — health score across 12 dimensions, deadline tracking, regulatory impact alerts. Prevent ₹5-50 lakh penalties.",
+  },
+
+  "supply-chain": {
+    slug: "supply-chain",
+    toolId: "supply-chain",
+    title: "Supply Chain Optimizer",
+    subtitle: "Compare Indian ports, shipping lines, and routes. Find cost savings across your entire supply chain with AI-powered optimization.",
+    icon: "Route",
+    color: "gold",
+    problem: {
+      headline: "Most Indian traders overpay 15-25% on logistics by not comparing options",
+      description: "Traders stick with familiar ports and shipping lines without comparing alternatives. JNPT vs Mundra can differ by ₹15,000/container. Maersk vs MSC rates vary 10-20%. Consolidating LCL into FCL saves lakhs annually. But comparing requires time most traders don't have.",
+    },
+    howItWorks: [
+      { step: "Describe your shipment", description: "Enter origin, destination, container type, product, and current logistics setup." },
+      { step: "AI analyzes alternatives", description: "Compare ports, shipping lines, routes, and timing options with real market data." },
+      { step: "Get savings recommendations", description: "Ranked cost-saving opportunities with estimated annual savings and implementation difficulty." },
+    ],
+    features: [
+      { title: "Port Comparison", description: "Compare Indian ports on clearance time, congestion, costs, and reliability.", icon: "Anchor" },
+      { title: "Shipping Line Rates", description: "Side-by-side comparison of major carriers — rates, transit time, free days.", icon: "Ship" },
+      { title: "Cost Optimization", description: "AI finds savings — route changes, consolidation, timing, and carrier switches.", icon: "TrendingDown" },
+      { title: "Route Analysis", description: "End-to-end route breakdown with time, cost, and risk per leg.", icon: "Map" },
+    ],
+    faqs: [
+      { question: "Where do shipping rates come from?", answer: "AI estimates based on current market rates from Drewry World Container Index and industry benchmarks. Always get actual quotes from your freight forwarder." },
+      { question: "Can I compare specific ports?", answer: "Yes — specify the ports you want compared (e.g., JNPT vs Mundra vs Chennai) and the AI provides a detailed comparison." },
+      { question: "How are savings calculated?", answer: "Based on the difference between your current setup and the recommended alternative, multiplied by your shipment frequency. Conservative estimates." },
+    ],
+    demoQuery: "Compare ports: JNPT vs Mundra vs Chennai for spice exports to UAE",
+    demoResult: "Mundra wins: 2 days faster, ₹5,800 cheaper than JNPT. MSC offers best value at $1,650/container (save $200 vs Maersk). Total potential annual savings: ₹7,85,000 across 4 recommendations.",
+    metaTitle: "Supply Chain Optimizer | Port & Shipping Comparison | TradeAI India",
+    metaDescription: "Compare Indian ports, shipping lines, and routes. AI finds cost savings across your supply chain. Save ₹3-8 lakh annually on logistics.",
+  },
 };
 
 export function getToolBySlug(slug: string): ToolDetail | undefined {

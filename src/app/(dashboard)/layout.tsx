@@ -10,7 +10,7 @@ import {
   Search, Calculator, FileCheck, DollarSign, Users, Ship,
   Package, Shield, BarChart3, Landmark, MessageCircle,
   LayoutDashboard, Store, UserCircle, LogOut, Menu, X, Settings, ChevronDown,
-  MessageSquare
+  MessageSquare, TrendingUp, FileSearch, Building2, ShieldCheck, Route
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import CurrencySelector from '@/components/CurrencySelector';
@@ -29,6 +29,12 @@ const toolLinks = [
   { href: '/tools/packaging-compliance', icon: Package, label: 'Packaging Compliance' },
   { href: '/tools/trade-intelligence', icon: BarChart3, label: 'Trade Intelligence' },
   { href: '/tools/trade-finance', icon: Landmark, label: 'Trade Finance' },
+  { divider: true, label: 'Expert Tools' },
+  { href: '/tools/trade-intelligence-pro', icon: TrendingUp, label: 'Trade Intel Pro' },
+  { href: '/tools/smart-doc-processor', icon: FileSearch, label: 'Smart Doc Processor' },
+  { href: '/tools/icegate-dgft', icon: Building2, label: 'ICEGATE & DGFT Hub' },
+  { href: '/tools/compliance-dashboard', icon: ShieldCheck, label: 'Compliance Dashboard' },
+  { href: '/tools/supply-chain', icon: Route, label: 'Supply Chain' },
   { divider: true, label: 'Platform' },
   { href: '/marketplace', icon: Store, label: 'Marketplace' },
   { href: '/messages', icon: MessageSquare, label: 'Messages' },
