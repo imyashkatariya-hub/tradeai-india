@@ -78,7 +78,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   if (status === 'unauthenticated') {
-    redirect('/login');
+    redirect(`/login?callbackUrl=${encodeURIComponent(pathname)}`);
   }
 
   const user = session?.user as Record<string, unknown> | undefined;

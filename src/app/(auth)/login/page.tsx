@@ -2,18 +2,19 @@
 
 import { signIn } from 'next-auth/react';
 import Link from 'next/link';
-import { useState } from 'react';
+import { useState, Suspense } from 'react';
 import { LogIn, Eye, EyeOff, ArrowLeft } from 'lucide-react';
 import { LogoFull } from '@/components/Logo';
-import { useRouter } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
 
-export default function LoginPage() {
+function LoginForm() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
+  const searchParams = useSearchParams();
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -31,7 +32,8 @@ export default function LoginPage() {
       toast.error('Invalid email or password');
     } else {
       toast.success('Welcome back!');
-      router.push('/dashboard');
+      const callbackUrl = searchParams.get('callbackUrl') || '/dashboard';
+      router.push(callbackUrl);
     }
   };
 
@@ -113,29 +115,20 @@ export default function LoginPage() {
               Register Free
             </Link>
           </p>
-
-          {/* Demo credentials helper */}
-          <div className="mt-6 border-t border-white/8 pt-5">
-            <p className="text-gray-text/60 text-[11px] uppercase tracking-wider text-center mb-3">Demo Accounts</p>
-            <div className="space-y-2">
-              {[
-                { label: 'Admin', email: 'admin@tradeai.in', pass: 'admin@tradeai' },
-                { label: 'Exporter', email: 'demo@tradeai.in', pass: 'demo123' },
-              ].map((acc) => (
-                <button
-                  key={acc.email}
-                  type="button"
-                  onClick={() => { setEmail(acc.email); setPassword(acc.pass); }}
-                  className="w-full flex items-center justify-between px-3 py-2 rounded-lg bg-white/[0.03] hover:bg-white/[0.07] border border-white/5 hover:border-white/10 transition-all group cursor-pointer"
-                >
-                  <span className="text-gray-text text-xs group-hover:text-white-off transition-colors">{acc.label}: {acc.email}</span>
-                  <span className="text-[10px] text-gray-text/40 group-hover:text-saffron/60 transition-colors">Click to fill</span>
-                </button>
-              ))}
-            </div>
-          </div>
         </div>
       </div>
     </div>
+  );
+}
+
+export default function LoginPage() {
+  return (
+    <Suspense fallback={
+      <div className="min-h-screen bg-navy flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-saffron/30 border-t-saffron rounded-full animate-spin" />
+      </div>
+    }>
+      <LoginForm />
+    </Suspense>
   );
 }

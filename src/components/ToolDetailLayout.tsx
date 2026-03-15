@@ -6,6 +6,16 @@ import { FadeIn, StaggerContainer, StaggerItem, HoverScale, ScrollReveal, Accord
 import { ArrowRight, CheckCircle, ChevronRight } from 'lucide-react';
 import type { ToolDetail } from '@/lib/tool-details';
 
+// Map public page slugs to dashboard tool paths (only for mismatched ones)
+const SLUG_TO_DASHBOARD: Record<string, string> = {
+  'hs-code-classifier': '/tools/hs-code',
+  'landed-cost-calculator': '/tools/landed-cost',
+};
+
+function getDashboardPath(slug: string): string {
+  return SLUG_TO_DASHBOARD[slug] || `/tools/${slug}`;
+}
+
 interface ToolDetailLayoutProps {
   tool: ToolDetail;
   IconComponent: React.ComponentType<{ size?: number; className?: string }>;
@@ -14,6 +24,7 @@ interface ToolDetailLayoutProps {
 
 export default function ToolDetailLayout({ tool, IconComponent, featureIcons }: ToolDetailLayoutProps) {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
+  const dashboardPath = getDashboardPath(tool.slug);
 
   const colorMap: Record<string, string> = {
     'saffron': 'from-saffron to-saffron-light',
@@ -49,8 +60,8 @@ export default function ToolDetailLayout({ tool, IconComponent, featureIcons }: 
 
           <FadeIn delay={0.4}>
             <div className="flex gap-4 justify-center flex-wrap">
-              <Link href="/register" className="bg-gradient-to-br from-saffron to-saffron-light text-white px-8 py-3.5 rounded-xl font-semibold shadow-lg shadow-saffron/30 hover:shadow-xl transition-all flex items-center gap-2 btn-glow">
-                Try Free <ArrowRight size={18} />
+              <Link href={dashboardPath} className="bg-gradient-to-br from-saffron to-saffron-light text-white px-8 py-3.5 rounded-xl font-semibold shadow-lg shadow-saffron/30 hover:shadow-xl transition-all flex items-center gap-2 btn-glow">
+                Try Now <ArrowRight size={18} />
               </Link>
               <Link href="/pricing" className="bg-white/6 text-white-off px-8 py-3.5 rounded-xl font-medium border border-white/15 hover:border-white/25 hover:bg-white/10 transition-all">
                 See Pricing
@@ -145,7 +156,7 @@ export default function ToolDetailLayout({ tool, IconComponent, featureIcons }: 
                 <span className="text-xs text-gray-text uppercase tracking-wider">AI Result Preview</span>
                 <p className="text-green-light text-sm mt-1 bg-green-light/5 rounded-lg p-3 border border-green-light/10">{tool.demoResult}</p>
               </div>
-              <Link href="/register" className="inline-flex items-center gap-2 text-saffron text-sm font-medium mt-4 hover:underline">
+              <Link href={dashboardPath} className="inline-flex items-center gap-2 text-saffron text-sm font-medium mt-4 hover:underline">
                 Try with your own data <ArrowRight size={14} />
               </Link>
             </div>
@@ -187,8 +198,8 @@ export default function ToolDetailLayout({ tool, IconComponent, featureIcons }: 
             <p className="text-gray-text mt-4 mb-8">
               Free plan includes 10 queries/month. No credit card required.
             </p>
-            <Link href="/register" className="inline-flex items-center gap-2 bg-gradient-to-br from-saffron to-saffron-light text-white px-10 py-4 rounded-xl font-semibold text-lg shadow-lg shadow-saffron/35 transition-all btn-glow">
-              Get Started Free <ArrowRight size={20} />
+            <Link href={dashboardPath} className="inline-flex items-center gap-2 bg-gradient-to-br from-saffron to-saffron-light text-white px-10 py-4 rounded-xl font-semibold text-lg shadow-lg shadow-saffron/35 transition-all btn-glow">
+              Try Now Free <ArrowRight size={20} />
             </Link>
           </div>
         </FadeIn>

@@ -126,6 +126,23 @@ export async function streamChat(
   }
 }
 
+// Humanization instructions appended to all tool prompts for customer-friendly responses
+const HUMANIZE_INSTRUCTIONS = `
+
+RESPONSE FORMAT — IMPORTANT RULES:
+- Write in simple, conversational language that a first-time trader can understand
+- Start with a brief 1-2 line summary of the key finding/answer
+- Use clear section headings with markdown (## and ###)
+- Use bullet points and numbered lists for easy scanning
+- When using technical terms (BCD, IGST, SWS, FOB, CIF, etc.), briefly explain what they mean in parentheses the first time
+- Use bold (**text**) for key numbers, important terms, and action items
+- Include tables (markdown format) when comparing multiple items
+- Keep sentences short — avoid walls of text
+- End with a clear "What You Should Do Next" or "Action Items" section with 2-3 concrete steps
+- Use ₹ and USD values where applicable
+- Add relevant emojis sparingly for visual cues (✅, ⚠️, 📋, 💡, etc.)
+- Write as if you're explaining to a friend who is new to trade — be helpful, not intimidating`;
+
 // System prompts for each tool
 export const TOOL_PROMPTS: Record<string, string> = {
   'hs-code': `You are TradeAI India's HS Code Classification Expert. You classify products into the correct Indian ITC-HS codes (8-digit).
@@ -433,5 +450,13 @@ Cover ONE stage per message. Move to next only when user is ready.
 
 End with: *AI guidance only — verify with a licensed CHA.*`,
 };
+
+// Get tool prompt with humanization instructions (except tradeguide which has its own style)
+export function getToolPrompt(toolId: string): string | undefined {
+  const prompt = TOOL_PROMPTS[toolId];
+  if (!prompt) return undefined;
+  if (toolId === 'tradeguide') return prompt; // TradeGuide has its own concise style
+  return prompt + HUMANIZE_INSTRUCTIONS;
+}
 
 export default anthropic;

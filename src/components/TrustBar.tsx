@@ -167,7 +167,7 @@ export function DemoBanner() {
           animate={{ y: 0, opacity: 1 }}
           exit={{ y: -60, opacity: 0 }}
           transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-          className="sticky top-0 z-60 w-full bg-gradient-to-r from-saffron/10 to-orange-500/10 border-b border-saffron/20"
+          className="relative w-full bg-gradient-to-r from-saffron/10 to-orange-500/10 border-b border-saffron/20"
         >
           <div className="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
             <span className="text-sm text-white-off text-center flex items-center gap-1.5">

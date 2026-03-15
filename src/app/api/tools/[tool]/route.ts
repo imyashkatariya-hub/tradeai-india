@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { queryTool, TOOL_PROMPTS, AIServiceError } from '@/lib/anthropic';
+import { queryTool, getToolPrompt, AIServiceError } from '@/lib/anthropic';
 import { incrementQueryCount, getUserQueryCount, logQuery } from '@/lib/db';
 import { getDemoResponse } from '@/lib/demo-responses';
 import { fetchLiveRates } from '@/app/api/exchange-rates/route';
@@ -57,7 +57,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ tool: s
       }, { status: 429 });
     }
 
-    let systemPrompt = TOOL_PROMPTS[tool];
+    let systemPrompt = getToolPrompt(tool);
     if (!systemPrompt) {
       return NextResponse.json({ error: 'Tool not found', errorCode: 'TOOL_NOT_FOUND' }, { status: 404 });
     }

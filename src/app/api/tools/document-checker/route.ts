@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { queryTool, queryToolWithImage, TOOL_PROMPTS } from '@/lib/anthropic';
+import { queryTool, queryToolWithImage, getToolPrompt, TOOL_PROMPTS } from '@/lib/anthropic';
 import { incrementQueryCount, getUserQueryCount, logQuery } from '@/lib/db';
 import { getDemoResponse } from '@/lib/demo-responses';
 

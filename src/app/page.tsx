@@ -81,9 +81,6 @@ export default function LandingPage() {
 
   return (
     <div className="min-h-screen bg-navy">
-      {/* Demo Banner */}
-      <DemoBanner />
-
       {/* Background effects */}
       <div className="fixed inset-0 z-0 pointer-events-none">
         <div className="absolute inset-0" style={{
@@ -97,12 +94,16 @@ export default function LandingPage() {
         />
       </div>
 
+      {/* Fixed top stack: Demo Banner + Navbar */}
+      <div className="fixed top-0 left-0 right-0 z-50 flex flex-col">
+        <DemoBanner />
+
       {/* Navbar */}
       <motion.nav
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5, ease: 'easeOut' }}
-        className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-12 h-[68px] glass border-b border-white/8"
+        className="flex items-center justify-between px-6 md:px-12 h-[68px] glass border-b border-white/8"
       >
         <Link href="/" className="no-underline">
           <LogoFull />
@@ -125,6 +126,7 @@ export default function LandingPage() {
           {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
       </motion.nav>
+      </div>{/* end fixed top stack */}
 
       {/* Mobile menu */}
       <AnimatePresence>
@@ -155,7 +157,7 @@ export default function LandingPage() {
       </AnimatePresence>
 
       {/* ===================== HERO ===================== */}
-      <section className="relative z-10 min-h-screen flex items-center justify-center text-center px-6 pt-28 pb-20">
+      <section className="relative z-10 min-h-screen flex items-center justify-center text-center px-6 pt-36 pb-20">
         <GlowOrb className="top-[20%] left-1/2 -translate-x-1/2 w-[700px] h-[700px]" color="blue" />
         <GlowOrb className="bottom-[10%] right-[10%] w-[400px] h-[400px]" color="saffron" />
 
