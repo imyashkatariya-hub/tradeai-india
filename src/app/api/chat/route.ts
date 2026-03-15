@@ -46,9 +46,10 @@ export async function POST(req: Request) {
     const userId = (session.user as Record<string, unknown>).id as string;
     const { message } = await req.json();
 
-    // Check limits
+    // Check limits (skip for unlimited/admin accounts)
     const { used, limit } = getUserQueryCount(userId);
-    if (used >= limit) {
+    const isUnlimited = limit >= 999999;
+    if (!isUnlimited && used >= limit) {
       return new Response(JSON.stringify({
         error: `You have used all ${limit} queries for this period. Upgrade your plan to get more queries.`
       }), { status: 429, headers: { 'Content-Type': 'application/json' } });

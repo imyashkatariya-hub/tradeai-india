@@ -46,9 +46,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ tool: s
     const { tool } = await params;
     const userId = (session.user as Record<string, unknown>).id as string;
 
-    // Check query limits
+    // Check query limits (skip for unlimited/admin accounts)
     const { used, limit } = getUserQueryCount(userId);
-    if (used >= limit) {
+    const isUnlimited = limit >= 999999;
+    if (!isUnlimited && used >= limit) {
       return NextResponse.json({
         error: 'You have used all your queries for this period. Upgrade your plan to get more queries.',
         errorCode: 'LIMIT_REACHED',
