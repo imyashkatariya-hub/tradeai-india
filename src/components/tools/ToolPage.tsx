@@ -5,6 +5,7 @@ import { motion, AnimatePresence } from 'framer-motion';
 import { Send, AlertTriangle, CheckCircle, Clock, Database, RefreshCw, Copy, Download, WifiOff, CreditCard, Shield, Zap } from 'lucide-react';
 import toast from 'react-hot-toast';
 import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 import { useCurrency } from '@/components/CurrencyProvider';
 import ToolAccessGate from '@/components/ToolAccessGate';
 import { TOOL_NAMES } from '@/lib/access-control';
@@ -461,6 +462,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                 >
                   <div className="prose-chat text-white-off text-sm leading-relaxed space-y-3">
                     <ReactMarkdown
+                      remarkPlugins={[remarkGfm]}
                       components={{
                         h1: ({ children }) => <h1 className="text-lg font-extrabold text-white-off mt-5 mb-2 pb-1 border-b border-white/10">{children}</h1>,
                         h2: ({ children }) => <h2 className="text-base font-bold text-white-off mt-5 mb-2 pb-1 border-b border-white/10">{children}</h2>,
