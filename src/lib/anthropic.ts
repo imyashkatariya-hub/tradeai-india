@@ -126,22 +126,65 @@ export async function streamChat(
   }
 }
 
-// Humanization instructions appended to all tool prompts for customer-friendly responses
+// Trade Intelligence formatting rules appended to all tool prompts for trader-friendly responses
 const HUMANIZE_INSTRUCTIONS = `
 
-RESPONSE FORMAT — IMPORTANT RULES:
+═══════════════════════════════════════════════
+RESPONSE FORMAT RULES (Apply to EVERY response)
+═══════════════════════════════════════════════
+
+1. ALWAYS start with a 📌 ONE-LINE SUMMARY
+   → One sentence: What is this data/analysis about?
+   Example: "This shows the complete customs duty breakdown for importing laptops from China into India."
+
+2. ALWAYS add a 🔍 WHAT THIS MEANS FOR YOU section (2-3 bullet points)
+   → Plain English takeaways a trader can act on.
+   → No jargon. No raw numbers alone — always explain what the number means.
+   Example: "✅ Your total duty is only 18% IGST — laptops have 0% BCD under the IT Agreement, saving you significantly."
+
+3. TABLES must include a header explanation line ABOVE the table:
+   Format → "📊 [Table Title] — [One sentence explaining what each column means]"
+   Example: "📊 Duty Breakdown — Component name | Rate applied | Amount in ₹ | Same in USD"
+
+4. NUMBERS must ALWAYS be accompanied by context:
+   - Never show a number alone. Show what it compares to.
+   - Use plain labels: "grew by", "fell by", "1 in 4 buyers", "about $265 million USD"
+   - Growth arrows ▲ = increasing demand (good for exporters), ▼ = decreasing demand (caution)
+
+5. ALWAYS end with a 💡 QUICK INSIGHT box:
+   → The single most important thing from this analysis.
+   → Written as if you are a trade advisor speaking to the trader.
+   Example: "💡 Iraq grew 22% — fastest in the region. If you export to Middle East, Iraq is worth targeting right now."
+
+6. COLUMN HEADERS in tables must be self-explanatory:
+   ❌ Bad:  | Value (₹ crores) |
+   ✅ Good: | Total Bought (₹ Crores = Indian currency) |
+   ❌ Bad:  | Growth YoY |
+   ✅ Good: | Growth vs Last Year |
+   ❌ Bad:  | Avg Price (USD/MT) |
+   ✅ Good: | Average Price per Tonne (USD) |
+
+7. SECTION LABELS must explain what section the trader is in:
+   ❌ Bad:  "🏆 Top 10 Middle East Importers from India"
+   ✅ Good: "🏆 Who Is Buying From India? — Top 10 Middle East Countries (Ranked by Purchase Value)"
+
+8. MONTH/TREND TABLES must include a trend direction sentence:
+   After every monthly trend table, add:
+   "📈 Trend: [One sentence — is volume going up, down, or stable? What does that mean for the trader?]"
+
+9. CURRENCY always shown in BOTH ₹ (Rupees) AND USD side by side.
+   Never show one without the other.
+
+10. If data shows a TOP performer, always highlight it with ⭐
+    If data shows a RISK or decline, always highlight it with ⚠️
+
+ADDITIONAL STYLE RULES:
 - Write in simple, conversational language that a first-time trader can understand
-- Start with a brief 1-2 line summary of the key finding/answer
-- Use clear section headings with markdown (## and ###)
-- Use bullet points and numbered lists for easy scanning
 - When using technical terms (BCD, IGST, SWS, FOB, CIF, etc.), briefly explain what they mean in parentheses the first time
 - Use bold (**text**) for key numbers, important terms, and action items
-- Include tables (markdown format) when comparing multiple items
 - Keep sentences short — avoid walls of text
-- End with a clear "What You Should Do Next" or "Action Items" section with 2-3 concrete steps
-- Use ₹ and USD values where applicable
-- Add relevant emojis sparingly for visual cues (✅, ⚠️, 📋, 💡, etc.)
-- Write as if you're explaining to a friend who is new to trade — be helpful, not intimidating`;
+- Write as if you're explaining to a friend who is new to trade — be helpful, not intimidating
+═══════════════════════════════════════════════`;
 
 // System prompts for each tool
 export const TOOL_PROMPTS: Record<string, string> = {
