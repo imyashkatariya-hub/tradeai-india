@@ -459,23 +459,32 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                   transition={{ delay: 0.25 }}
                   className="bg-navy/50 rounded-xl p-4 border border-white/5"
                 >
-                  <div className="prose-chat text-white-off text-sm leading-relaxed">
+                  <div className="prose-chat text-white-off text-sm leading-relaxed space-y-3">
                     <ReactMarkdown
                       components={{
-                        h2: ({ children }) => <h2 className="text-base font-bold text-white-off mt-3 mb-1.5">{children}</h2>,
-                        h3: ({ children }) => <h3 className="text-sm font-semibold text-white-off mt-2 mb-1">{children}</h3>,
-                        p: ({ children }) => <p className="mb-1.5 leading-relaxed">{children}</p>,
+                        h1: ({ children }) => <h1 className="text-lg font-extrabold text-white-off mt-5 mb-2 pb-1 border-b border-white/10">{children}</h1>,
+                        h2: ({ children }) => <h2 className="text-base font-bold text-white-off mt-5 mb-2 pb-1 border-b border-white/10">{children}</h2>,
+                        h3: ({ children }) => <h3 className="text-sm font-semibold text-saffron mt-4 mb-1.5">{children}</h3>,
+                        p: ({ children }) => <p className="mb-2 leading-relaxed text-gray-text">{children}</p>,
                         strong: ({ children }) => <strong className="text-white-off font-semibold">{children}</strong>,
-                        ul: ({ children }) => <ul className="list-disc list-inside mb-1.5 space-y-0.5">{children}</ul>,
-                        ol: ({ children }) => <ol className="list-decimal list-inside mb-1.5 space-y-0.5">{children}</ol>,
-                        li: ({ children }) => <li className="text-sm">{children}</li>,
+                        em: ({ children }) => <em className="text-gray-text italic">{children}</em>,
+                        ul: ({ children }) => <ul className="list-disc ml-5 mb-3 space-y-1.5">{children}</ul>,
+                        ol: ({ children }) => <ol className="list-decimal ml-5 mb-3 space-y-1.5">{children}</ol>,
+                        li: ({ children }) => <li className="text-sm text-gray-text leading-relaxed pl-1">{children}</li>,
                         a: ({ href, children }) => <a href={href} className="text-blue-light underline hover:text-blue-300" target="_blank" rel="noopener noreferrer">{children}</a>,
-                        code: ({ children }) => <code className="bg-white/10 px-1.5 py-0.5 rounded text-xs text-saffron">{children}</code>,
-                        table: ({ children }) => <div className="overflow-x-auto my-2"><table className="w-full text-xs border-collapse">{children}</table></div>,
-                        thead: ({ children }) => <thead className="bg-white/5">{children}</thead>,
-                        th: ({ children }) => <th className="text-left px-2 py-1 text-white-off font-semibold border border-white/10">{children}</th>,
-                        td: ({ children }) => <td className="px-2 py-1 border border-white/10">{children}</td>,
-                        hr: () => <hr className="border-white/10 my-2" />,
+                        code: ({ children }) => <code className="bg-white/10 px-1.5 py-0.5 rounded text-xs text-saffron font-mono">{children}</code>,
+                        blockquote: ({ children }) => <blockquote className="border-l-2 border-saffron/40 pl-4 py-1 my-3 bg-saffron/5 rounded-r-lg">{children}</blockquote>,
+                        table: ({ children }) => (
+                          <div className="overflow-x-auto my-4 rounded-xl border border-white/10 bg-white/[0.02]">
+                            <table className="w-full text-xs border-collapse min-w-[400px]">{children}</table>
+                          </div>
+                        ),
+                        thead: ({ children }) => <thead className="bg-white/8 border-b border-white/10">{children}</thead>,
+                        tbody: ({ children }) => <tbody className="divide-y divide-white/5">{children}</tbody>,
+                        tr: ({ children }) => <tr className="hover:bg-white/[0.03] transition-colors">{children}</tr>,
+                        th: ({ children }) => <th className="text-left px-3 py-2.5 text-white-off font-semibold text-xs uppercase tracking-wider whitespace-nowrap">{children}</th>,
+                        td: ({ children }) => <td className="px-3 py-2.5 text-gray-text text-xs leading-relaxed">{children}</td>,
+                        hr: () => <hr className="border-white/10 my-4" />,
                       }}
                     >
                       {result.result}
