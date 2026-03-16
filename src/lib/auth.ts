@@ -1,6 +1,12 @@
 import { NextAuthOptions } from 'next-auth';
 import CredentialsProvider from 'next-auth/providers/credentials';
 import { getUserByEmail, getUserById, verifyPassword } from './db';
+import { isAdmin } from './access-control';
+
+// ─── NextAuth Configuration ───
+// This handles login, JWT tokens, and session management.
+// CRITICAL for Render.com: NEXTAUTH_URL must be set to your production URL
+// in Render's environment variables (e.g., https://tradeai-india.onrender.com)
 
 export const authOptions: NextAuthOptions = {
   providers: [
@@ -27,6 +33,8 @@ export const authOptions: NextAuthOptions = {
           role: user.role as string,
           kycStatus: user.kyc_status as string,
           subscriptionTier: user.subscription_tier as string,
+          queriesUsed: (user.queries_used as number) || 0,
+          queryLimit: (user.query_limit as number) || 10,
         };
       },
     }),
@@ -38,10 +46,14 @@ export const authOptions: NextAuthOptions = {
   pages: {
     signIn: '/login',
   },
+  // ─── Cookie config for Render.com HTTPS ───
+  // NextAuth auto-detects HTTPS from NEXTAUTH_URL and sets secure cookies.
+  // If you face issues, explicitly set useSecureCookies here:
+  useSecureCookies: process.env.NEXTAUTH_URL?.startsWith('https://'),
   callbacks: {
     async jwt({ token, user }) {
       if (user) {
-        // Fresh login — store user data
+        // Fresh login — store all user data in the JWT
         token.id = user.id;
         token.email = user.email;
         const u = user as unknown as Record<string, unknown>;
@@ -49,18 +61,30 @@ export const authOptions: NextAuthOptions = {
         token.role = u.role;
         token.kycStatus = u.kycStatus;
         token.subscriptionTier = u.subscriptionTier;
+        token.queriesUsed = u.queriesUsed;
+        token.queryLimit = u.queryLimit;
+        // Admin override — always ENTERPRISE tier
+        if (isAdmin(user.email)) {
+          token.subscriptionTier = 'ENTERPRISE';
+          token.queryLimit = 999999;
+        }
       } else if (token.id) {
-        // Existing session — re-verify user from DB to handle DB restarts
-        // This ensures sessions auto-heal after Render redeploys
+        // Existing session — re-verify user from DB (handles DB restarts on Render)
         const dbUser = getUserById(token.id as string);
         if (dbUser) {
-          // User still exists in DB — refresh data
           token.company = dbUser.company;
           token.role = dbUser.role;
           token.kycStatus = dbUser.kyc_status;
           token.subscriptionTier = dbUser.subscription_tier;
+          token.queriesUsed = dbUser.queries_used;
+          token.queryLimit = dbUser.query_limit;
+          // Admin override
+          if (isAdmin(token.email as string)) {
+            token.subscriptionTier = 'ENTERPRISE';
+            token.queryLimit = 999999;
+          }
         } else if (token.email) {
-          // User ID changed (DB was wiped) — try to find by email
+          // User ID changed (DB was wiped on redeploy) — find by email
           const emailUser = getUserByEmail(token.email as string);
           if (emailUser) {
             token.id = emailUser.id;
@@ -68,6 +92,8 @@ export const authOptions: NextAuthOptions = {
             token.role = emailUser.role;
             token.kycStatus = emailUser.kyc_status;
             token.subscriptionTier = emailUser.subscription_tier;
+            token.queriesUsed = emailUser.queries_used;
+            token.queryLimit = emailUser.query_limit;
           }
         }
       }
@@ -75,11 +101,14 @@ export const authOptions: NextAuthOptions = {
     },
     async session({ session, token }) {
       if (session.user) {
-        (session.user as Record<string, unknown>).id = token.id;
-        (session.user as Record<string, unknown>).company = token.company;
-        (session.user as Record<string, unknown>).role = token.role;
-        (session.user as Record<string, unknown>).kycStatus = token.kycStatus;
-        (session.user as Record<string, unknown>).subscriptionTier = token.subscriptionTier;
+        const u = session.user as Record<string, unknown>;
+        u.id = token.id;
+        u.company = token.company;
+        u.role = token.role;
+        u.kycStatus = token.kycStatus;
+        u.subscriptionTier = token.subscriptionTier;
+        u.queriesUsed = token.queriesUsed;
+        u.queryLimit = token.queryLimit;
       }
       return session;
     },

@@ -5,6 +5,7 @@ import { queryTool, getToolPrompt, AIServiceError } from '@/lib/anthropic';
 import { incrementQueryCount, getUserQueryCount, logQuery } from '@/lib/db';
 import { getDemoResponse } from '@/lib/demo-responses';
 import { fetchLiveRates } from '@/app/api/exchange-rates/route';
+import { canAccessTool, type SubscriptionTier } from '@/lib/access-control';
 
 // ALL tools that involve any kind of monetary calculation or currency reference
 const RATE_SENSITIVE_TOOLS = [
@@ -44,7 +45,19 @@ export async function POST(req: Request, { params }: { params: Promise<{ tool: s
     }
 
     const { tool } = await params;
-    const userId = (session.user as Record<string, unknown>).id as string;
+    const user = session.user as Record<string, unknown>;
+    const userId = user.id as string;
+    const email = user.email as string;
+    const tier = (user.subscriptionTier as SubscriptionTier) || 'FREE';
+
+    // ── Tier-based tool access check ──
+    if (!canAccessTool(tier, tool, email)) {
+      return NextResponse.json({
+        error: `Your ${tier} plan doesn't include this tool. Upgrade to access it.`,
+        errorCode: 'TIER_RESTRICTED',
+        requiredTier: tier === 'FREE' || tier === 'STARTER' ? 'PRO' : 'ENTERPRISE',
+      }, { status: 403 });
+    }
 
     // Check query limits (skip for unlimited/admin accounts)
     const { used, limit } = getUserQueryCount(userId);

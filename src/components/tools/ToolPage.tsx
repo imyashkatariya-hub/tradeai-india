@@ -6,6 +6,8 @@ import { Send, AlertTriangle, CheckCircle, Clock, Database, RefreshCw, Copy, Dow
 import toast from 'react-hot-toast';
 import ReactMarkdown from 'react-markdown';
 import { useCurrency } from '@/components/CurrencyProvider';
+import ToolAccessGate from '@/components/ToolAccessGate';
+import { TOOL_NAMES } from '@/lib/access-control';
 
 interface ToolField {
   name: string;
@@ -79,7 +81,9 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
 
       if (!res.ok) {
         const errorCode = data.errorCode || '';
-        if (res.status === 429 || errorCode === 'LIMIT_REACHED') {
+        if (res.status === 403 || errorCode === 'TIER_RESTRICTED') {
+          setErrorInfo({ message: data.error || 'This tool requires a higher plan.', code: 'TIER_RESTRICTED', canRetry: false });
+        } else if (res.status === 429 || errorCode === 'LIMIT_REACHED') {
           setErrorInfo({ message: data.error || 'Query limit reached.', code: 'LIMIT_REACHED', canRetry: false });
         } else if (res.status === 401) {
           setErrorInfo({ message: 'Please sign in to use this tool.', code: 'AUTH', canRetry: false });
@@ -115,6 +119,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
   };
 
   return (
+    <ToolAccessGate toolId={toolId} toolName={TOOL_NAMES[toolId] || title}>
     <div className="max-w-5xl mx-auto">
       {/* Header */}
       <motion.div
@@ -505,5 +510,6 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
         </motion.div>
       </div>
     </div>
+    </ToolAccessGate>
   );
 }
