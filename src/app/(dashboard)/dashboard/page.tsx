@@ -8,9 +8,11 @@ import {
   Search, Tag, FileCheck, IndianRupee, ArrowRight, X,
   Calculator, MessageCircle, Eye, ArrowUpRight,
   AlertTriangle, Info, Lightbulb, Users, Ship,
+  BarChart3 as BarChartIcon, LineChart as LineChartIcon, AreaChart as AreaChartIcon, PieChart as PieChartIcon,
 } from 'lucide-react';
 import {
-  AreaChart, Area, XAxis, YAxis, CartesianGrid, Tooltip,
+  AreaChart, Area, BarChart, Bar, LineChart, Line,
+  XAxis, YAxis, CartesianGrid, Tooltip,
   ResponsiveContainer, PieChart, Pie, Cell,
 } from 'recharts';
 import {
@@ -165,6 +167,8 @@ const alertTypeConfig = {
 
 // ========== Time range filter type ==========
 type TimeRange = '7d' | '30d' | '90d' | '1y';
+type ActivityChartType = 'area' | 'bar' | 'line';
+type ToolChartType = 'pie' | 'bar';
 
 // ========== Container/item variants for framer ==========
 const containerVariants = {
@@ -195,6 +199,8 @@ export default function DashboardPage() {
   const firstName = (user?.name as string)?.split(' ')[0] || 'Trader';
 
   const [timeRange, setTimeRange] = useState<TimeRange>('30d');
+  const [activityChartType, setActivityChartType] = useState<ActivityChartType>('area');
+  const [toolChartType, setToolChartType] = useState<ToolChartType>('pie');
   const [dismissedAlerts, setDismissedAlerts] = useState<string[]>([]);
 
   // Quick action inputs
@@ -309,27 +315,53 @@ export default function DashboardPage() {
               <h2 className="font-heading font-bold text-lg text-white-off">
                 Your Trade Activity
               </h2>
-              <div className="flex items-center bg-white/5 rounded-lg p-0.5">
-                {(
-                  [
-                    { key: '7d', label: '7 Days' },
-                    { key: '30d', label: '30 Days' },
-                    { key: '90d', label: '90 Days' },
-                    { key: '1y', label: '1 Year' },
-                  ] as { key: TimeRange; label: string }[]
-                ).map((tab) => (
-                  <button
-                    key={tab.key}
-                    onClick={() => setTimeRange(tab.key)}
-                    className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
-                      timeRange === tab.key
-                        ? 'bg-saffron/20 text-saffron border border-saffron/30'
-                        : 'text-gray-text hover:text-white-off hover:bg-white/5'
-                    }`}
-                  >
-                    {tab.label}
-                  </button>
-                ))}
+              <div className="flex items-center gap-2">
+                {/* Chart type switcher */}
+                <div className="flex items-center bg-white/5 rounded-lg p-0.5">
+                  {(
+                    [
+                      { key: 'area', Icon: AreaChartIcon, title: 'Area Chart' },
+                      { key: 'bar', Icon: BarChartIcon, title: 'Bar Chart' },
+                      { key: 'line', Icon: LineChartIcon, title: 'Line Chart' },
+                    ] as { key: ActivityChartType; Icon: React.ComponentType<{ size?: number; className?: string }>; title: string }[]
+                  ).map((opt) => (
+                    <button
+                      key={opt.key}
+                      onClick={() => setActivityChartType(opt.key)}
+                      title={opt.title}
+                      className={`p-1.5 rounded-md transition-all ${
+                        activityChartType === opt.key
+                          ? 'bg-saffron/20 text-saffron border border-saffron/30'
+                          : 'text-gray-text hover:text-white-off hover:bg-white/5'
+                      }`}
+                    >
+                      <opt.Icon size={14} />
+                    </button>
+                  ))}
+                </div>
+                {/* Time range filter */}
+                <div className="flex items-center bg-white/5 rounded-lg p-0.5">
+                  {(
+                    [
+                      { key: '7d', label: '7 Days' },
+                      { key: '30d', label: '30 Days' },
+                      { key: '90d', label: '90 Days' },
+                      { key: '1y', label: '1 Year' },
+                    ] as { key: TimeRange; label: string }[]
+                  ).map((tab) => (
+                    <button
+                      key={tab.key}
+                      onClick={() => setTimeRange(tab.key)}
+                      className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
+                        timeRange === tab.key
+                          ? 'bg-saffron/20 text-saffron border border-saffron/30'
+                          : 'text-gray-text hover:text-white-off hover:bg-white/5'
+                      }`}
+                    >
+                      {tab.label}
+                    </button>
+                  ))}
+                </div>
               </div>
             </div>
 
@@ -340,58 +372,44 @@ export default function DashboardPage() {
             ) : (
               <div className="h-72">
                 <ResponsiveContainer width="100%" height="100%">
-                  <AreaChart data={filteredActivityData}>
-                    <defs>
-                      <linearGradient id="importGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#2E75B6" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="#2E75B6" stopOpacity={0} />
-                      </linearGradient>
-                      <linearGradient id="exportGradient" x1="0" y1="0" x2="0" y2="1">
-                        <stop offset="5%" stopColor="#FF6B35" stopOpacity={0.3} />
-                        <stop offset="95%" stopColor="#FF6B35" stopOpacity={0} />
-                      </linearGradient>
-                    </defs>
-                    <CartesianGrid
-                      strokeDasharray="3 3"
-                      stroke="rgba(255,255,255,0.05)"
-                      vertical={false}
-                    />
-                    <XAxis
-                      dataKey="date"
-                      axisLine={false}
-                      tickLine={false}
-                      tick={{ fill: '#8a9ab5', fontSize: 11 }}
-                      interval="preserveStartEnd"
-                    />
-                    <YAxis
-                      axisLine={false}
-                      tickLine={false}
-                      tick={{ fill: '#8a9ab5', fontSize: 11 }}
-                      allowDecimals={false}
-                    />
-                    <Tooltip
-                      content={<ChartTooltip />}
-                      cursor={{ stroke: 'rgba(255,255,255,0.1)' }}
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="imports"
-                      stroke="#2E75B6"
-                      strokeWidth={2}
-                      fill="url(#importGradient)"
-                      animationDuration={1500}
-                      animationEasing="ease-out"
-                    />
-                    <Area
-                      type="monotone"
-                      dataKey="exports"
-                      stroke="#FF6B35"
-                      strokeWidth={2}
-                      fill="url(#exportGradient)"
-                      animationDuration={1500}
-                      animationEasing="ease-out"
-                    />
-                  </AreaChart>
+                  {activityChartType === 'bar' ? (
+                    <BarChart data={filteredActivityData}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                      <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: '#8a9ab5', fontSize: 11 }} interval="preserveStartEnd" />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fill: '#8a9ab5', fontSize: 11 }} allowDecimals={false} />
+                      <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(255,255,255,0.03)' }} />
+                      <Bar dataKey="imports" fill="#2E75B6" radius={[4, 4, 0, 0]} animationDuration={1200} animationEasing="ease-out" />
+                      <Bar dataKey="exports" fill="#FF6B35" radius={[4, 4, 0, 0]} animationDuration={1200} animationEasing="ease-out" />
+                    </BarChart>
+                  ) : activityChartType === 'line' ? (
+                    <LineChart data={filteredActivityData}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                      <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: '#8a9ab5', fontSize: 11 }} interval="preserveStartEnd" />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fill: '#8a9ab5', fontSize: 11 }} allowDecimals={false} />
+                      <Tooltip content={<ChartTooltip />} cursor={{ stroke: 'rgba(255,255,255,0.1)' }} />
+                      <Line type="monotone" dataKey="imports" stroke="#2E75B6" strokeWidth={2.5} dot={{ fill: '#2E75B6', r: 3, strokeWidth: 0 }} activeDot={{ r: 5, strokeWidth: 0 }} animationDuration={1500} animationEasing="ease-out" />
+                      <Line type="monotone" dataKey="exports" stroke="#FF6B35" strokeWidth={2.5} dot={{ fill: '#FF6B35', r: 3, strokeWidth: 0 }} activeDot={{ r: 5, strokeWidth: 0 }} animationDuration={1500} animationEasing="ease-out" />
+                    </LineChart>
+                  ) : (
+                    <AreaChart data={filteredActivityData}>
+                      <defs>
+                        <linearGradient id="importGradient" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#2E75B6" stopOpacity={0.3} />
+                          <stop offset="95%" stopColor="#2E75B6" stopOpacity={0} />
+                        </linearGradient>
+                        <linearGradient id="exportGradient" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#FF6B35" stopOpacity={0.3} />
+                          <stop offset="95%" stopColor="#FF6B35" stopOpacity={0} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
+                      <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: '#8a9ab5', fontSize: 11 }} interval="preserveStartEnd" />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fill: '#8a9ab5', fontSize: 11 }} allowDecimals={false} />
+                      <Tooltip content={<ChartTooltip />} cursor={{ stroke: 'rgba(255,255,255,0.1)' }} />
+                      <Area type="monotone" dataKey="imports" stroke="#2E75B6" strokeWidth={2} fill="url(#importGradient)" animationDuration={1500} animationEasing="ease-out" />
+                      <Area type="monotone" dataKey="exports" stroke="#FF6B35" strokeWidth={2} fill="url(#exportGradient)" animationDuration={1500} animationEasing="ease-out" />
+                    </AreaChart>
+                  )}
                 </ResponsiveContainer>
               </div>
             )}
@@ -413,58 +431,115 @@ export default function DashboardPage() {
         {/* RIGHT: Tool Usage Pie Chart (40%) */}
         <ScrollReveal className="lg:col-span-2" delay={0.15}>
           <div className="glass-card rounded-2xl p-6 h-full">
-            <h2 className="font-heading font-bold text-lg text-white-off mb-6">
-              Most Used Tools
-            </h2>
-
-            <div className="h-52 mb-4">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie
-                    data={mockToolUsage}
-                    cx="50%"
-                    cy="50%"
-                    innerRadius={55}
-                    outerRadius={85}
-                    paddingAngle={3}
-                    dataKey="value"
-                    animationDuration={1200}
-                    animationEasing="ease-out"
-                  >
-                    {mockToolUsage.map((entry, index) => (
-                      <Cell key={index} fill={entry.color} stroke="transparent" />
-                    ))}
-                  </Pie>
-                  <Tooltip
-                    contentStyle={{
-                      background: 'rgba(15, 32, 53, 0.9)',
-                      border: '1px solid rgba(255,255,255,0.1)',
-                      borderRadius: '8px',
-                      color: '#f0f4ff',
-                      fontSize: '12px',
-                    }}
-                    itemStyle={{ color: '#f0f4ff' }}
-                    formatter={(val) => [`${val}%`, 'Usage']}
-                  />
-                </PieChart>
-              </ResponsiveContainer>
+            <div className="flex items-center justify-between mb-6">
+              <h2 className="font-heading font-bold text-lg text-white-off">
+                Most Used Tools
+              </h2>
+              {/* Chart type switcher */}
+              <div className="flex items-center bg-white/5 rounded-lg p-0.5">
+                <button
+                  onClick={() => setToolChartType('pie')}
+                  title="Pie Chart"
+                  className={`p-1.5 rounded-md transition-all ${
+                    toolChartType === 'pie'
+                      ? 'bg-saffron/20 text-saffron border border-saffron/30'
+                      : 'text-gray-text hover:text-white-off hover:bg-white/5'
+                  }`}
+                >
+                  <PieChartIcon size={14} />
+                </button>
+                <button
+                  onClick={() => setToolChartType('bar')}
+                  title="Bar Chart"
+                  className={`p-1.5 rounded-md transition-all ${
+                    toolChartType === 'bar'
+                      ? 'bg-saffron/20 text-saffron border border-saffron/30'
+                      : 'text-gray-text hover:text-white-off hover:bg-white/5'
+                  }`}
+                >
+                  <BarChartIcon size={14} />
+                </button>
+              </div>
             </div>
 
-            {/* Custom legend */}
-            <div className="space-y-2.5">
-              {mockToolUsage.map((tool) => (
-                <div key={tool.name} className="flex items-center justify-between">
-                  <div className="flex items-center gap-2.5">
-                    <span
-                      className="w-3 h-3 rounded-sm flex-shrink-0"
-                      style={{ backgroundColor: tool.color }}
-                    />
-                    <span className="text-gray-text text-sm">{tool.name}</span>
-                  </div>
-                  <span className="text-white-off text-sm font-medium">{tool.value}%</span>
+            {toolChartType === 'pie' ? (
+              <>
+                <div className="h-52 mb-4">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie
+                        data={mockToolUsage}
+                        cx="50%"
+                        cy="50%"
+                        innerRadius={55}
+                        outerRadius={85}
+                        paddingAngle={3}
+                        dataKey="value"
+                        animationDuration={1200}
+                        animationEasing="ease-out"
+                      >
+                        {mockToolUsage.map((entry, index) => (
+                          <Cell key={index} fill={entry.color} stroke="transparent" />
+                        ))}
+                      </Pie>
+                      <Tooltip
+                        contentStyle={{
+                          background: 'rgba(15, 32, 53, 0.9)',
+                          border: '1px solid rgba(255,255,255,0.1)',
+                          borderRadius: '8px',
+                          color: '#f0f4ff',
+                          fontSize: '12px',
+                        }}
+                        itemStyle={{ color: '#f0f4ff' }}
+                        formatter={(val) => [`${val}%`, 'Usage']}
+                      />
+                    </PieChart>
+                  </ResponsiveContainer>
                 </div>
-              ))}
-            </div>
+
+                {/* Custom legend */}
+                <div className="space-y-2.5">
+                  {mockToolUsage.map((tool) => (
+                    <div key={tool.name} className="flex items-center justify-between">
+                      <div className="flex items-center gap-2.5">
+                        <span
+                          className="w-3 h-3 rounded-sm flex-shrink-0"
+                          style={{ backgroundColor: tool.color }}
+                        />
+                        <span className="text-gray-text text-sm">{tool.name}</span>
+                      </div>
+                      <span className="text-white-off text-sm font-medium">{tool.value}%</span>
+                    </div>
+                  ))}
+                </div>
+              </>
+            ) : (
+              <div className="h-72">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={mockToolUsage} layout="vertical" margin={{ left: 10, right: 20 }}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" horizontal={false} />
+                    <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: '#8a9ab5', fontSize: 11 }} unit="%" />
+                    <YAxis type="category" dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#8a9ab5', fontSize: 11 }} width={95} />
+                    <Tooltip
+                      contentStyle={{
+                        background: 'rgba(15, 32, 53, 0.9)',
+                        border: '1px solid rgba(255,255,255,0.1)',
+                        borderRadius: '8px',
+                        color: '#f0f4ff',
+                        fontSize: '12px',
+                      }}
+                      itemStyle={{ color: '#f0f4ff' }}
+                      formatter={(val) => [`${val}%`, 'Usage']}
+                    />
+                    <Bar dataKey="value" radius={[0, 6, 6, 0]} animationDuration={1200} animationEasing="ease-out">
+                      {mockToolUsage.map((entry, index) => (
+                        <Cell key={index} fill={entry.color} />
+                      ))}
+                    </Bar>
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            )}
           </div>
         </ScrollReveal>
       </div>
