@@ -78,7 +78,7 @@ export function softwareAppSchema(tool: {
     '@type': 'SoftwareApplication',
     name: tool.title,
     description: tool.metaDescription,
-    url: `${SITE_URL}/tools/${tool.slug}`,
+    url: `${SITE_URL}/tool/${tool.slug}`,
     applicationCategory: 'BusinessApplication',
     operatingSystem: 'Web',
     offers: {

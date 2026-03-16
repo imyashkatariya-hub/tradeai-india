@@ -333,7 +333,7 @@ export default function LandingPage() {
               <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 gap-4" staggerDelay={0.08}>
                 {cat.tools.map((tool) => (
                   <StaggerItem key={tool.name}>
-                    <Link href={`/tools/${tool.slug}`} className="no-underline">
+                    <Link href={`/tool/${tool.slug}`} className="no-underline">
                       <HoverScale>
                         <div className="glass-card rounded-2xl p-5 cursor-pointer card-shine h-full flex items-start gap-4">
                           <div className={`w-11 h-11 rounded-xl bg-gradient-to-br ${tool.color} flex items-center justify-center shadow-lg flex-shrink-0`}>
@@ -653,7 +653,7 @@ export default function LandingPage() {
                 { name: 'Landed Cost', slug: 'landed-cost-calculator' },
                 { name: 'Buyer Finder', slug: 'buyer-finder' },
               ].map(t => (
-                <li key={t.slug}><Link href={`/tools/${t.slug}`} className="text-gray-text text-xs hover:text-white-off transition-colors">{t.name}</Link></li>
+                <li key={t.slug}><Link href={`/tool/${t.slug}`} className="text-gray-text text-xs hover:text-white-off transition-colors">{t.name}</Link></li>
               ))}
             </ul>
           </div>
@@ -667,7 +667,7 @@ export default function LandingPage() {
                 { name: 'Trade Intelligence', slug: 'trade-intelligence' },
                 { name: 'Trade Finance', slug: 'trade-finance' },
               ].map(t => (
-                <li key={t.slug}><Link href={`/tools/${t.slug}`} className="text-gray-text text-xs hover:text-white-off transition-colors">{t.name}</Link></li>
+                <li key={t.slug}><Link href={`/tool/${t.slug}`} className="text-gray-text text-xs hover:text-white-off transition-colors">{t.name}</Link></li>
               ))}
             </ul>
           </div>

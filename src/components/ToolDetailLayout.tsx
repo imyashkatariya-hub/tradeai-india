@@ -6,10 +6,25 @@ import { FadeIn, StaggerContainer, StaggerItem, HoverScale, ScrollReveal, Accord
 import { ArrowRight, CheckCircle, ChevronRight } from 'lucide-react';
 import type { ToolDetail } from '@/lib/tool-details';
 
-// Map public page slugs to dashboard tool paths (only for mismatched ones)
+// Map every public-page slug to its dashboard tool path.
+// Public pages live at /tool/<slug>, dashboard pages at /tools/<toolId>.
+// This mapping ensures "Try Now" always navigates to the correct dashboard route.
 const SLUG_TO_DASHBOARD: Record<string, string> = {
-  'hs-code-classifier': '/tools/hs-code',
-  'landed-cost-calculator': '/tools/landed-cost',
+  'hs-code-classifier':    '/tools/hs-code',
+  'duty-calculator':       '/tools/duty-calculator',
+  'document-checker':      '/tools/document-checker',
+  'landed-cost-calculator':'/tools/landed-cost',
+  'buyer-finder':          '/tools/buyer-finder',
+  'sanctions-checker':     '/tools/sanctions-checker',
+  'freight-predictor':     '/tools/freight-predictor',
+  'packaging-compliance':  '/tools/packaging-compliance',
+  'trade-intelligence':    '/tools/trade-intelligence',
+  'trade-finance':         '/tools/trade-finance',
+  'trade-intelligence-pro':'/tools/trade-intelligence-pro',
+  'smart-doc-processor':   '/tools/smart-doc-processor',
+  'icegate-dgft':          '/tools/icegate-dgft',
+  'compliance-dashboard':  '/tools/compliance-dashboard',
+  'supply-chain':          '/tools/supply-chain',
 };
 
 function getDashboardPath(slug: string): string {

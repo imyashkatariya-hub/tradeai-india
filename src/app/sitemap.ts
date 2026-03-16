@@ -42,7 +42,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
   ];
 
   const toolPages: MetadataRoute.Sitemap = TOOL_SLUGS.map((slug) => ({
-    url: `${BASE_URL}/tools/${slug}`,
+    url: `${BASE_URL}/tool/${slug}`,
     lastModified: now,
     changeFrequency: 'monthly' as const,
     priority: 0.8,

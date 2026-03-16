@@ -76,7 +76,7 @@ export default function PublicPageLayout({
                   {toolLinks.map((tool) => (
                     <Link
                       key={tool.slug}
-                      href={`/tools/${tool.slug}`}
+                      href={`/tool/${tool.slug}`}
                       className="block px-3 py-2 text-sm text-gray-text hover:text-white-off hover:bg-white/5 rounded-lg transition-colors"
                     >
                       {tool.name}
@@ -114,7 +114,7 @@ export default function PublicPageLayout({
             <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }} className="flex flex-col gap-4 pb-8">
               <p className="text-gray-text text-xs uppercase tracking-wider">AI Tools</p>
               {toolLinks.map((tool) => (
-                <Link key={tool.slug} href={`/tools/${tool.slug}`} className="text-white-off text-sm pl-2" onClick={() => setMobileMenuOpen(false)}>
+                <Link key={tool.slug} href={`/tool/${tool.slug}`} className="text-white-off text-sm pl-2" onClick={() => setMobileMenuOpen(false)}>
                   {tool.name}
                 </Link>
               ))}
@@ -180,7 +180,7 @@ export default function PublicPageLayout({
                 { name: 'Landed Cost', slug: 'landed-cost-calculator' },
                 { name: 'Buyer Finder', slug: 'buyer-finder' },
               ].map(t => (
-                <li key={t.slug}><Link href={`/tools/${t.slug}`} className="text-gray-text text-xs hover:text-white-off transition-colors">{t.name}</Link></li>
+                <li key={t.slug}><Link href={`/tool/${t.slug}`} className="text-gray-text text-xs hover:text-white-off transition-colors">{t.name}</Link></li>
               ))}
             </ul>
           </div>

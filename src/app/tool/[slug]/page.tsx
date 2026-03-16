@@ -15,7 +15,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return generatePageMeta({
     title: tool.metaTitle,
     description: tool.metaDescription,
-    path: `/tools/${slug}`,
+    path: `/tool/${slug}`,
   });
 }
 
