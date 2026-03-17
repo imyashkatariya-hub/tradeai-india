@@ -17,6 +17,9 @@ const RATE_SENSITIVE_TOOLS = [
   'trade-intelligence',
   'trade-intelligence-pro',
   'supply-chain',
+  'customs-assistant',
+  'fta-finder',
+  'document-generator',
 ];
 
 function buildRateInjection(rates: Record<string, number>, source: string): string {
@@ -165,6 +168,9 @@ function estimateConfidence(tool: string): string {
     'icegate-dgft': '85-92%',
     'compliance-dashboard': '88-93%',
     'supply-chain': '78-85%',
+    'document-generator': '92-96%',
+    'customs-assistant': '90-95%',
+    'fta-finder': '88-94%',
   };
   return ranges[tool] || '85-90%';
 }
@@ -186,6 +192,9 @@ function getDataSource(tool: string): string {
     'icegate-dgft': 'ICEGATE EDI, DGFT Portal, CBIC Notifications, RBI FEMA',
     'compliance-dashboard': 'CBIC, DGFT, RBI FEMA, GST Portal, Sanctions Lists',
     'supply-chain': 'Port Performance Data, Shipping Line Rates, Drewry WCI, Live Rates',
+    'document-generator': 'CBIC Rules, DGFT Guidelines, UCP 600, Incoterms 2020',
+    'customs-assistant': 'CBIC Tariff, DGFT ITC-HS, FTA Notifications, Live Rates',
+    'fta-finder': 'CBIC FTA Notifications, DGFT, India FTA/CEPA Texts',
   };
   return sources[tool] || 'TradeAI India Database';
 }

@@ -297,12 +297,15 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
       // Build the follow-up query with context
       const followUpQuery = `FOLLOW-UP REQUEST from customer:\n"${query}"\n\nINSTRUCTIONS: Extract any changed values from the follow-up request and recalculate the full result with those new values. Keep all other values the same as the original. At the top of your response, clearly state: "✏️ RECALCULATED WITH: [what changed]" Then show the full result in the same format as before. If the request is unclear, ask a clarifying question.`;
 
+      // Strip 'label' field — Anthropic API only accepts { role, content }
+      const cleanMessages = conversation.map(({ role, content }) => ({ role, content }));
+
       const res = await fetch(`/api/tools/${toolId}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           query: followUpQuery,
-          messages: conversation, // Send full conversation history
+          messages: cleanMessages,
         }),
       });
 
