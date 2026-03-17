@@ -865,6 +865,286 @@ The following name variations were checked:
 ⚠️ *Demo compliance data — engage a qualified CA/CHA for official assessment.*`,
   },
 
+  'document-generator': {
+    default: `## 📄 Commercial Invoice — Generated Document
+
+📌 **Complete commercial invoice generated for your export shipment, formatted per CBIC rules.**
+
+---
+
+### COMMERCIAL INVOICE
+
+| Field | Details |
+|-------|---------|
+| **Invoice No.** | TRD/EXP/2026/001 |
+| **Date** | ${new Date().toLocaleDateString('en-IN')} |
+| **Exporter** | Kumar Exports Pvt Ltd |
+| **Address** | 42 Industrial Area, Phase II, Mumbai 400001 |
+| **IEC** | 0300012345 |
+| **GSTIN** | 27AABCK1234M1Z5 |
+| **PAN** | AABCK1234M |
+
+---
+
+**BUYER / CONSIGNEE:**
+| Field | Details |
+|-------|---------|
+| **Company** | Al Rashid Trading LLC |
+| **Address** | Deira, Dubai, UAE |
+| **Country** | United Arab Emirates |
+
+---
+
+**SHIPMENT DETAILS:**
+| Field | Details |
+|-------|---------|
+| **Port of Loading** | JNPT, Nhava Sheva (INJNP) |
+| **Port of Discharge** | Jebel Ali, Dubai (AEJEA) |
+| **Incoterms** | FOB Mumbai |
+| **Payment Terms** | Irrevocable LC at Sight |
+| **Currency** | USD |
+| **Country of Origin** | India |
+
+---
+
+### 📦 PRODUCT TABLE
+
+| S.No | Description of Goods | HS Code | Qty | Unit | Unit Price (USD) | Total (USD) |
+|------|---------------------|---------|-----|------|-----------------|-------------|
+| 1 | Basmati Rice 1121 — Sella, 25kg bags | 1006.30.20 | 500 | Bags (25kg) | 28.00 | 14,000.00 |
+| 2 | Packing material (HDPE bags) | — | 500 | Pcs | Incl. | — |
+
+---
+
+| | |
+|---|---|
+| **Total FOB Value** | **USD 14,000.00** |
+| **Total Quantity** | **500 bags (12,500 kg net)** |
+| **Total Packages** | **500 bags on 25 pallets** |
+
+---
+
+### DECLARATION
+*We hereby declare that this invoice shows the actual price of the goods described and that all particulars are true and correct. The goods are of Indian origin.*
+
+---
+
+**Bank Details for Remittance:**
+| Field | Details |
+|-------|---------|
+| Bank | State Bank of India, Fort Branch, Mumbai |
+| A/C No | 3847291065 |
+| IFSC | SBIN0000300 |
+| SWIFT | SBININBB |
+| AD Code | 0300001 |
+
+---
+
+**Authorized Signatory:** ________________________
+**Name:** [FILL IN]
+**Designation:** [FILL IN]
+
+---
+
+### 📋 Validation Notes
+- ✅ Invoice format complies with CBIC Commercial Invoice requirements
+- ✅ IEC format valid (10 digits)
+- ✅ GSTIN format valid (15 characters)
+- ✅ HS code 1006.30.20 is correct for Basmati Rice
+- ⚠️ **Add APEDA Registration Number** — mandatory for rice exports
+- ⚠️ **Add Fumigation Certificate reference** — required for grain exports
+- ⚠️ **Verify current MEP (Minimum Export Price)** — check latest DGFT notification for Basmati
+
+💡 **Quick Insight:** This invoice is 85% complete. Add the APEDA registration number and fumigation certificate reference before submitting to customs.
+
+⚠️ *AI-generated document template. Review thoroughly and verify with CHA/legal before official use.*`,
+  },
+
+  'customs-assistant': {
+    default: `## 🏛️ Customs Declaration Assistant — Full Analysis
+
+📌 **Complete customs readiness assessment for your import/export shipment with HS classification, duty estimation, FTA check, and compliance validation.**
+
+---
+
+### STEP 1 — HS CLASSIFICATION 🔍
+
+| Rank | HS Code | Description | BCD | IGST | Confidence |
+|------|---------|-------------|-----|------|------------|
+| ⭐ 1 | **8471.30.00** | Portable digital automatic data processing machines (laptops) | 0% | 18% | **95%** |
+| 2 | 8471.41.00 | Other digital data processing machines (desktop) | 0% | 18% | 12% |
+| 3 | 8471.49.00 | Other data processing machines | 0% | 18% | 8% |
+
+**PGA Requirements:**
+- 🔴 **BIS Certification** — Mandatory for laptops under CRS scheme (IS 13252 Part 1)
+- 🟡 **WPC Approval** — Required if laptop has wireless/Bluetooth capability
+- 🟢 **No FSSAI** — Not a food product
+
+**Export Policy:** ✅ **Free** — No restrictions on laptop import
+
+---
+
+### STEP 2 — VALUE ASSESSMENT 💰
+
+| Parameter | Value |
+|-----------|-------|
+| Declared CIF Value | USD 25,000 (₹20,87,500 at 1 USD = ₹83.50) |
+| Quantity | 500 units |
+| Per Unit Value | USD 50.00 |
+
+**Value Assessment:**
+- ✅ Per-unit value of USD 50 is **reasonable** for basic laptops
+- ✅ No related party transaction indicators
+- ✅ No assists or royalties declared
+- 🟢 Value within normal range for HS 8471.30 imports from China
+
+---
+
+### STEP 3 — COUNTRY & FTA CHECK 🌍
+
+**Country of Origin: China**
+
+| Check | Result |
+|-------|--------|
+| FTA Available | ❌ **No FTA** — India-China have no bilateral FTA |
+| APTA (Asia-Pacific Trade Agreement) | ⚠️ Limited — Check if HS 8471.30 is in APTA concession list |
+| Anti-Dumping Duty | ✅ **NIL** for laptops from China (as of current notifications) |
+| Safeguard Duty | ✅ **NIL** |
+| Country Sanctions | ✅ **Clear** — No trade sanctions on China |
+
+**Duty Calculation (No FTA):**
+| Component | Rate | Amount (₹) |
+|-----------|------|-------------|
+| Assessable Value (CIF) | — | 20,87,500 |
+| Basic Customs Duty (BCD) | **0%** (IT Agreement) | 0 |
+| Social Welfare Surcharge | 10% of BCD | 0 |
+| IGST | **18%** | 3,75,750 |
+| **Total Duty** | | **₹3,75,750 (USD 4,500)** |
+
+💡 **Good news!** Laptops have **0% BCD** under the WTO Information Technology Agreement. You only pay 18% IGST, which is fully claimable as Input Tax Credit (ITC).
+
+---
+
+### STEP 4 — COMPLIANCE & READINESS ✅
+
+**Required Documents:**
+| # | Document | Status | Action |
+|---|----------|--------|--------|
+| 1 | Bill of Entry (self-assessed) | ⬜ To prepare | File on ICEGATE |
+| 2 | Commercial Invoice | ⬜ Obtain from seller | Verify all fields |
+| 3 | Packing List | ⬜ Obtain from seller | Match weights with invoice |
+| 4 | Bill of Lading / AWB | ⬜ From shipping line | Ensure clean B/L |
+| 5 | BIS Certificate / CRS | 🔴 **MANDATORY** | Apply at bis.gov.in — takes 4-8 weeks |
+| 6 | WPC Approval | 🟡 If wireless | Apply at wpc.gov.in |
+| 7 | Insurance Certificate | ⬜ If CIF terms | From insurer |
+| 8 | AD Code Registration | ⬜ Verify | Must be registered with customs |
+
+---
+
+### 📊 READINESS SCORE: **62/100** 🟡
+
+| Dimension | Score | Status |
+|-----------|-------|--------|
+| Documentation Completeness | 55% | 🟡 BIS certificate missing |
+| Value Assessment | 85% | 🟢 Value reasonable |
+| Classification Confidence | 95% | 🟢 High confidence |
+| Compliance Status | 45% | 🔴 BIS mandatory, not obtained |
+
+**Verdict: ⚠️ NOT READY TO FILE** — BIS certification is mandatory and takes 4-8 weeks. Start the BIS process immediately.
+
+### ⚡ Next Steps (Priority Order):
+1. 🔴 **Apply for BIS CRS certification** for laptop model — this is the blocker
+2. 🟡 **Register on ICEGATE** if not already done
+3. 🟢 Collect all documents from seller
+4. 🟢 File Bill of Entry once BIS obtained
+
+⚠️ *AI-generated customs guidance. Verify with licensed CHA before filing declarations.*`,
+  },
+
+  'fta-finder': {
+    default: `## 🌐 FTA / PTA Benefit Analysis
+
+📌 **Analysis of duty savings available under India's Free Trade Agreements for your product and partner country.**
+
+---
+
+### 🔍 Product & Route
+
+| Parameter | Value |
+|-----------|-------|
+| **Product** | Auto Parts — Brake pads |
+| **HS Code** | 8708.30.00 |
+| **Partner Country** | Thailand |
+| **Trade Direction** | Importing into India |
+| **Shipment Value** | USD 50,000 (₹41,75,000) |
+
+---
+
+### 📊 FTA Comparison — Who Is Buying From India?
+
+| FTA / Agreement | MFN Rate | Preferential Rate | Margin Saved | Savings on USD 50,000 |
+|-----------------|----------|-------------------|--------------|----------------------|
+| ⭐ **India-ASEAN FTA (AIFTA)** | 15% BCD | **5% BCD** | **10%** | **USD 5,000 (₹4,17,500)** |
+| India-Thailand EHS | 15% BCD | 7.5% BCD | 7.5% | USD 3,750 (₹3,13,125) |
+| APTA (via Thailand) | 15% BCD | 12% BCD | 3% | USD 1,500 (₹1,25,250) |
+| **No FTA (MFN)** | **15% BCD** | — | — | **₹0 saved** |
+
+### 🔍 What This Means For You:
+- ✅ **Best option: India-ASEAN FTA** saves you ₹4,17,500 per shipment
+- ✅ On 12 annual shipments, that's **₹50,10,000 saved per year** (USD 60,000)
+- ⚠️ You MUST obtain a Certificate of Origin (Form AI) from Thailand to claim this
+
+---
+
+### 📋 Rules of Origin — India-ASEAN FTA
+
+| Requirement | Details |
+|-------------|---------|
+| **Origin Criteria** | CTH (Change in Tariff Heading at 4-digit level) OR RVC ≥ 35% |
+| **RVC Method** | Build-up or Build-down method accepted |
+| **De Minimis** | 10% of FOB value for non-originating materials |
+| **Cumulation** | Diagonal cumulation among ASEAN + India |
+| **Direct Consignment** | Must ship directly OR via ASEAN transit with customs supervision |
+| **Certificate of Origin** | **Form AI** — issued by Thailand's Ministry of Commerce |
+| **Validity** | 12 months from date of issue |
+| **Retroactive Claim** | Yes — can claim within 12 months of import if CoO obtained later |
+
+---
+
+### 💰 Complete Cost Comparison
+
+| Cost Component | Without FTA (MFN) | With AIFTA | You Save |
+|----------------|-------------------|------------|----------|
+| CIF Value | ₹41,75,000 | ₹41,75,000 | — |
+| BCD (15% vs 5%) | ₹6,26,250 | ₹2,08,750 | **₹4,17,500** |
+| SWS (10% of BCD) | ₹62,625 | ₹20,875 | ₹41,750 |
+| IGST (18%) | ₹8,75,476 | ₹7,92,831 | ₹82,645 |
+| **Total Duty** | **₹15,64,351** | **₹10,22,456** | **₹5,41,895** |
+| **Total Landed Cost** | **₹57,39,351** | **₹51,97,456** | **₹5,41,895** |
+
+---
+
+### ✅ How to Claim FTA Benefit — Step by Step
+
+1. **Before Import:** Request Form AI Certificate of Origin from your Thai supplier
+2. **Supplier Action:** Thai supplier applies at Thailand Ministry of Commerce
+3. **Verify CoO:** Check: correct HS code, India mentioned as destination, within validity
+4. **Filing:** On ICEGATE Bill of Entry, select "Preferential Rate" and enter CoO details
+5. **Attach:** Upload CoO scan with Bill of Entry documents
+6. **Customs:** Officer verifies CoO — may request original for physical verification
+
+### ⚠️ Common Rejection Reasons (Avoid These!)
+- ❌ CoO expired (>12 months old)
+- ❌ HS code on CoO doesn't match Bill of Entry
+- ❌ Third-country invoicing without declaration
+- ❌ Goods shipped via non-member country without customs transit proof
+- ❌ Incorrect origin criteria declared on CoO
+
+💡 **Quick Insight:** The India-ASEAN FTA saves you ₹5.4 lakh per shipment on auto parts from Thailand. Over a year of regular imports, this adds up to over ₹50 lakh — definitely worth the effort of getting the Certificate of Origin from your supplier.
+
+⚠️ *FTA rates change — verify with latest CBIC notifications before filing.*`,
+  },
+
   'supply-chain': {
     default: `## Supply Chain Optimizer — Analysis (Demo)
 

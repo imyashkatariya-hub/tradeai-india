@@ -14,6 +14,9 @@ export const BASIC_TOOLS = [
   'packaging-compliance',
   'trade-intelligence',
   'trade-finance',
+  'document-generator',
+  'customs-assistant',
+  'fta-finder',
 ] as const;
 
 export const PRO_TOOLS = [
@@ -43,6 +46,9 @@ export const TOOL_NAMES: Record<string, string> = {
   'icegate-dgft': 'ICEGATE & DGFT Hub',
   'compliance-dashboard': 'Compliance Dashboard',
   'supply-chain': 'Supply Chain Optimizer',
+  'document-generator': 'Trade Document Generator',
+  'customs-assistant': 'Customs Declaration Assistant',
+  'fta-finder': 'FTA / PTA Benefit Finder',
 };
 
 // ── Subscription tiers & their permissions ──

@@ -123,6 +123,24 @@ const FOLLOW_UP_CHIPS: Record<string, { label: string; prompt: string }[]> = {
     { label: '✅ Action Items', prompt: 'List priority action items' },
     { label: '📊 Compliance Score', prompt: 'Break down the compliance score' },
   ],
+  'document-generator': [
+    { label: '📄 Different Document', prompt: 'Generate a ' },
+    { label: '✏️ Change Details', prompt: 'Update the document with ' },
+    { label: '📋 Add Missing Fields', prompt: 'Fill in the missing fields with ' },
+    { label: '🔍 Validate Document', prompt: 'Check this document for compliance issues' },
+  ],
+  'customs-assistant': [
+    { label: '🔍 Different Product', prompt: 'Check customs for ' },
+    { label: '🌍 Different Country', prompt: 'Same product but from ' },
+    { label: '💰 Change Value', prompt: 'What if the value is ' },
+    { label: '📋 Document Checklist', prompt: 'Give me the complete document checklist' },
+  ],
+  'fta-finder': [
+    { label: '🌍 Different Country', prompt: 'Check FTA benefits for ' },
+    { label: '📦 Different Product', prompt: 'Check FTA for HS code ' },
+    { label: '💰 Calculate Savings', prompt: 'Calculate annual savings if I import monthly' },
+    { label: '📋 RoO Details', prompt: 'Explain the Rules of Origin in detail' },
+  ],
   'supply-chain': [
     { label: '🚢 Alternate Route', prompt: 'Suggest alternate routes for ' },
     { label: '📦 Different Port', prompt: 'What if I use port ' },
