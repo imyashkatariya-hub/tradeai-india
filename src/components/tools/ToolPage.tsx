@@ -1,8 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, AlertTriangle, CheckCircle, Clock, Database, RefreshCw, Copy, Download, WifiOff, CreditCard, Shield, Zap } from 'lucide-react';
+import { Send, AlertTriangle, CheckCircle, Clock, Database, RefreshCw, Copy, Download, WifiOff, CreditCard, Shield, Zap, ChevronUp, MessageCircle, ArrowUp, History, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -36,6 +36,134 @@ interface ErrorInfo {
   canRetry: boolean;
 }
 
+interface ConversationTurn {
+  role: 'user' | 'assistant';
+  content: string;
+  label?: string; // Short label for history pills e.g. "1000 units"
+}
+
+// Suggestion chips per tool
+const FOLLOW_UP_CHIPS: Record<string, { label: string; prompt: string }[]> = {
+  'landed-cost': [
+    { label: '📦 Change Quantity', prompt: 'What if I change the quantity to ' },
+    { label: '💰 Change Price', prompt: 'What if I change the price to ' },
+    { label: '🌍 Change Country', prompt: 'Same but from ' },
+    { label: '🚢 Change Shipping', prompt: 'What if I use air freight instead?' },
+  ],
+  'duty-calculator': [
+    { label: '📦 Different Product', prompt: 'Calculate duty for ' },
+    { label: '🌍 Change Origin', prompt: 'Same product but from ' },
+    { label: '💰 Change CIF', prompt: 'What if CIF value is ' },
+    { label: '📊 Compare Duties', prompt: 'Compare duties between ' },
+  ],
+  'hs-code': [
+    { label: '🔍 Similar Products', prompt: 'What about similar product: ' },
+    { label: '📋 Check Duties', prompt: 'What are the duties for this HS code?' },
+    { label: '📊 Market Data', prompt: 'Show trade data for this HS code' },
+    { label: '🌍 Country-Specific', prompt: 'Is this HS code different for ' },
+  ],
+  'buyer-finder': [
+    { label: '🔍 More Buyers', prompt: 'Show me more buyers for this product' },
+    { label: '🌍 Different Country', prompt: 'Find buyers in ' },
+    { label: '📦 Different Product', prompt: 'Find buyers for ' },
+    { label: '📊 Market Size', prompt: 'What is the market size for this?' },
+  ],
+  'sanctions-checker': [
+    { label: '🔍 Check Another', prompt: 'Also check ' },
+    { label: '🌍 Different Country', prompt: 'Check sanctions for entities in ' },
+    { label: '📋 Compliance Tips', prompt: 'What compliance steps should I follow?' },
+  ],
+  'freight-predictor': [
+    { label: '🚢 Different Route', prompt: 'What about shipping to ' },
+    { label: '📦 Change Volume', prompt: 'What if I ship ' },
+    { label: '✈️ Air vs Sea', prompt: 'Compare air freight vs sea freight' },
+    { label: '📅 Different Timeline', prompt: 'What if I need delivery by ' },
+  ],
+  'trade-intelligence': [
+    { label: '📊 Different Period', prompt: 'Show data for ' },
+    { label: '🌍 Compare Countries', prompt: 'Compare with ' },
+    { label: '📈 Trend Analysis', prompt: 'Show trend analysis for this' },
+    { label: '🔍 Deeper Analysis', prompt: 'Give me a deeper breakdown of ' },
+  ],
+  'trade-finance': [
+    { label: '💳 Different Amount', prompt: 'What if the LC value is ' },
+    { label: '📋 Compare Options', prompt: 'Compare LC vs DA vs DP terms' },
+    { label: '🏦 Bank Charges', prompt: 'Break down all bank charges' },
+    { label: '⚠️ Risk Analysis', prompt: 'What are the risks involved?' },
+  ],
+  'packaging-compliance': [
+    { label: '🌍 Different Country', prompt: 'What are requirements for ' },
+    { label: '📦 Different Material', prompt: 'What if I use ' },
+    { label: '📋 Certification', prompt: 'What certifications do I need?' },
+    { label: '🏷️ Labeling Rules', prompt: 'What labeling is required?' },
+  ],
+  'document-checker': [
+    { label: '📋 Missing Docs', prompt: 'What documents am I missing?' },
+    { label: '✅ Compliance Check', prompt: 'Check compliance for ' },
+    { label: '🔍 Specific Document', prompt: 'Tell me more about ' },
+  ],
+  'trade-intelligence-pro': [
+    { label: '📊 Market Trends', prompt: 'Show market trends for ' },
+    { label: '🌍 Compare Markets', prompt: 'Compare markets: ' },
+    { label: '📈 Growth Analysis', prompt: 'Which markets are growing fastest?' },
+    { label: '🔍 Competitor Analysis', prompt: 'Show competitor landscape for ' },
+  ],
+  'smart-doc-processor': [
+    { label: '📋 Extract Data', prompt: 'Extract key data points from this' },
+    { label: '✅ Verify Document', prompt: 'Verify this document for compliance' },
+    { label: '🔍 Cross-Check', prompt: 'Cross-check with ' },
+  ],
+  'icegate-dgft': [
+    { label: '📋 Check Status', prompt: 'Check status for ' },
+    { label: '🔍 IEC Details', prompt: 'Show IEC details for ' },
+    { label: '📊 DGFT Schemes', prompt: 'What DGFT schemes apply here?' },
+  ],
+  'compliance-dashboard': [
+    { label: '📋 Risk Areas', prompt: 'What are the top risk areas?' },
+    { label: '✅ Action Items', prompt: 'List priority action items' },
+    { label: '📊 Compliance Score', prompt: 'Break down the compliance score' },
+  ],
+  'supply-chain': [
+    { label: '🚢 Alternate Route', prompt: 'Suggest alternate routes for ' },
+    { label: '📦 Different Port', prompt: 'What if I use port ' },
+    { label: '📊 Cost Comparison', prompt: 'Compare costs for different routes' },
+    { label: '⏱️ Transit Time', prompt: 'What is the fastest route?' },
+  ],
+};
+
+// Default chips for tools not specifically mapped
+const DEFAULT_CHIPS = [
+  { label: '🔍 More Details', prompt: 'Give me more details about ' },
+  { label: '📊 Compare Options', prompt: 'Compare alternatives for ' },
+  { label: '💡 Recommendations', prompt: 'What do you recommend for ' },
+];
+
+const markdownComponents = {
+  h1: ({ children }: { children?: React.ReactNode }) => <h1 className="text-lg font-extrabold text-white-off mt-5 mb-2 pb-1 border-b border-white/10">{children}</h1>,
+  h2: ({ children }: { children?: React.ReactNode }) => <h2 className="text-base font-bold text-white-off mt-5 mb-2 pb-1 border-b border-white/10">{children}</h2>,
+  h3: ({ children }: { children?: React.ReactNode }) => <h3 className="text-sm font-semibold text-saffron mt-4 mb-1.5">{children}</h3>,
+  p: ({ children }: { children?: React.ReactNode }) => <p className="mb-2 leading-relaxed text-gray-text">{children}</p>,
+  strong: ({ children }: { children?: React.ReactNode }) => <strong className="text-white-off font-semibold">{children}</strong>,
+  em: ({ children }: { children?: React.ReactNode }) => <em className="text-gray-text italic">{children}</em>,
+  ul: ({ children }: { children?: React.ReactNode }) => <ul className="list-disc ml-5 mb-3 space-y-1.5">{children}</ul>,
+  ol: ({ children }: { children?: React.ReactNode }) => <ol className="list-decimal ml-5 mb-3 space-y-1.5">{children}</ol>,
+  li: ({ children }: { children?: React.ReactNode }) => <li className="text-sm text-gray-text leading-relaxed pl-1">{children}</li>,
+  a: ({ href, children }: { href?: string; children?: React.ReactNode }) => <a href={href} className="text-blue-light underline hover:text-blue-300" target="_blank" rel="noopener noreferrer">{children}</a>,
+  code: ({ children }: { children?: React.ReactNode }) => <code className="bg-white/10 px-1.5 py-0.5 rounded text-xs text-saffron font-mono">{children}</code>,
+  blockquote: ({ children }: { children?: React.ReactNode }) => <blockquote className="border-l-2 border-saffron/40 pl-4 py-1 my-3 bg-saffron/5 rounded-r-lg">{children}</blockquote>,
+  table: ({ children }: { children?: React.ReactNode }) => (
+    <div className="overflow-x-auto my-4 rounded-xl border border-white/10 bg-white/[0.02]">
+      <table className="w-full text-xs border-collapse min-w-[400px]">{children}</table>
+    </div>
+  ),
+  thead: ({ children }: { children?: React.ReactNode }) => <thead className="bg-white/8 border-b border-white/10">{children}</thead>,
+  tbody: ({ children }: { children?: React.ReactNode }) => <tbody className="divide-y divide-white/5">{children}</tbody>,
+  tr: ({ children }: { children?: React.ReactNode }) => <tr className="hover:bg-white/[0.03] transition-colors">{children}</tr>,
+  th: ({ children }: { children?: React.ReactNode }) => <th className="text-left px-3 py-2.5 text-white-off font-semibold text-xs uppercase tracking-wider whitespace-nowrap">{children}</th>,
+  td: ({ children }: { children?: React.ReactNode }) => <td className="px-3 py-2.5 text-gray-text text-xs leading-relaxed">{children}</td>,
+  hr: () => <hr className="border-white/10 my-4" />,
+};
+
 export default function ToolPage({ toolId, title, description, icon, fields, examples, resultFooter }: ToolPageProps) {
   const { currencyInfo, currency, rates } = useCurrency();
   const [formData, setFormData] = useState<Record<string, string>>({});
@@ -50,9 +178,40 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
   } | null>(null);
   const [loading, setLoading] = useState(false);
   const [errorInfo, setErrorInfo] = useState<ErrorInfo | null>(null);
+  const [inputCollapsed, setInputCollapsed] = useState(false);
+
+  // Follow-up chat state
+  const [followUpText, setFollowUpText] = useState('');
+  const [followUpLoading, setFollowUpLoading] = useState(false);
+  const [conversation, setConversation] = useState<ConversationTurn[]>([]);
+  const [showHistory, setShowHistory] = useState(false);
+  const followUpInputRef = useRef<HTMLInputElement>(null);
+  const resultsEndRef = useRef<HTMLDivElement>(null);
+
+  const chips = FOLLOW_UP_CHIPS[toolId] || DEFAULT_CHIPS;
+
+  // Scroll to bottom of results when new result arrives
+  useEffect(() => {
+    if (result && resultsEndRef.current) {
+      resultsEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+    }
+  }, [result]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
+  };
+
+  const buildQueryString = () => {
+    return Object.entries(formData)
+      .filter(([, v]) => v)
+      .map(([k, v]) => {
+        const field = fields.find(f => f.name === k);
+        if (field?.isCurrencyField) {
+          return `${field.label}: ${currencyInfo.symbol}${v} ${currency}`;
+        }
+        return `${field?.label || k}: ${v}`;
+      })
+      .join('\n');
   };
 
   const handleSubmit = async (e?: React.FormEvent) => {
@@ -60,22 +219,17 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
     setLoading(true);
     setErrorInfo(null);
     setResult(null);
+    // Reset conversation on new primary submit
+    setConversation([]);
+    setShowHistory(false);
 
     try {
-      const queryParts = Object.entries(formData)
-        .filter(([, v]) => v)
-        .map(([k, v]) => {
-          const field = fields.find(f => f.name === k);
-          if (field?.isCurrencyField) {
-            return `${field.label}: ${currencyInfo.symbol}${v} ${currency}`;
-          }
-          return `${field?.label || k}: ${v}`;
-        });
+      const queryStr = buildQueryString();
 
       const res = await fetch(`/api/tools/${toolId}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: queryParts.join('\n') }),
+        body: JSON.stringify({ query: queryStr }),
       });
 
       const data = await res.json();
@@ -98,11 +252,79 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
       }
 
       setResult(data);
+      setInputCollapsed(true);
+      // Store the initial conversation turn
+      setConversation([
+        { role: 'user', content: queryStr, label: 'Initial query' },
+        { role: 'assistant', content: data.result },
+      ]);
     } catch {
       setErrorInfo({ message: 'Network error. Check your connection.', code: 'NETWORK', canRetry: true });
     }
 
     setLoading(false);
+  };
+
+  const handleFollowUp = async (message?: string) => {
+    const query = message || followUpText.trim();
+    if (!query || followUpLoading) return;
+
+    setFollowUpText('');
+    setFollowUpLoading(true);
+
+    // Extract a short label for history
+    const shortLabel = query.length > 40 ? query.substring(0, 37) + '...' : query;
+
+    try {
+      // Build the follow-up query with context
+      const followUpQuery = `FOLLOW-UP REQUEST from customer:\n"${query}"\n\nINSTRUCTIONS: Extract any changed values from the follow-up request and recalculate the full result with those new values. Keep all other values the same as the original. At the top of your response, clearly state: "✏️ RECALCULATED WITH: [what changed]" Then show the full result in the same format as before. If the request is unclear, ask a clarifying question.`;
+
+      const res = await fetch(`/api/tools/${toolId}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          query: followUpQuery,
+          messages: conversation, // Send full conversation history
+        }),
+      });
+
+      const data = await res.json();
+
+      if (!res.ok) {
+        toast.error(data.error || 'Follow-up failed. Try again.');
+        setFollowUpLoading(false);
+        return;
+      }
+
+      // Update conversation history
+      const newConversation: ConversationTurn[] = [
+        ...conversation,
+        { role: 'user', content: followUpQuery, label: shortLabel },
+        { role: 'assistant', content: data.result },
+      ];
+
+      // Cap at 10 turns (20 messages) — show "Start New Analysis" beyond that
+      setConversation(newConversation);
+
+      // Smoothly update the result
+      setResult(prev => prev ? {
+        ...prev,
+        result: data.result,
+        timestamp: data.timestamp,
+        usage: data.usage,
+        demoMode: data.demoMode,
+      } : data);
+
+    } catch {
+      toast.error('Network error. Check your connection.');
+    }
+
+    setFollowUpLoading(false);
+  };
+
+  const handleChipClick = (prompt: string) => {
+    setFollowUpText(prompt);
+    followUpInputRef.current?.focus();
   };
 
   const handleExample = (example: string) => {
@@ -112,6 +334,14 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
     }
   };
 
+  const handleNewAnalysis = () => {
+    setResult(null);
+    setConversation([]);
+    setInputCollapsed(false);
+    setShowHistory(false);
+    setFollowUpText('');
+  };
+
   const copyResult = () => {
     if (result) {
       navigator.clipboard.writeText(result.result);
@@ -119,9 +349,16 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
     }
   };
 
+  // Count follow-up turns (user messages after the initial one)
+  const followUpCount = Math.max(0, Math.floor(conversation.length / 2) - 1);
+  const maxFollowUps = 10;
+  const followUpHistory = conversation
+    .filter(t => t.role === 'user' && t.label !== 'Initial query')
+    .map(t => t.label || '');
+
   return (
     <ToolAccessGate toolId={toolId} toolName={TOOL_NAMES[toolId] || title}>
-    <div className="max-w-5xl mx-auto">
+    <div className="max-w-6xl mx-auto">
       {/* Header */}
       <motion.div
         initial={{ opacity: 0, y: 12 }}
@@ -141,125 +378,152 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
         </div>
       </motion.div>
 
-      <div className="grid lg:grid-cols-2 gap-6">
-        {/* Input Panel */}
+      <div className="space-y-6">
+        {/* Input Panel — compact, full width */}
         <motion.div
-          initial={{ opacity: 0, x: -16 }}
-          animate={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: -12 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
           className="glass-card rounded-2xl p-6"
         >
-          <h2 className="font-heading font-semibold text-lg text-white-off mb-4">Input</h2>
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            {fields.map((field, i) => (
-              <motion.div
-                key={field.name}
-                initial={{ opacity: 0, y: 8 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.15 + i * 0.05 }}
+          <div className="flex items-center justify-between mb-4">
+            <h2 className="font-heading font-semibold text-lg text-white-off">Input</h2>
+            {result && (
+              <button
+                onClick={() => setInputCollapsed(!inputCollapsed)}
+                className="text-xs text-gray-text hover:text-white-off flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-white/5 transition-colors"
               >
-                <label className="text-white-off text-sm font-medium block mb-1.5">{field.label}</label>
-                {field.type === 'textarea' ? (
-                  <textarea
-                    name={field.name}
-                    value={formData[field.name] || ''}
-                    onChange={handleChange}
-                    className="w-full bg-navy/80 border border-white/10 rounded-xl px-4 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50 input-glow min-h-[100px] resize-y transition-all"
-                    placeholder={field.placeholder}
-                    required={field.required}
-                  />
-                ) : field.type === 'select' ? (
-                  <select
-                    name={field.name}
-                    value={formData[field.name] || ''}
-                    onChange={handleChange}
-                    className="w-full bg-navy/80 border border-white/10 rounded-xl px-4 py-3 text-white-off focus:outline-none focus:border-blue-brand/50 input-glow transition-all"
-                    required={field.required}
-                  >
-                    <option value="">{field.placeholder}</option>
-                    {field.options?.map(opt => (
-                      <option key={opt.value} value={opt.value}>{opt.label}</option>
+                {inputCollapsed ? 'Expand' : 'Collapse'}
+                <ChevronUp size={14} className={`transition-transform duration-200 ${inputCollapsed ? 'rotate-180' : ''}`} />
+              </button>
+            )}
+          </div>
+
+          <AnimatePresence initial={false}>
+            {!inputCollapsed && (
+              <motion.div
+                initial={{ height: 0, opacity: 0 }}
+                animate={{ height: 'auto', opacity: 1 }}
+                exit={{ height: 0, opacity: 0 }}
+                transition={{ duration: 0.25, ease: 'easeInOut' }}
+                className="overflow-hidden"
+              >
+                <form onSubmit={handleSubmit} className="space-y-4">
+                  <div className="grid md:grid-cols-2 gap-4">
+                    {fields.map((field, i) => (
+                      <motion.div
+                        key={field.name}
+                        initial={{ opacity: 0, y: 8 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.15 + i * 0.05 }}
+                        className={field.type === 'textarea' ? 'md:col-span-2' : ''}
+                      >
+                        <label className="text-white-off text-sm font-medium block mb-1.5">{field.label}</label>
+                        {field.type === 'textarea' ? (
+                          <textarea
+                            name={field.name}
+                            value={formData[field.name] || ''}
+                            onChange={handleChange}
+                            className="w-full bg-navy/80 border border-white/10 rounded-xl px-4 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50 input-glow min-h-[80px] resize-y transition-all"
+                            placeholder={field.placeholder}
+                            required={field.required}
+                          />
+                        ) : field.type === 'select' ? (
+                          <select
+                            name={field.name}
+                            value={formData[field.name] || ''}
+                            onChange={handleChange}
+                            className="w-full bg-navy/80 border border-white/10 rounded-xl px-4 py-3 text-white-off focus:outline-none focus:border-blue-brand/50 input-glow transition-all"
+                            required={field.required}
+                          >
+                            <option value="">{field.placeholder}</option>
+                            {field.options?.map(opt => (
+                              <option key={opt.value} value={opt.value}>{opt.label}</option>
+                            ))}
+                          </select>
+                        ) : field.isCurrencyField ? (
+                          <div className="relative">
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-saffron text-sm font-medium">
+                              {currencyInfo.symbol}
+                            </span>
+                            <input
+                              name={field.name}
+                              type="text"
+                              value={formData[field.name] || ''}
+                              onChange={handleChange}
+                              className="w-full bg-navy/80 border border-white/10 rounded-xl pl-10 pr-16 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50 input-glow transition-all"
+                              placeholder={field.placeholder?.replace(/\(.*?\)/, `(${currency})`)}
+                              required={field.required}
+                            />
+                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-text/50 text-xs font-medium">
+                              {currency}
+                            </span>
+                          </div>
+                        ) : (
+                          <input
+                            name={field.name}
+                            type={field.type}
+                            value={formData[field.name] || ''}
+                            onChange={handleChange}
+                            className="w-full bg-navy/80 border border-white/10 rounded-xl px-4 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50 input-glow transition-all"
+                            placeholder={field.placeholder}
+                            required={field.required}
+                          />
+                        )}
+                      </motion.div>
                     ))}
-                  </select>
-                ) : field.isCurrencyField ? (
-                  <div className="relative">
-                    <span className="absolute left-4 top-1/2 -translate-y-1/2 text-saffron text-sm font-medium">
-                      {currencyInfo.symbol}
-                    </span>
-                    <input
-                      name={field.name}
-                      type="text"
-                      value={formData[field.name] || ''}
-                      onChange={handleChange}
-                      className="w-full bg-navy/80 border border-white/10 rounded-xl pl-10 pr-16 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50 input-glow transition-all"
-                      placeholder={field.placeholder?.replace(/\(.*?\)/, `(${currency})`)}
-                      required={field.required}
-                    />
-                    <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-text/50 text-xs font-medium">
-                      {currency}
-                    </span>
                   </div>
-                ) : (
-                  <input
-                    name={field.name}
-                    type={field.type}
-                    value={formData[field.name] || ''}
-                    onChange={handleChange}
-                    className="w-full bg-navy/80 border border-white/10 rounded-xl px-4 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50 input-glow transition-all"
-                    placeholder={field.placeholder}
-                    required={field.required}
-                  />
-                )}
+
+                  <div className="flex items-center gap-4">
+                    <motion.button
+                      type="submit"
+                      disabled={loading}
+                      whileHover={!loading ? { scale: 1.01, y: -1 } : {}}
+                      whileTap={!loading ? { scale: 0.98 } : {}}
+                      className="bg-gradient-to-r from-saffron to-saffron-light text-white py-3 px-8 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-saffron/20 btn-glow"
+                    >
+                      {loading ? (
+                        <>
+                          <RefreshCw size={18} className="animate-spin" /> Analysing...
+                        </>
+                      ) : (
+                        <>
+                          <Send size={18} /> Analyse with AI
+                        </>
+                      )}
+                    </motion.button>
+
+                    {/* Inline examples */}
+                    {examples && examples.length > 0 && (
+                      <div className="flex flex-wrap gap-2 flex-1">
+                        <span className="text-gray-text/50 text-xs self-center">Try:</span>
+                        {examples.map((ex) => (
+                          <motion.button
+                            key={ex}
+                            type="button"
+                            whileHover={{ scale: 1.03 }}
+                            whileTap={{ scale: 0.97 }}
+                            onClick={() => handleExample(ex)}
+                            className="text-xs bg-white/5 text-gray-text hover:text-white-off hover:bg-white/10 px-3 py-1.5 rounded-lg border border-white/8 transition-colors"
+                          >
+                            {ex}
+                          </motion.button>
+                        ))}
+                      </div>
+                    )}
+                  </div>
+                </form>
               </motion.div>
-            ))}
-
-            <motion.button
-              type="submit"
-              disabled={loading}
-              whileHover={!loading ? { scale: 1.01, y: -1 } : {}}
-              whileTap={!loading ? { scale: 0.98 } : {}}
-              className="w-full bg-gradient-to-r from-saffron to-saffron-light text-white py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-saffron/20 btn-glow"
-            >
-              {loading ? (
-                <>
-                  <RefreshCw size={18} className="animate-spin" /> Analysing with AI...
-                </>
-              ) : (
-                <>
-                  <Send size={18} /> Analyse with AI
-                </>
-              )}
-            </motion.button>
-          </form>
-
-          {/* Examples */}
-          {examples && examples.length > 0 && (
-            <div className="mt-6 pt-4 border-t border-white/8">
-              <p className="text-gray-text text-xs font-medium mb-2">Try these examples:</p>
-              <div className="flex flex-wrap gap-2">
-                {examples.map((ex) => (
-                  <motion.button
-                    key={ex}
-                    whileHover={{ scale: 1.03 }}
-                    whileTap={{ scale: 0.97 }}
-                    onClick={() => handleExample(ex)}
-                    className="text-xs bg-white/5 text-gray-text hover:text-white-off hover:bg-white/10 px-3 py-1.5 rounded-lg border border-white/8 transition-colors"
-                  >
-                    {ex}
-                  </motion.button>
-                ))}
-              </div>
-            </div>
-          )}
+            )}
+          </AnimatePresence>
         </motion.div>
 
-        {/* Results Panel */}
+        {/* Results Panel — full width below */}
         <motion.div
-          initial={{ opacity: 0, x: 16 }}
-          animate={{ opacity: 1, x: 0 }}
+          initial={{ opacity: 0, y: 12 }}
+          animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="glass-card rounded-2xl p-6"
+          className="glass-card rounded-2xl p-6 relative"
         >
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-heading font-semibold text-lg text-white-off">Results</h2>
@@ -355,7 +619,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
               </motion.div>
             )}
 
-            {loading && (
+            {loading && !followUpLoading && (
               <motion.div
                 key="loading"
                 initial={{ opacity: 0 }}
@@ -453,41 +717,35 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                   <span className="text-xs text-gray-text whitespace-nowrap">{result.usage.used} / {result.usage.limit}</span>
                 </div>
 
+                {/* Follow-up loading indicator — shown ABOVE results */}
+                <AnimatePresence>
+                  {followUpLoading && (
+                    <motion.div
+                      initial={{ opacity: 0, height: 0 }}
+                      animate={{ opacity: 1, height: 'auto' }}
+                      exit={{ opacity: 0, height: 0 }}
+                      className="flex items-center gap-3 bg-saffron/5 border border-saffron/15 rounded-xl px-4 py-3"
+                    >
+                      <div className="relative">
+                        <div className="w-5 h-5 border-2 border-saffron/20 rounded-full" />
+                        <div className="absolute inset-0 w-5 h-5 border-2 border-transparent border-t-saffron rounded-full animate-spin" />
+                      </div>
+                      <span className="text-saffron text-sm font-medium">Recalculating...</span>
+                    </motion.div>
+                  )}
+                </AnimatePresence>
+
                 {/* Result content */}
                 <motion.div
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.25 }}
-                  className="bg-navy/50 rounded-xl p-4 border border-white/5"
+                  className={`bg-navy/50 rounded-xl p-4 border border-white/5 transition-opacity duration-300 ${followUpLoading ? 'opacity-60' : 'opacity-100'}`}
                 >
                   <div className="prose-chat text-white-off text-sm leading-relaxed space-y-3">
                     <ReactMarkdown
                       remarkPlugins={[remarkGfm]}
-                      components={{
-                        h1: ({ children }) => <h1 className="text-lg font-extrabold text-white-off mt-5 mb-2 pb-1 border-b border-white/10">{children}</h1>,
-                        h2: ({ children }) => <h2 className="text-base font-bold text-white-off mt-5 mb-2 pb-1 border-b border-white/10">{children}</h2>,
-                        h3: ({ children }) => <h3 className="text-sm font-semibold text-saffron mt-4 mb-1.5">{children}</h3>,
-                        p: ({ children }) => <p className="mb-2 leading-relaxed text-gray-text">{children}</p>,
-                        strong: ({ children }) => <strong className="text-white-off font-semibold">{children}</strong>,
-                        em: ({ children }) => <em className="text-gray-text italic">{children}</em>,
-                        ul: ({ children }) => <ul className="list-disc ml-5 mb-3 space-y-1.5">{children}</ul>,
-                        ol: ({ children }) => <ol className="list-decimal ml-5 mb-3 space-y-1.5">{children}</ol>,
-                        li: ({ children }) => <li className="text-sm text-gray-text leading-relaxed pl-1">{children}</li>,
-                        a: ({ href, children }) => <a href={href} className="text-blue-light underline hover:text-blue-300" target="_blank" rel="noopener noreferrer">{children}</a>,
-                        code: ({ children }) => <code className="bg-white/10 px-1.5 py-0.5 rounded text-xs text-saffron font-mono">{children}</code>,
-                        blockquote: ({ children }) => <blockquote className="border-l-2 border-saffron/40 pl-4 py-1 my-3 bg-saffron/5 rounded-r-lg">{children}</blockquote>,
-                        table: ({ children }) => (
-                          <div className="overflow-x-auto my-4 rounded-xl border border-white/10 bg-white/[0.02]">
-                            <table className="w-full text-xs border-collapse min-w-[400px]">{children}</table>
-                          </div>
-                        ),
-                        thead: ({ children }) => <thead className="bg-white/8 border-b border-white/10">{children}</thead>,
-                        tbody: ({ children }) => <tbody className="divide-y divide-white/5">{children}</tbody>,
-                        tr: ({ children }) => <tr className="hover:bg-white/[0.03] transition-colors">{children}</tr>,
-                        th: ({ children }) => <th className="text-left px-3 py-2.5 text-white-off font-semibold text-xs uppercase tracking-wider whitespace-nowrap">{children}</th>,
-                        td: ({ children }) => <td className="px-3 py-2.5 text-gray-text text-xs leading-relaxed">{children}</td>,
-                        hr: () => <hr className="border-white/10 my-4" />,
-                      }}
+                      components={markdownComponents}
                     >
                       {result.result}
                     </ReactMarkdown>
@@ -515,6 +773,129 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                     {resultFooter({ result: result.result, formData })}
                   </motion.div>
                 )}
+
+                {/* ═══════════════════════════════════════════════ */}
+                {/* FOLLOW-UP CHAT BAR                             */}
+                {/* ═══════════════════════════════════════════════ */}
+                <motion.div
+                  initial={{ opacity: 0, y: 12 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ delay: 0.6 }}
+                  className="mt-6 pt-5 border-t border-white/10"
+                >
+                  {/* Conversation History Pills */}
+                  {followUpHistory.length > 0 && (
+                    <div className="mb-3">
+                      <button
+                        onClick={() => setShowHistory(!showHistory)}
+                        className="flex items-center gap-1.5 text-xs text-gray-text hover:text-white-off transition-colors mb-2"
+                      >
+                        <History size={12} />
+                        <span>{followUpHistory.length} follow-up{followUpHistory.length > 1 ? 's' : ''}</span>
+                        <ChevronUp size={12} className={`transition-transform duration-200 ${showHistory ? '' : 'rotate-180'}`} />
+                      </button>
+                      <AnimatePresence>
+                        {showHistory && (
+                          <motion.div
+                            initial={{ height: 0, opacity: 0 }}
+                            animate={{ height: 'auto', opacity: 1 }}
+                            exit={{ height: 0, opacity: 0 }}
+                            className="flex flex-wrap gap-1.5 overflow-hidden mb-2"
+                          >
+                            {followUpHistory.map((label, i) => (
+                              <span key={i} className="text-[10px] bg-white/5 text-gray-text px-2 py-1 rounded-full border border-white/8">
+                                You asked: {label}
+                              </span>
+                            ))}
+                          </motion.div>
+                        )}
+                      </AnimatePresence>
+                    </div>
+                  )}
+
+                  {/* Max follow-ups reached */}
+                  {followUpCount >= maxFollowUps ? (
+                    <div className="text-center py-3">
+                      <p className="text-gray-text text-xs mb-3">You&apos;ve reached the follow-up limit for this session.</p>
+                      <motion.button
+                        whileHover={{ scale: 1.02 }}
+                        whileTap={{ scale: 0.98 }}
+                        onClick={handleNewAnalysis}
+                        className="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-xl bg-gradient-to-r from-saffron to-saffron-light text-white shadow-lg shadow-saffron/20"
+                      >
+                        <RefreshCw size={14} /> Start New Analysis
+                      </motion.button>
+                    </div>
+                  ) : (
+                    <>
+                      {/* Suggestion Chips */}
+                      <div className="flex flex-wrap gap-2 mb-3">
+                        {chips.map((chip, i) => (
+                          <motion.button
+                            key={i}
+                            type="button"
+                            whileHover={{ scale: 1.03 }}
+                            whileTap={{ scale: 0.97 }}
+                            onClick={() => handleChipClick(chip.prompt)}
+                            className="text-xs bg-white/[0.03] text-gray-text hover:text-white-off hover:bg-white/[0.08] px-3 py-1.5 rounded-full border border-white/10 hover:border-saffron/30 transition-all"
+                          >
+                            {chip.label}
+                          </motion.button>
+                        ))}
+                      </div>
+
+                      {/* Chat Input Bar */}
+                      <div className="flex items-center gap-2">
+                        <div className="flex-1 relative">
+                          <MessageCircle size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-text/40" />
+                          <input
+                            ref={followUpInputRef}
+                            type="text"
+                            value={followUpText}
+                            onChange={(e) => setFollowUpText(e.target.value)}
+                            onKeyDown={(e) => {
+                              if (e.key === 'Enter' && !e.shiftKey) {
+                                e.preventDefault();
+                                handleFollowUp();
+                              }
+                            }}
+                            placeholder="Want to change something? Ask here..."
+                            disabled={followUpLoading}
+                            className="w-full bg-navy/80 border border-white/10 focus:border-saffron/50 rounded-xl pl-10 pr-4 py-3 text-sm text-white-off placeholder:text-gray-text/40 focus:outline-none transition-all disabled:opacity-50"
+                          />
+                          {followUpText && (
+                            <button
+                              onClick={() => setFollowUpText('')}
+                              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-text/40 hover:text-gray-text transition-colors"
+                            >
+                              <X size={14} />
+                            </button>
+                          )}
+                        </div>
+                        <motion.button
+                          whileHover={!followUpLoading ? { scale: 1.05 } : {}}
+                          whileTap={!followUpLoading ? { scale: 0.95 } : {}}
+                          onClick={() => handleFollowUp()}
+                          disabled={!followUpText.trim() || followUpLoading}
+                          className="bg-gradient-to-r from-saffron to-saffron-light text-white p-3 rounded-xl shadow-lg shadow-saffron/20 disabled:opacity-30 disabled:cursor-not-allowed transition-opacity"
+                        >
+                          {followUpLoading ? (
+                            <RefreshCw size={18} className="animate-spin" />
+                          ) : (
+                            <ArrowUp size={18} />
+                          )}
+                        </motion.button>
+                      </div>
+
+                      {/* Helper text */}
+                      <p className="text-gray-text/30 text-[10px] mt-2 text-center">
+                        e.g. &quot;What if I import 1000 units?&quot; &middot; &quot;Change price to $300&quot; &middot; &quot;Same but from Germany&quot;
+                      </p>
+                    </>
+                  )}
+                </motion.div>
+
+                <div ref={resultsEndRef} />
               </motion.div>
             )}
           </AnimatePresence>

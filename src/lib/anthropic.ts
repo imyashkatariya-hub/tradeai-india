@@ -71,6 +71,27 @@ export async function queryTool(toolName: string, systemPrompt: string, userQuer
   }
 }
 
+// Multi-turn conversation for follow-up queries
+export async function queryToolWithContext(
+  systemPrompt: string,
+  messages: { role: 'user' | 'assistant'; content: string }[]
+) {
+  try {
+    const response = await anthropic.messages.create({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 4096,
+      system: systemPrompt,
+      messages,
+    });
+
+    const textBlock = response.content.find(b => b.type === 'text');
+    return textBlock ? textBlock.text : 'No response generated.';
+  } catch (error) {
+    if (error instanceof AIServiceError) throw error;
+    handleAnthropicError(error);
+  }
+}
+
 export async function queryToolWithImage(
   systemPrompt: string,
   base64Image: string,

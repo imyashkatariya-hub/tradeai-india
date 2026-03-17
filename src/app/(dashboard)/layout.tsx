@@ -9,7 +9,7 @@ import { LogoIcon, LogoMark } from '@/components/Logo';
 import {
   Search, Calculator, FileCheck, DollarSign, Users, Ship,
   Package, Shield, BarChart3, Landmark, MessageCircle,
-  LayoutDashboard, Store, UserCircle, LogOut, Menu, X, Settings, ChevronDown,
+  LayoutDashboard, Store, UserCircle, LogOut, Menu, X, Settings, ChevronDown, ChevronLeft,
   MessageSquare, TrendingUp, FileSearch, Building2, ShieldCheck, Route
 } from 'lucide-react';
 import { useState, useEffect } from 'react';
@@ -42,10 +42,69 @@ const toolLinks = [
   { href: '/settings', icon: Settings, label: 'Settings' },
 ];
 
+// Sidebar nav content — reused in both desktop sidebar and mobile drawer
+function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed }: {
+  pathname: string;
+  unreadMessages: number;
+  onItemClick?: () => void;
+  collapsed?: boolean;
+}) {
+  return (
+    <nav className="flex-1 py-4 px-3 space-y-0.5 overflow-y-auto">
+      {toolLinks.map((item) => {
+        if ('divider' in item && item.divider) {
+          if (collapsed) return <div key={item.label} className="pt-4 pb-1" />;
+          return (
+            <div key={item.label} className="pt-5 pb-1.5 px-3">
+              <span className="text-gray-text/60 text-[10px] font-bold uppercase tracking-widest">{item.label}</span>
+            </div>
+          );
+        }
+        const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href!));
+        const Icon = item.icon!;
+        return (
+          <Link key={item.href} href={item.href!} onClick={onItemClick}
+            className={`group flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all relative ${
+              isActive
+                ? 'bg-saffron/10 text-saffron border-l-2 border-saffron'
+                : 'text-gray-text hover:text-white-off hover:bg-white/5'
+            } ${collapsed ? 'justify-center px-2' : ''}`}
+            title={collapsed ? item.label : undefined}
+          >
+            <Icon size={18} className="flex-shrink-0" />
+            {!collapsed && (
+              <>
+                <span className="truncate">{item.label}</span>
+                {item.href === '/messages' && unreadMessages > 0 && (
+                  <span className="ml-auto min-w-[18px] h-[18px] rounded-full bg-saffron text-white text-[10px] font-bold flex items-center justify-center px-1">
+                    {unreadMessages > 9 ? '9+' : unreadMessages}
+                  </span>
+                )}
+              </>
+            )}
+            {collapsed && item.href === '/messages' && unreadMessages > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] rounded-full bg-saffron text-white text-[8px] font-bold flex items-center justify-center px-0.5">
+                {unreadMessages > 9 ? '9+' : unreadMessages}
+              </span>
+            )}
+            {/* Tooltip on collapsed hover */}
+            {collapsed && (
+              <span className="absolute left-full ml-2 px-2 py-1 rounded-md bg-navy-light border border-white/10 text-xs text-white-off whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 shadow-lg">
+                {item.label}
+              </span>
+            )}
+          </Link>
+        );
+      })}
+    </nav>
+  );
+}
+
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
   const { data: session, status } = useSession();
   const [sidebarOpen, setSidebarOpen] = useState(false);
+  const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [unreadMessages, setUnreadMessages] = useState(0);
 
@@ -58,7 +117,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
       } catch {}
     };
     fetchUnread();
-    const interval = setInterval(fetchUnread, 30000); // Check every 30s
+    const interval = setInterval(fetchUnread, 30000);
     return () => clearInterval(interval);
   }, []);
 
@@ -91,74 +150,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }[(user?.kycStatus as string) || 'NONE'] || { label: 'Unverified', color: 'text-gray-text bg-white/5 border border-white/10' };
 
   return (
-    <div className="min-h-screen bg-navy flex font-body">
-      {/* Sidebar - Desktop */}
-      <aside className="hidden lg:flex flex-col w-64 bg-navy-light/80 backdrop-blur-xl border-r border-white/8 fixed inset-y-0 left-0 z-30">
-        {/* Logo */}
-        <div className="flex items-center px-5 h-16 border-b border-white/8">
-          <LogoMark />
-        </div>
-
-        {/* Navigation */}
-        <nav className="flex-1 overflow-y-auto py-4 px-3 space-y-0.5">
-          {toolLinks.map((item) => {
-            if ('divider' in item && item.divider) {
-              return (
-                <div key={item.label} className="pt-5 pb-1.5 px-3">
-                  <span className="text-gray-text/60 text-[10px] font-bold uppercase tracking-widest">{item.label}</span>
-                </div>
-              );
-            }
-
-            const isActive = pathname === item.href;
-            const Icon = item.icon!;
-
-            return (
-              <Link
-                key={item.href}
-                href={item.href!}
-                className={`relative flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
-                  isActive
-                    ? 'text-saffron'
-                    : 'text-gray-text hover:text-white-off hover:bg-white/[0.04]'
-                }`}
-              >
-                {isActive && (
-                  <motion.div
-                    layoutId="sidebar-active"
-                    className="absolute inset-0 bg-saffron/10 border border-saffron/20 rounded-lg"
-                    transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-                  />
-                )}
-                <span className="relative z-10 flex items-center gap-3 flex-1">
-                  <Icon size={18} />
-                  {item.label}
-                </span>
-                {item.href === '/messages' && unreadMessages > 0 && (
-                  <span className="relative z-10 min-w-[18px] h-[18px] rounded-full bg-saffron text-white text-[10px] font-bold flex items-center justify-center px-1">
-                    {unreadMessages > 9 ? '9+' : unreadMessages}
-                  </span>
-                )}
-              </Link>
-            );
-          })}
-        </nav>
-
-        {/* User section */}
-        <div className="p-3 border-t border-white/8">
-          <button
-            onClick={() => signOut({ callbackUrl: '/' })}
-            className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-text hover:text-red-400 hover:bg-red-400/5 w-full transition-all"
-          >
-            <LogOut size={18} /> Sign Out
-          </button>
-        </div>
-      </aside>
-
-      {/* Sidebar - Mobile overlay */}
+    <div className="min-h-screen bg-navy font-body">
+      {/* ═══ MOBILE DRAWER (< lg) ═══ */}
       <AnimatePresence>
         {sidebarOpen && (
-          <div className="lg:hidden fixed inset-0 z-40">
+          <div className="fixed inset-0 z-40 lg:hidden">
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
@@ -167,121 +163,147 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               onClick={() => setSidebarOpen(false)}
             />
             <motion.aside
-              initial={{ x: -280 }}
+              initial={{ x: -300 }}
               animate={{ x: 0 }}
-              exit={{ x: -280 }}
+              exit={{ x: -300 }}
               transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-              className="relative w-72 h-full bg-navy-light border-r border-white/8 flex flex-col overflow-y-auto"
+              className="relative w-72 h-full bg-navy-light border-r border-white/8 flex flex-col overflow-y-auto shadow-2xl shadow-black/40"
             >
-              <div className="flex items-center justify-between px-5 h-16 border-b border-white/8">
+              <div className="flex items-center justify-between px-5 h-14 border-b border-white/8">
                 <LogoMark />
-                <button onClick={() => setSidebarOpen(false)} className="text-gray-text hover:text-white-off p-1 rounded-lg hover:bg-white/5 transition-colors">
+                <button onClick={() => setSidebarOpen(false)} className="text-gray-text hover:text-white-off p-1.5 rounded-lg hover:bg-white/5 transition-colors">
                   <X size={20} />
                 </button>
               </div>
-              <nav className="flex-1 py-4 px-3 space-y-0.5">
-                {toolLinks.map((item) => {
-                  if ('divider' in item && item.divider) {
-                    return (
-                      <div key={item.label} className="pt-5 pb-1.5 px-3">
-                        <span className="text-gray-text/60 text-[10px] font-bold uppercase tracking-widest">{item.label}</span>
-                      </div>
-                    );
-                  }
-                  const isActive = pathname === item.href;
-                  const Icon = item.icon!;
-                  return (
-                    <Link key={item.href} href={item.href!} onClick={() => setSidebarOpen(false)}
-                      className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-                        isActive ? 'bg-saffron/10 text-saffron border border-saffron/20' : 'text-gray-text hover:text-white-off hover:bg-white/5'
-                      }`}>
-                      <Icon size={18} /> {item.label}
-                    </Link>
-                  );
-                })}
-              </nav>
+              <SidebarNav pathname={pathname} unreadMessages={unreadMessages} onItemClick={() => setSidebarOpen(false)} />
+              <div className="p-3 border-t border-white/8">
+                <button
+                  onClick={() => signOut({ callbackUrl: '/' })}
+                  className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-text hover:text-red-400 hover:bg-red-400/5 w-full transition-all"
+                >
+                  <LogOut size={18} /> Sign Out
+                </button>
+              </div>
             </motion.aside>
           </div>
         )}
       </AnimatePresence>
 
-      {/* Main area */}
-      <div className="flex-1 lg:ml-64 min-h-screen flex flex-col">
-        {/* Top bar */}
-        <header className="sticky top-0 z-20 h-16 glass border-b border-white/8 flex items-center justify-between px-4 md:px-8">
-          <div className="flex items-center gap-4">
-            <button className="lg:hidden text-gray-text hover:text-white-off p-1.5 rounded-lg hover:bg-white/5 transition-colors" onClick={() => setSidebarOpen(true)}>
-              <Menu size={22} />
+      {/* ═══ MAIN LAYOUT ═══ */}
+      <div className="flex h-screen overflow-hidden">
+        {/* ═══ DESKTOP SIDEBAR (≥ lg) — Always visible ═══ */}
+        <aside
+          className={`hidden lg:flex flex-col bg-navy-light border-r border-white/8 flex-shrink-0 transition-all duration-300 ${
+            sidebarCollapsed ? 'w-[60px]' : 'w-[240px] 2xl:w-[280px]'
+          }`}
+        >
+          {/* Sidebar header */}
+          <div className={`flex items-center h-14 border-b border-white/8 px-4 ${sidebarCollapsed ? 'justify-center' : 'justify-between'}`}>
+            {!sidebarCollapsed && <LogoMark />}
+            {sidebarCollapsed && <LogoIcon />}
+            <button
+              onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
+              className="text-gray-text hover:text-white-off p-1 rounded-lg hover:bg-white/5 transition-colors"
+              title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
+            >
+              <ChevronLeft size={16} className={`transition-transform duration-300 ${sidebarCollapsed ? 'rotate-180' : ''}`} />
             </button>
-            <h1 className="font-heading font-bold text-lg text-white-off hidden sm:block">
-              {toolLinks.find(l => l.href === pathname)?.label || 'Dashboard'}
-            </h1>
           </div>
 
-          <div className="flex items-center gap-3">
-            <CurrencySelector />
-            <span className={`text-xs px-2.5 py-1 rounded-full font-medium ${kycBadge.color}`}>
-              {kycBadge.label}
-            </span>
+          <SidebarNav pathname={pathname} unreadMessages={unreadMessages} collapsed={sidebarCollapsed} />
 
-            <div className="relative">
-              <button
-                onClick={() => setUserMenuOpen(!userMenuOpen)}
-                className="flex items-center gap-2 text-gray-text hover:text-white-off transition-colors p-1 rounded-lg hover:bg-white/5"
-              >
-                <div className="w-8 h-8 rounded-full bg-gradient-to-br from-saffron to-saffron-light flex items-center justify-center text-sm font-semibold text-white shadow-md shadow-saffron/20">
-                  {(user?.name as string)?.[0]?.toUpperCase() || 'U'}
-                </div>
-                <span className="hidden md:block text-sm font-medium text-white-off">
-                  {user?.name as string || 'User'}
-                </span>
-                <ChevronDown size={14} className={`transition-transform duration-200 ${userMenuOpen ? 'rotate-180' : ''}`} />
+          {/* Sign out */}
+          <div className="p-3 border-t border-white/8">
+            <button
+              onClick={() => signOut({ callbackUrl: '/' })}
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-gray-text hover:text-red-400 hover:bg-red-400/5 w-full transition-all ${sidebarCollapsed ? 'justify-center px-2' : ''}`}
+              title={sidebarCollapsed ? 'Sign Out' : undefined}
+            >
+              <LogOut size={18} />
+              {!sidebarCollapsed && <span>Sign Out</span>}
+            </button>
+          </div>
+        </aside>
+
+        {/* ═══ CONTENT AREA ═══ */}
+        <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
+          {/* Top bar */}
+          <header className="sticky top-0 z-20 h-14 glass border-b border-white/8 flex items-center justify-between px-4 md:px-6 flex-shrink-0">
+            <div className="flex items-center gap-3">
+              {/* Hamburger — mobile only */}
+              <button className="lg:hidden text-gray-text hover:text-white-off p-1.5 rounded-lg hover:bg-white/5 transition-colors" onClick={() => setSidebarOpen(true)}>
+                <Menu size={22} />
               </button>
-
-              <AnimatePresence>
-                {userMenuOpen && (
-                  <>
-                    <div className="fixed inset-0 z-10" onClick={() => setUserMenuOpen(false)} />
-                    <motion.div
-                      initial={{ opacity: 0, y: -8, scale: 0.95 }}
-                      animate={{ opacity: 1, y: 0, scale: 1 }}
-                      exit={{ opacity: 0, y: -8, scale: 0.95 }}
-                      transition={{ duration: 0.15 }}
-                      className="absolute right-0 mt-2 w-52 glass rounded-xl shadow-2xl shadow-black/30 py-2 z-20"
-                    >
-                      <div className="px-4 py-2.5 border-b border-white/8">
-                        <p className="text-white-off text-sm font-medium">{user?.name as string}</p>
-                        <p className="text-gray-text text-xs mt-0.5">{user?.email as string}</p>
-                      </div>
-                      <Link href="/profile" className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-text hover:text-white-off hover:bg-white/5 transition-colors" onClick={() => setUserMenuOpen(false)}>
-                        <UserCircle size={16} /> Profile
-                      </Link>
-                      <Link href="/settings" className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-text hover:text-white-off hover:bg-white/5 transition-colors" onClick={() => setUserMenuOpen(false)}>
-                        <Settings size={16} /> Settings
-                      </Link>
-                      <div className="my-1 border-t border-white/8" />
-                      <button onClick={() => signOut({ callbackUrl: '/' })} className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-400 hover:bg-red-400/5 w-full transition-colors">
-                        <LogOut size={16} /> Sign Out
-                      </button>
-                    </motion.div>
-                  </>
-                )}
-              </AnimatePresence>
+              <h1 className="font-heading font-bold text-lg text-white-off hidden sm:block truncate">
+                {toolLinks.find(l => l.href === pathname)?.label || 'Dashboard'}
+              </h1>
             </div>
-          </div>
-        </header>
 
-        {/* Page content with transition */}
-        <main className="flex-1 p-4 md:p-8">
-          <motion.div
-            key={pathname}
-            initial={{ opacity: 0, y: 8 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.3, ease: [0.22, 0.61, 0.36, 1] }}
-          >
-            {children}
-          </motion.div>
-        </main>
+            <div className="flex items-center gap-3">
+              <CurrencySelector />
+              <span className={`text-xs px-2.5 py-1 rounded-full font-medium hidden sm:inline-flex ${kycBadge.color}`}>
+                {kycBadge.label}
+              </span>
+
+              <div className="relative">
+                <button
+                  onClick={() => setUserMenuOpen(!userMenuOpen)}
+                  className="flex items-center gap-2 text-gray-text hover:text-white-off transition-colors p-1 rounded-lg hover:bg-white/5"
+                >
+                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-saffron to-saffron-light flex items-center justify-center text-sm font-semibold text-white shadow-md shadow-saffron/20">
+                    {(user?.name as string)?.[0]?.toUpperCase() || 'U'}
+                  </div>
+                  <span className="hidden md:block text-sm font-medium text-white-off">
+                    {user?.name as string || 'User'}
+                  </span>
+                  <ChevronDown size={14} className={`transition-transform duration-200 ${userMenuOpen ? 'rotate-180' : ''}`} />
+                </button>
+
+                <AnimatePresence>
+                  {userMenuOpen && (
+                    <>
+                      <div className="fixed inset-0 z-10" onClick={() => setUserMenuOpen(false)} />
+                      <motion.div
+                        initial={{ opacity: 0, y: -8, scale: 0.95 }}
+                        animate={{ opacity: 1, y: 0, scale: 1 }}
+                        exit={{ opacity: 0, y: -8, scale: 0.95 }}
+                        transition={{ duration: 0.15 }}
+                        className="absolute right-0 mt-2 w-52 glass rounded-xl shadow-2xl shadow-black/30 py-2 z-20"
+                      >
+                        <div className="px-4 py-2.5 border-b border-white/8">
+                          <p className="text-white-off text-sm font-medium">{user?.name as string}</p>
+                          <p className="text-gray-text text-xs mt-0.5">{user?.email as string}</p>
+                        </div>
+                        <Link href="/profile" className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-text hover:text-white-off hover:bg-white/5 transition-colors" onClick={() => setUserMenuOpen(false)}>
+                          <UserCircle size={16} /> Profile
+                        </Link>
+                        <Link href="/settings" className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-text hover:text-white-off hover:bg-white/5 transition-colors" onClick={() => setUserMenuOpen(false)}>
+                          <Settings size={16} /> Settings
+                        </Link>
+                        <div className="my-1 border-t border-white/8" />
+                        <button onClick={() => signOut({ callbackUrl: '/' })} className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-400 hover:bg-red-400/5 w-full transition-colors">
+                          <LogOut size={16} /> Sign Out
+                        </button>
+                      </motion.div>
+                    </>
+                  )}
+                </AnimatePresence>
+              </div>
+            </div>
+          </header>
+
+          {/* Page content — scrollable */}
+          <main className="flex-1 overflow-y-auto p-4 md:p-6">
+            <motion.div
+              key={pathname}
+              initial={{ opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ duration: 0.3, ease: [0.22, 0.61, 0.36, 1] }}
+            >
+              {children}
+            </motion.div>
+          </main>
+        </div>
       </div>
     </div>
   );

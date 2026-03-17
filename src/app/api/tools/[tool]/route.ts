@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { queryTool, getToolPrompt, AIServiceError } from '@/lib/anthropic';
+import { queryTool, queryToolWithContext, getToolPrompt, AIServiceError } from '@/lib/anthropic';
 import { incrementQueryCount, getUserQueryCount, logQuery } from '@/lib/db';
 import { getDemoResponse } from '@/lib/demo-responses';
 import { fetchLiveRates } from '@/app/api/exchange-rates/route';
@@ -92,6 +92,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ tool: s
 
     const body = await req.json();
     const userQuery = body.query || JSON.stringify(body);
+    const conversationHistory: { role: 'user' | 'assistant'; content: string }[] = body.messages || [];
+    const isFollowUp = conversationHistory.length > 0;
 
     // Try real AI first, fallback to demo
     const apiKey = process.env.ANTHROPIC_API_KEY;
@@ -103,7 +105,16 @@ export async function POST(req: Request, { params }: { params: Promise<{ tool: s
       isDemo = true;
     } else {
       try {
-        result = await queryTool(tool, systemPrompt, userQuery) || '';
+        if (isFollowUp) {
+          // Multi-turn: send full conversation history + new follow-up
+          const messages = [
+            ...conversationHistory,
+            { role: 'user' as const, content: userQuery },
+          ];
+          result = await queryToolWithContext(systemPrompt, messages) || '';
+        } else {
+          result = await queryTool(tool, systemPrompt, userQuery) || '';
+        }
       } catch (aiError) {
         console.warn('AI service unavailable, falling back to demo mode:', aiError instanceof Error ? aiError.message : aiError);
         result = getDemoResponse(tool, userQuery);
