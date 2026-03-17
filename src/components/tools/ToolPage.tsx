@@ -6,6 +6,7 @@ import { Send, AlertTriangle, CheckCircle, Clock, Database, RefreshCw, Copy, Dow
 import toast from 'react-hot-toast';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import jsPDF from 'jspdf';
 import { useCurrency } from '@/components/CurrencyProvider';
 import ToolAccessGate from '@/components/ToolAccessGate';
 import { TOOL_NAMES } from '@/lib/access-control';
@@ -370,6 +371,191 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
     }
   };
 
+  const downloadPDF = () => {
+    if (!result) return;
+
+    try {
+      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
+      const pageWidth = doc.internal.pageSize.getWidth();
+      const pageHeight = doc.internal.pageSize.getHeight();
+      const margin = 15;
+      const usableWidth = pageWidth - margin * 2;
+      let y = margin;
+
+      const addNewPageIfNeeded = (requiredSpace: number) => {
+        if (y + requiredSpace > pageHeight - margin) {
+          doc.addPage();
+          y = margin;
+        }
+      };
+
+      // ── Header with branding ──
+      doc.setFillColor(26, 31, 46); // dark bg
+      doc.rect(0, 0, pageWidth, 38, 'F');
+      doc.setTextColor(255, 107, 53); // brand orange
+      doc.setFontSize(20);
+      doc.setFont('helvetica', 'bold');
+      doc.text('TradeAI India', margin, 18);
+      doc.setTextColor(180, 180, 190);
+      doc.setFontSize(10);
+      doc.setFont('helvetica', 'normal');
+      doc.text(title, margin, 27);
+      doc.setFontSize(8);
+      doc.text(`Generated: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST`, margin, 33);
+      y = 45;
+
+      // ── Query section ──
+      doc.setFillColor(240, 242, 245);
+      doc.roundedRect(margin, y, usableWidth, 8, 2, 2, 'F');
+      doc.setTextColor(60, 60, 80);
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'bold');
+      doc.text('YOUR QUERY', margin + 4, y + 5.5);
+      y += 12;
+
+      doc.setTextColor(50, 50, 60);
+      doc.setFontSize(9);
+      doc.setFont('helvetica', 'normal');
+      const queryStr = buildQueryString();
+      const queryLines = doc.splitTextToSize(queryStr, usableWidth - 4);
+      addNewPageIfNeeded(queryLines.length * 4.5 + 5);
+      doc.text(queryLines, margin + 2, y);
+      y += queryLines.length * 4.5 + 8;
+
+      // ── Results section ──
+      addNewPageIfNeeded(15);
+      doc.setFillColor(240, 242, 245);
+      doc.roundedRect(margin, y, usableWidth, 8, 2, 2, 'F');
+      doc.setTextColor(60, 60, 80);
+      doc.setFontSize(11);
+      doc.setFont('helvetica', 'bold');
+      doc.text('AI ANALYSIS RESULTS', margin + 4, y + 5.5);
+      y += 12;
+
+      // Parse markdown into clean text for PDF
+      const rawText = result.result;
+      const lines = rawText.split('\n');
+
+      doc.setTextColor(40, 40, 50);
+
+      for (const line of lines) {
+        const trimmed = line.trim();
+        if (!trimmed) {
+          y += 3; // blank line spacing
+          continue;
+        }
+
+        // Handle headers
+        if (trimmed.startsWith('### ')) {
+          addNewPageIfNeeded(10);
+          doc.setFontSize(10);
+          doc.setFont('helvetica', 'bold');
+          doc.setTextColor(255, 107, 53);
+          const headerLines = doc.splitTextToSize(trimmed.replace(/^###\s+/, ''), usableWidth - 4);
+          doc.text(headerLines, margin + 2, y);
+          y += headerLines.length * 5 + 2;
+          doc.setTextColor(40, 40, 50);
+          continue;
+        }
+        if (trimmed.startsWith('## ')) {
+          addNewPageIfNeeded(12);
+          doc.setFontSize(11);
+          doc.setFont('helvetica', 'bold');
+          doc.setTextColor(255, 107, 53);
+          const headerLines = doc.splitTextToSize(trimmed.replace(/^##\s+/, ''), usableWidth - 4);
+          doc.text(headerLines, margin + 2, y);
+          y += headerLines.length * 5.5 + 3;
+          doc.setTextColor(40, 40, 50);
+          continue;
+        }
+        if (trimmed.startsWith('# ')) {
+          addNewPageIfNeeded(14);
+          doc.setFontSize(13);
+          doc.setFont('helvetica', 'bold');
+          doc.setTextColor(255, 107, 53);
+          const headerLines = doc.splitTextToSize(trimmed.replace(/^#\s+/, ''), usableWidth - 4);
+          doc.text(headerLines, margin + 2, y);
+          y += headerLines.length * 6 + 4;
+          doc.setTextColor(40, 40, 50);
+          continue;
+        }
+
+        // Handle table rows
+        if (trimmed.startsWith('|')) {
+          // Skip separator rows like |---|---|
+          if (trimmed.match(/^\|[\s-:|]+\|$/)) continue;
+
+          const cells = trimmed.split('|').filter(c => c.trim()).map(c => c.trim());
+          if (cells.length === 0) continue;
+
+          addNewPageIfNeeded(7);
+          const colWidth = (usableWidth - 4) / cells.length;
+          const isHeader = lines[lines.indexOf(line) + 1]?.trim().match(/^\|[\s-:|]+\|$/);
+
+          doc.setFontSize(8);
+          doc.setFont('helvetica', isHeader ? 'bold' : 'normal');
+
+          if (isHeader) {
+            doc.setFillColor(230, 232, 238);
+            doc.rect(margin + 1, y - 3.5, usableWidth - 2, 6, 'F');
+          }
+
+          cells.forEach((cell, i) => {
+            const cellText = doc.splitTextToSize(cell, colWidth - 3);
+            doc.text(cellText[0] || '', margin + 2 + i * colWidth, y);
+          });
+          y += 5.5;
+          continue;
+        }
+
+        // Handle bullet points
+        if (trimmed.startsWith('- ') || trimmed.startsWith('* ') || trimmed.match(/^\d+\.\s/)) {
+          doc.setFontSize(9);
+          doc.setFont('helvetica', 'normal');
+          const bulletText = trimmed.replace(/^[-*]\s+/, '• ').replace(/^\d+\.\s+/, (m) => m);
+          const bulletLines = doc.splitTextToSize(bulletText, usableWidth - 10);
+          addNewPageIfNeeded(bulletLines.length * 4.5 + 2);
+          doc.text(bulletLines, margin + 6, y);
+          y += bulletLines.length * 4.5 + 1.5;
+          continue;
+        }
+
+        // Handle bold text markers like **text**
+        const cleanText = trimmed.replace(/\*\*(.*?)\*\*/g, '$1').replace(/__(.*?)__/g, '$1');
+
+        // Regular text
+        doc.setFontSize(9);
+        doc.setFont('helvetica', 'normal');
+        const wrapped = doc.splitTextToSize(cleanText, usableWidth - 4);
+        addNewPageIfNeeded(wrapped.length * 4.5 + 2);
+        doc.text(wrapped, margin + 2, y);
+        y += wrapped.length * 4.5 + 1.5;
+      }
+
+      // ── Footer on every page ──
+      const totalPages = doc.getNumberOfPages();
+      for (let i = 1; i <= totalPages; i++) {
+        doc.setPage(i);
+        doc.setDrawColor(200, 200, 210);
+        doc.line(margin, pageHeight - 15, pageWidth - margin, pageHeight - 15);
+        doc.setFontSize(7);
+        doc.setFont('helvetica', 'normal');
+        doc.setTextColor(140, 140, 155);
+        doc.text('TradeAI India — AI-generated analysis for reference only. Verify with a licensed CHA.', margin, pageHeight - 10);
+        doc.text(`Page ${i} of ${totalPages}`, pageWidth - margin - 20, pageHeight - 10);
+      }
+
+      // Generate filename
+      const toolSlug = toolId.replace(/[^a-z0-9]/g, '-');
+      const dateStr = new Date().toISOString().split('T')[0];
+      doc.save(`TradeAI-${toolSlug}-${dateStr}.pdf`);
+      toast.success('PDF downloaded!');
+    } catch (err) {
+      console.error('PDF generation error:', err);
+      toast.error('Failed to generate PDF. Try copying instead.');
+    }
+  };
+
   // Count follow-up turns (user messages after the initial one)
   const followUpCount = Math.max(0, Math.floor(conversation.length / 2) - 1);
   const maxFollowUps = 10;
@@ -558,7 +744,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                   <button onClick={copyResult} className="text-gray-text hover:text-white-off p-1.5 rounded-lg hover:bg-white/5 transition-colors" title="Copy">
                     <Copy size={16} />
                   </button>
-                  <button className="text-gray-text hover:text-white-off p-1.5 rounded-lg hover:bg-white/5 transition-colors" title="Download">
+                  <button onClick={downloadPDF} className="text-gray-text hover:text-white-off p-1.5 rounded-lg hover:bg-white/5 transition-colors" title="Download PDF">
                     <Download size={16} />
                   </button>
                 </motion.div>
