@@ -27,10 +27,17 @@ function initDb() {
       role TEXT DEFAULT 'EXPORTER',
       gstin TEXT,
       iec_code TEXT,
+      pan_number TEXT,
       kyc_status TEXT DEFAULT 'NONE',
       subscription_tier TEXT DEFAULT 'FREE',
       queries_used INTEGER DEFAULT 0,
       query_limit INTEGER DEFAULT 10,
+      bot_queries_used INTEGER DEFAULT 0,
+      query_cycle_start TEXT DEFAULT (datetime('now')),
+      gst_verified INTEGER DEFAULT 0,
+      iec_verified INTEGER DEFAULT 0,
+      verification_status TEXT DEFAULT 'unverified',
+      admin_flags TEXT DEFAULT '{}',
       created_at TEXT DEFAULT (datetime('now'))
     );
 
@@ -82,6 +89,17 @@ function initDb() {
       FOREIGN KEY (receiver_id) REFERENCES users(id),
       FOREIGN KEY (listing_id) REFERENCES marketplace_listings(id)
     );
+
+    -- Performance indexes (database-migrations skill)
+    CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+    CREATE INDEX IF NOT EXISTS idx_query_logs_user_id ON query_logs(user_id);
+    CREATE INDEX IF NOT EXISTS idx_query_logs_created_at ON query_logs(created_at);
+    CREATE INDEX IF NOT EXISTS idx_marketplace_status ON marketplace_listings(status);
+    CREATE INDEX IF NOT EXISTS idx_marketplace_type_status ON marketplace_listings(type, status);
+    CREATE INDEX IF NOT EXISTS idx_chat_messages_user_id ON chat_messages(user_id);
+    CREATE INDEX IF NOT EXISTS idx_messages_sender ON messages(sender_id);
+    CREATE INDEX IF NOT EXISTS idx_messages_receiver ON messages(receiver_id);
+    CREATE INDEX IF NOT EXISTS idx_messages_unread ON messages(receiver_id, is_read);
   `);
 
   // Auto-seed demo accounts if database is empty (for fresh deployments)
@@ -184,15 +202,52 @@ export function verifyPassword(password: string, hash: string) {
   return bcrypt.compareSync(password, hash);
 }
 
-export function incrementQueryCount(userId: string) {
+// ── 15-day cycle reset logic ──
+function checkAndResetCycle(userId: string) {
   const d = getDb();
-  d.prepare('UPDATE users SET queries_used = queries_used + 1 WHERE id = ?').run(userId);
+  const user = d.prepare('SELECT query_cycle_start, subscription_tier FROM users WHERE id = ?').get(userId) as { query_cycle_start: string; subscription_tier: string } | undefined;
+  if (!user) return;
+  if (user.subscription_tier !== 'FREE') return; // Only free tier has cycles
+
+  const cycleStart = new Date(user.query_cycle_start);
+  const now = new Date();
+  const diffDays = (now.getTime() - cycleStart.getTime()) / (1000 * 60 * 60 * 24);
+
+  if (diffDays >= 15) {
+    d.prepare('UPDATE users SET queries_used = 0, bot_queries_used = 0, query_cycle_start = datetime(?) WHERE id = ?')
+      .run(now.toISOString(), userId);
+  }
 }
 
-export function getUserQueryCount(userId: string): { used: number; limit: number } {
+export function incrementQueryCount(userId: string, type: 'tool' | 'bot' = 'tool') {
   const d = getDb();
-  const user = d.prepare('SELECT queries_used, query_limit FROM users WHERE id = ?').get(userId) as { queries_used: number; query_limit: number } | undefined;
-  return { used: user?.queries_used || 0, limit: user?.query_limit || 10 };
+  checkAndResetCycle(userId);
+  if (type === 'bot') {
+    d.prepare('UPDATE users SET bot_queries_used = bot_queries_used + 1 WHERE id = ?').run(userId);
+  } else {
+    d.prepare('UPDATE users SET queries_used = queries_used + 1 WHERE id = ?').run(userId);
+  }
+}
+
+export function getUserQueryCount(userId: string): { used: number; limit: number; botUsed: number; botLimit: number; cycleResetDate: string } {
+  const d = getDb();
+  checkAndResetCycle(userId);
+  const user = d.prepare('SELECT queries_used, query_limit, bot_queries_used, query_cycle_start, subscription_tier FROM users WHERE id = ?').get(userId) as {
+    queries_used: number; query_limit: number; bot_queries_used: number; query_cycle_start: string; subscription_tier: string;
+  } | undefined;
+
+  const isUnlimited = (user?.query_limit || 10) >= 999999;
+  const cycleStart = new Date(user?.query_cycle_start || new Date().toISOString());
+  const resetDate = new Date(cycleStart);
+  resetDate.setDate(resetDate.getDate() + 15);
+
+  return {
+    used: user?.queries_used || 0,
+    limit: user?.query_limit || 10,
+    botUsed: user?.bot_queries_used || 0,
+    botLimit: isUnlimited ? 999999 : 10,
+    cycleResetDate: resetDate.toISOString(),
+  };
 }
 
 export function logQuery(userId: string, toolName: string, inputData: string, outputData: string) {

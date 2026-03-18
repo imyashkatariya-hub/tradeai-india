@@ -11,70 +11,259 @@ import {
   Package, Shield, BarChart3, Landmark, MessageCircle,
   LayoutDashboard, Store, UserCircle, LogOut, Menu, X, Settings, ChevronDown, ChevronLeft,
   MessageSquare, TrendingUp, FileSearch, Building2, ShieldCheck, Route,
-  FileText, ClipboardCheck, Globe
+  FileText, ClipboardCheck, Globe, Lock, Star, Zap
 } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState, useEffect, useCallback } from 'react';
 import CurrencySelector from '@/components/CurrencySelector';
+import { isFreeTool, TIER_CONFIG, type SubscriptionTier, TOOL_NAMES } from '@/lib/access-control';
 
-const toolLinks = [
-  { href: '/dashboard', icon: LayoutDashboard, label: 'Dashboard' },
-  { href: '/tradeguide', icon: MessageCircle, label: 'TradeGuide AI' },
-  { divider: true, label: 'AI Tools' },
-  { href: '/tools/hs-code', icon: Search, label: 'HS Code Classifier' },
-  { href: '/tools/duty-calculator', icon: Calculator, label: 'Duty Calculator' },
-  { href: '/tools/document-checker', icon: FileCheck, label: 'Document Checker' },
-  { href: '/tools/landed-cost', icon: DollarSign, label: 'Landed Cost' },
-  { href: '/tools/buyer-finder', icon: Users, label: 'Buyer Finder' },
-  { href: '/tools/sanctions-checker', icon: Shield, label: 'Sanctions Checker' },
-  { href: '/tools/freight-predictor', icon: Ship, label: 'Freight Predictor' },
-  { href: '/tools/packaging-compliance', icon: Package, label: 'Packaging Compliance' },
-  { href: '/tools/trade-intelligence', icon: BarChart3, label: 'Trade Intelligence' },
-  { href: '/tools/trade-finance', icon: Landmark, label: 'Trade Finance' },
-  { href: '/tools/document-generator', icon: FileText, label: 'Document Generator' },
-  { href: '/tools/customs-assistant', icon: ClipboardCheck, label: 'Customs Assistant' },
-  { href: '/tools/fta-finder', icon: Globe, label: 'FTA Benefit Finder' },
-  { divider: true, label: 'Expert Tools' },
-  { href: '/tools/trade-intelligence-pro', icon: TrendingUp, label: 'Trade Intel Pro' },
-  { href: '/tools/smart-doc-processor', icon: FileSearch, label: 'Smart Doc Processor' },
-  { href: '/tools/icegate-dgft', icon: Building2, label: 'ICEGATE & DGFT Hub' },
-  { href: '/tools/compliance-dashboard', icon: ShieldCheck, label: 'Compliance Dashboard' },
-  { href: '/tools/supply-chain', icon: Route, label: 'Supply Chain' },
-  { divider: true, label: 'Platform' },
+// ── Free tools section ──
+const freeToolLinks = [
+  { href: '/tools/hs-code', icon: Search, label: 'HS Code Classifier', toolId: 'hs-code' },
+  { href: '/tools/duty-calculator', icon: Calculator, label: 'Duty Calculator', toolId: 'duty-calculator' },
+  { href: '/tools/document-checker', icon: FileCheck, label: 'Document Checker', toolId: 'document-checker' },
+  { href: '/tools/landed-cost', icon: DollarSign, label: 'Landed Cost', toolId: 'landed-cost' },
+  { href: '/tools/sanctions-checker', icon: Shield, label: 'Sanctions Checker', toolId: 'sanctions-checker' },
+  { href: '/tools/freight-predictor', icon: Ship, label: 'Freight Predictor', toolId: 'freight-predictor' },
+  { href: '/tools/packaging-compliance', icon: Package, label: 'Packaging Compliance', toolId: 'packaging-compliance' },
+  { href: '/tools/trade-intelligence', icon: BarChart3, label: 'Trade Intelligence', toolId: 'trade-intelligence' },
+];
+
+// ── Locked/PRO tools section ──
+const lockedToolLinks = [
+  { href: '/tools/buyer-finder', icon: Users, label: 'Buyer/Supplier Finder', toolId: 'buyer-finder' },
+  { href: '/tools/trade-finance', icon: Landmark, label: 'Trade Finance', toolId: 'trade-finance' },
+  { href: '/tools/document-generator', icon: FileText, label: 'Document Generator', toolId: 'document-generator' },
+  { href: '/tools/customs-assistant', icon: ClipboardCheck, label: 'Customs Assistant', toolId: 'customs-assistant' },
+  { href: '/tools/fta-finder', icon: Globe, label: 'FTA Benefit Finder', toolId: 'fta-finder' },
+  { href: '/tools/trade-intelligence-pro', icon: TrendingUp, label: 'Trade Intel Pro', toolId: 'trade-intelligence-pro' },
+  { href: '/tools/smart-doc-processor', icon: FileSearch, label: 'Smart Doc Processor', toolId: 'smart-doc-processor' },
+  { href: '/tools/icegate-dgft', icon: Building2, label: 'ICEGATE & DGFT', toolId: 'icegate-dgft' },
+  { href: '/tools/compliance-dashboard', icon: ShieldCheck, label: 'Compliance Dashboard', toolId: 'compliance-dashboard' },
+  { href: '/tools/supply-chain', icon: Route, label: 'Supply Chain', toolId: 'supply-chain' },
+];
+
+const platformLinks = [
   { href: '/marketplace', icon: Store, label: 'Marketplace' },
   { href: '/messages', icon: MessageSquare, label: 'Messages' },
   { href: '/profile', icon: UserCircle, label: 'Profile' },
   { href: '/settings', icon: Settings, label: 'Settings' },
 ];
 
+// ── Upgrade Modal ──
+function UpgradeModal({ toolName, onClose }: { toolName: string; onClose: () => void }) {
+  const benefits = [
+    'Unlimited queries on all 8 free tools',
+    'Access to Buyer/Supplier Finder',
+    'Access to Trade Finance tools',
+    'Access to Document Generator',
+    'Priority TradeGuide support',
+    'PDF exports with company branding',
+  ];
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95, y: 10 }}
+        animate={{ opacity: 1, scale: 1, y: 0 }}
+        exit={{ opacity: 0, scale: 0.95, y: 10 }}
+        className="relative bg-navy-light border border-white/10 rounded-2xl p-8 max-w-md w-full shadow-2xl"
+      >
+        <button onClick={onClose} className="absolute top-4 right-4 text-gray-text hover:text-white-off p-1">
+          <X size={18} />
+        </button>
+
+        <div className="text-center">
+          <div className="w-14 h-14 rounded-2xl bg-saffron/15 border border-saffron/25 flex items-center justify-center mx-auto mb-4">
+            <Star size={26} className="text-saffron" />
+          </div>
+          <h3 className="font-heading text-xl font-bold text-white-off mb-2">Upgrade to Pro</h3>
+          <p className="text-gray-text text-sm mb-5">
+            <strong className="text-white-off">{toolName}</strong> is a Pro feature. Upgrade to get:
+          </p>
+
+          <div className="text-left space-y-2.5 mb-6">
+            {benefits.map(b => (
+              <div key={b} className="flex items-center gap-2.5 text-sm text-gray-text">
+                <span className="text-green-400 text-xs">&#10003;</span>
+                <span>{b}</span>
+              </div>
+            ))}
+          </div>
+
+          <p className="text-white-off text-sm font-semibold mb-4">Starting at ₹999/month</p>
+
+          <div className="space-y-2.5">
+            <Link
+              href="/pricing"
+              className="flex items-center justify-center gap-2 bg-gradient-to-br from-saffron to-saffron-light text-white px-6 py-3 rounded-xl font-semibold shadow-lg shadow-saffron/25 hover:shadow-xl transition-all w-full"
+              onClick={onClose}
+            >
+              <Zap size={18} /> Upgrade Now
+            </Link>
+            <button onClick={onClose} className="w-full text-gray-text text-sm py-2 hover:text-white-off transition-colors">
+              Maybe Later
+            </button>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
+// ── Query Limit Modal ──
+function LimitReachedModal({ type, resetDate, onClose }: { type: 'tool' | 'bot'; resetDate: string; onClose: () => void }) {
+  const d = new Date(resetDate);
+  const daysLeft = Math.max(0, Math.ceil((d.getTime() - Date.now()) / (1000 * 60 * 60 * 24)));
+  const formattedDate = d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric' });
+
+  return (
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+      <div className="absolute inset-0 bg-black/60 backdrop-blur-sm" onClick={onClose} />
+      <motion.div
+        initial={{ opacity: 0, scale: 0.95 }}
+        animate={{ opacity: 1, scale: 1 }}
+        exit={{ opacity: 0, scale: 0.95 }}
+        className="relative bg-navy-light border border-white/10 rounded-2xl p-8 max-w-md w-full shadow-2xl"
+      >
+        <button onClick={onClose} className="absolute top-4 right-4 text-gray-text hover:text-white-off p-1"><X size={18} /></button>
+        <div className="text-center">
+          <h3 className="font-heading text-xl font-bold text-white-off mb-2">
+            You&apos;ve used all 10 free {type === 'bot' ? 'conversations' : 'queries'}
+          </h3>
+          <p className="text-gray-text text-sm mb-5">
+            Your queries reset in <strong className="text-white-off">{daysLeft} days</strong> ({formattedDate})
+          </p>
+          <p className="text-gray-text text-sm mb-5">Don&apos;t want to wait? Upgrade to Pro for unlimited queries.</p>
+          <div className="space-y-2.5">
+            <Link href="/pricing" onClick={onClose}
+              className="flex items-center justify-center gap-2 bg-gradient-to-br from-saffron to-saffron-light text-white px-6 py-3 rounded-xl font-semibold shadow-lg shadow-saffron/25 w-full">
+              <Zap size={18} /> Upgrade Now — ₹999/month
+            </Link>
+            <button onClick={onClose} className="w-full text-gray-text text-sm py-2 hover:text-white-off transition-colors">
+              I&apos;ll Wait
+            </button>
+          </div>
+        </div>
+      </motion.div>
+    </div>
+  );
+}
+
 // Sidebar nav content — reused in both desktop sidebar and mobile drawer
-function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed }: {
+function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, onLockedClick }: {
   pathname: string;
   unreadMessages: number;
   onItemClick?: () => void;
   collapsed?: boolean;
+  tier: SubscriptionTier;
+  onLockedClick: (toolName: string) => void;
 }) {
+  const userHasAccess = (toolId: string) => {
+    const config = TIER_CONFIG[tier];
+    return config.allowedTools.includes(toolId);
+  };
+
+  const renderLink = (item: { href: string; icon: React.ComponentType<{ size: number; className?: string }>; label: string; toolId?: string }, locked: boolean) => {
+    const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
+    const Icon = item.icon;
+
+    if (locked && !userHasAccess(item.toolId || '')) {
+      return (
+        <button
+          key={item.href}
+          onClick={() => onLockedClick(item.label)}
+          className={`group flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all w-full text-gray-text/50 hover:text-gray-text hover:bg-white/3 ${collapsed ? 'justify-center px-2' : ''}`}
+          title={collapsed ? `${item.label} (PRO)` : undefined}
+        >
+          <div className="relative flex-shrink-0">
+            <Icon size={18} className="opacity-50" />
+            <Lock size={8} className="absolute -bottom-0.5 -right-0.5 text-saffron" />
+          </div>
+          {!collapsed && (
+            <>
+              <span className="truncate opacity-60">{item.label}</span>
+              <span className="ml-auto text-[9px] font-bold text-saffron bg-saffron/10 px-1.5 py-0.5 rounded-full border border-saffron/20">PRO</span>
+            </>
+          )}
+        </button>
+      );
+    }
+
+    return (
+      <Link key={item.href} href={item.href} onClick={onItemClick}
+        className={`group flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all relative ${
+          isActive
+            ? 'bg-saffron/10 text-saffron border-l-2 border-saffron'
+            : 'text-gray-text hover:text-white-off hover:bg-white/5'
+        } ${collapsed ? 'justify-center px-2' : ''}`}
+        title={collapsed ? item.label : undefined}
+      >
+        <Icon size={18} className="flex-shrink-0" />
+        {!collapsed && <span className="truncate">{item.label}</span>}
+        {collapsed && (
+          <span className="absolute left-full ml-2 px-2 py-1 rounded-md bg-navy-light border border-white/10 text-xs text-white-off whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 shadow-lg">
+            {item.label}
+          </span>
+        )}
+      </Link>
+    );
+  };
+
   return (
     <nav className="flex-1 py-4 px-3 space-y-0.5 overflow-y-auto">
-      {toolLinks.map((item) => {
-        if ('divider' in item && item.divider) {
-          if (collapsed) return <div key={item.label} className="pt-4 pb-1" />;
-          return (
-            <div key={item.label} className="pt-5 pb-1.5 px-3">
-              <span className="text-gray-text/60 text-[10px] font-bold uppercase tracking-widest">{item.label}</span>
-            </div>
-          );
-        }
-        const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href!));
-        const Icon = item.icon!;
+      {/* Dashboard & TradeGuide */}
+      <Link href="/dashboard" onClick={onItemClick}
+        className={`group flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+          pathname === '/dashboard' ? 'bg-saffron/10 text-saffron border-l-2 border-saffron' : 'text-gray-text hover:text-white-off hover:bg-white/5'
+        } ${collapsed ? 'justify-center px-2' : ''}`}>
+        <LayoutDashboard size={18} className="flex-shrink-0" />
+        {!collapsed && <span>Dashboard</span>}
+      </Link>
+      <Link href="/tradeguide" onClick={onItemClick}
+        className={`group flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+          pathname === '/tradeguide' ? 'bg-saffron/10 text-saffron border-l-2 border-saffron' : 'text-gray-text hover:text-white-off hover:bg-white/5'
+        } ${collapsed ? 'justify-center px-2' : ''}`}>
+        <MessageCircle size={18} className="flex-shrink-0" />
+        {!collapsed && <span>TradeGuide AI</span>}
+      </Link>
+
+      {/* AI Tools (Free) */}
+      {!collapsed && (
+        <div className="pt-5 pb-1.5 px-3">
+          <span className="text-gray-text/60 text-[10px] font-bold uppercase tracking-widest">AI Tools</span>
+        </div>
+      )}
+      {collapsed && <div className="pt-4 pb-1" />}
+      {freeToolLinks.map(item => renderLink(item, false))}
+
+      {/* PRO Tools (Locked) */}
+      {!collapsed && (
+        <div className="pt-5 pb-1.5 px-3">
+          <span className="text-gray-text/60 text-[10px] font-bold uppercase tracking-widest flex items-center gap-1.5">
+            PRO Tools <Lock size={9} className="text-saffron/60" />
+          </span>
+        </div>
+      )}
+      {collapsed && <div className="pt-4 pb-1" />}
+      {lockedToolLinks.map(item => renderLink(item, true))}
+
+      {/* Platform */}
+      {!collapsed && (
+        <div className="pt-5 pb-1.5 px-3">
+          <span className="text-gray-text/60 text-[10px] font-bold uppercase tracking-widest">Platform</span>
+        </div>
+      )}
+      {collapsed && <div className="pt-4 pb-1" />}
+      {platformLinks.map((item) => {
+        const isActive = pathname === item.href;
+        const Icon = item.icon;
         return (
-          <Link key={item.href} href={item.href!} onClick={onItemClick}
+          <Link key={item.href} href={item.href} onClick={onItemClick}
             className={`group flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all relative ${
-              isActive
-                ? 'bg-saffron/10 text-saffron border-l-2 border-saffron'
-                : 'text-gray-text hover:text-white-off hover:bg-white/5'
-            } ${collapsed ? 'justify-center px-2' : ''}`}
-            title={collapsed ? item.label : undefined}
-          >
+              isActive ? 'bg-saffron/10 text-saffron border-l-2 border-saffron' : 'text-gray-text hover:text-white-off hover:bg-white/5'
+            } ${collapsed ? 'justify-center px-2' : ''}`}>
             <Icon size={18} className="flex-shrink-0" />
             {!collapsed && (
               <>
@@ -91,12 +280,6 @@ function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed }: {
                 {unreadMessages > 9 ? '9+' : unreadMessages}
               </span>
             )}
-            {/* Tooltip on collapsed hover */}
-            {collapsed && (
-              <span className="absolute left-full ml-2 px-2 py-1 rounded-md bg-navy-light border border-white/10 text-xs text-white-off whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 shadow-lg">
-                {item.label}
-              </span>
-            )}
           </Link>
         );
       })}
@@ -111,6 +294,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
   const [userMenuOpen, setUserMenuOpen] = useState(false);
   const [unreadMessages, setUnreadMessages] = useState(0);
+  const [upgradeModal, setUpgradeModal] = useState<string | null>(null);
+  const [queryStatus, setQueryStatus] = useState<{
+    tier: string; isUnlimited: boolean;
+    toolQueries: { used: number; remaining: number | null; limit: number | null };
+    botQueries: { used: number; remaining: number | null; limit: number | null };
+    daysUntilReset: number | null; cycleResetDate: string | null;
+  } | null>(null);
+  const [showWelcome, setShowWelcome] = useState(false);
 
   useEffect(() => {
     const fetchUnread = async () => {
@@ -124,6 +315,36 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     const interval = setInterval(fetchUnread, 30000);
     return () => clearInterval(interval);
   }, []);
+
+  // Fetch query status
+  const fetchQueryStatus = useCallback(async () => {
+    try {
+      const res = await fetch('/api/user/query-status');
+      if (res.ok) {
+        const data = await res.json();
+        setQueryStatus(data);
+      }
+    } catch {}
+  }, []);
+
+  useEffect(() => {
+    fetchQueryStatus();
+    const interval = setInterval(fetchQueryStatus, 60000);
+    return () => clearInterval(interval);
+  }, [fetchQueryStatus]);
+
+  // Show welcome banner for new free users
+  useEffect(() => {
+    if (queryStatus?.tier === 'FREE') {
+      const dismissed = localStorage.getItem('tradeai_welcome_dismissed');
+      if (!dismissed) setShowWelcome(true);
+    }
+  }, [queryStatus]);
+
+  const dismissWelcome = () => {
+    setShowWelcome(false);
+    localStorage.setItem('tradeai_welcome_dismissed', 'true');
+  };
 
   if (status === 'loading') {
     return (
@@ -145,16 +366,20 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   const user = session?.user as Record<string, unknown> | undefined;
-  const kycBadge = {
-    NONE: { label: 'Unverified', color: 'text-gray-text bg-white/5 border border-white/10' },
-    BASIC: { label: 'Basic', color: 'text-blue-light bg-blue-brand/10 border border-blue-brand/20' },
-    BUSINESS: { label: 'Verified', color: 'text-green-light bg-green-brand/10 border border-green-light/20' },
-    PREMIUM: { label: 'Trusted', color: 'text-gold bg-gold/10 border border-gold/20' },
-    ELITE: { label: 'Elite', color: 'text-saffron bg-saffron/10 border border-saffron/20' },
-  }[(user?.kycStatus as string) || 'NONE'] || { label: 'Unverified', color: 'text-gray-text bg-white/5 border border-white/10' };
+  const tier = (user?.subscriptionTier as SubscriptionTier) || 'FREE';
+  const isUnlimited = queryStatus?.isUnlimited || tier !== 'FREE';
+
+  const kycBadge = tier !== 'FREE' && TIER_CONFIG[tier].badge
+    ? { label: TIER_CONFIG[tier].badge, color: tier === 'PRO' || tier === 'ENTERPRISE' ? 'text-saffron bg-saffron/10 border border-saffron/20' : 'text-blue-light bg-blue-brand/10 border border-blue-brand/20' }
+    : { label: 'Free', color: 'text-gray-text bg-white/5 border border-white/10' };
 
   return (
     <div className="min-h-screen bg-navy font-body">
+      {/* ═══ MODALS ═══ */}
+      <AnimatePresence>
+        {upgradeModal && <UpgradeModal toolName={upgradeModal} onClose={() => setUpgradeModal(null)} />}
+      </AnimatePresence>
+
       {/* ═══ MOBILE DRAWER (< lg) ═══ */}
       <AnimatePresence>
         {sidebarOpen && (
@@ -179,7 +404,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   <X size={20} />
                 </button>
               </div>
-              <SidebarNav pathname={pathname} unreadMessages={unreadMessages} onItemClick={() => setSidebarOpen(false)} />
+              <SidebarNav pathname={pathname} unreadMessages={unreadMessages} onItemClick={() => setSidebarOpen(false)} tier={tier} onLockedClick={(name) => { setSidebarOpen(false); setUpgradeModal(name); }} />
               <div className="p-3 border-t border-white/8">
                 <button
                   onClick={() => signOut({ callbackUrl: '/' })}
@@ -201,7 +426,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             sidebarCollapsed ? 'w-[60px]' : 'w-[240px] 2xl:w-[280px]'
           }`}
         >
-          {/* Sidebar header */}
           <div className={`flex items-center h-14 border-b border-white/8 px-4 ${sidebarCollapsed ? 'justify-center' : 'justify-between'}`}>
             {!sidebarCollapsed && <LogoMark />}
             {sidebarCollapsed && <LogoIcon />}
@@ -214,9 +438,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </button>
           </div>
 
-          <SidebarNav pathname={pathname} unreadMessages={unreadMessages} collapsed={sidebarCollapsed} />
+          <SidebarNav pathname={pathname} unreadMessages={unreadMessages} collapsed={sidebarCollapsed} tier={tier} onLockedClick={(name) => setUpgradeModal(name)} />
 
-          {/* Sign out */}
           <div className="p-3 border-t border-white/8">
             <button
               onClick={() => signOut({ callbackUrl: '/' })}
@@ -234,16 +457,43 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           {/* Top bar */}
           <header className="sticky top-0 z-20 h-14 glass border-b border-white/8 flex items-center justify-between px-4 md:px-6 flex-shrink-0">
             <div className="flex items-center gap-3">
-              {/* Hamburger — mobile only */}
               <button className="lg:hidden text-gray-text hover:text-white-off p-1.5 rounded-lg hover:bg-white/5 transition-colors" onClick={() => setSidebarOpen(true)}>
                 <Menu size={22} />
               </button>
               <h1 className="font-heading font-bold text-lg text-white-off hidden sm:block truncate">
-                {toolLinks.find(l => l.href === pathname)?.label || 'Dashboard'}
+                {[...freeToolLinks, ...lockedToolLinks].find(l => l.href === pathname)?.label
+                  || platformLinks.find(l => l.href === pathname)?.label
+                  || (pathname === '/tradeguide' ? 'TradeGuide AI' : 'Dashboard')}
               </h1>
             </div>
 
             <div className="flex items-center gap-3">
+              {/* Query counter for free users */}
+              {queryStatus && !isUnlimited && (
+                <div className="hidden md:flex items-center gap-2 text-[11px] text-gray-text bg-white/[0.03] border border-white/8 rounded-lg px-2.5 py-1.5">
+                  <span title="Tool queries remaining">
+                    <Search size={11} className="inline mr-0.5" />
+                    {queryStatus.toolQueries.remaining ?? 0}/{queryStatus.toolQueries.limit ?? 10}
+                  </span>
+                  <span className="text-white/10">|</span>
+                  <span title="Bot conversations remaining">
+                    <MessageCircle size={11} className="inline mr-0.5" />
+                    {queryStatus.botQueries.remaining ?? 0}/{queryStatus.botQueries.limit ?? 10}
+                  </span>
+                  {queryStatus.daysUntilReset != null && (
+                    <>
+                      <span className="text-white/10">|</span>
+                      <span className="text-gray-text/70">{queryStatus.daysUntilReset}d</span>
+                    </>
+                  )}
+                </div>
+              )}
+              {queryStatus && isUnlimited && (
+                <span className="hidden md:inline-flex text-[11px] text-gray-text bg-white/[0.03] border border-white/8 rounded-lg px-2.5 py-1.5">
+                  Unlimited
+                </span>
+              )}
+
               <CurrencySelector />
               <span className={`text-xs px-2.5 py-1 rounded-full font-medium hidden sm:inline-flex ${kycBadge.color}`}>
                 {kycBadge.label}
@@ -284,6 +534,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         <Link href="/settings" className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-gray-text hover:text-white-off hover:bg-white/5 transition-colors" onClick={() => setUserMenuOpen(false)}>
                           <Settings size={16} /> Settings
                         </Link>
+                        {tier === 'FREE' && (
+                          <Link href="/pricing" className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-saffron hover:bg-saffron/5 transition-colors" onClick={() => setUserMenuOpen(false)}>
+                            <Zap size={16} /> Upgrade Plan
+                          </Link>
+                        )}
                         <div className="my-1 border-t border-white/8" />
                         <button onClick={() => signOut({ callbackUrl: '/' })} className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-400 hover:bg-red-400/5 w-full transition-colors">
                           <LogOut size={16} /> Sign Out
@@ -298,6 +553,30 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
           {/* Page content — scrollable */}
           <main className="flex-1 overflow-y-auto p-4 md:p-6">
+            {/* Welcome banner for free users */}
+            <AnimatePresence>
+              {showWelcome && (
+                <motion.div
+                  initial={{ opacity: 0, y: -10 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  exit={{ opacity: 0, y: -10, height: 0 }}
+                  className="mb-4 bg-gradient-to-r from-saffron/10 to-blue-brand/10 border border-saffron/20 rounded-xl p-4 flex items-start gap-3"
+                >
+                  <Star size={20} className="text-saffron flex-shrink-0 mt-0.5" />
+                  <div className="flex-1 min-w-0">
+                    <p className="text-white-off text-sm font-semibold">Welcome to TradeAI India!</p>
+                    <p className="text-gray-text text-xs mt-1">
+                      You have <strong className="text-white-off">10 free queries</strong> across tools + <strong className="text-white-off">10 TradeGuide conversations</strong> every 15 days.
+                      Upgrade anytime for unlimited access.
+                    </p>
+                  </div>
+                  <button onClick={dismissWelcome} className="text-gray-text hover:text-white-off p-1 flex-shrink-0">
+                    <X size={16} />
+                  </button>
+                </motion.div>
+              )}
+            </AnimatePresence>
+
             <motion.div
               key={pathname}
               initial={{ opacity: 0, y: 8 }}

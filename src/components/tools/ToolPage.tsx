@@ -6,7 +6,6 @@ import { Send, AlertTriangle, CheckCircle, Clock, Database, RefreshCw, Copy, Dow
 import toast from 'react-hot-toast';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import jsPDF from 'jspdf';
 import { useCurrency } from '@/components/CurrencyProvider';
 import ToolAccessGate from '@/components/ToolAccessGate';
 import { TOOL_NAMES } from '@/lib/access-control';
@@ -375,181 +374,164 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
     if (!result) return;
 
     try {
-      const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
-      const pageWidth = doc.internal.pageSize.getWidth();
-      const pageHeight = doc.internal.pageSize.getHeight();
-      const margin = 15;
-      const usableWidth = pageWidth - margin * 2;
-      let y = margin;
+      const queryStr = buildQueryString();
+      const rawText = result.result;
+      const dateStr = new Date().toISOString().split('T')[0];
+      const toolSlug = toolId.replace(/[^a-z0-9]/g, '-');
 
-      const addNewPageIfNeeded = (requiredSpace: number) => {
-        if (y + requiredSpace > pageHeight - margin) {
-          doc.addPage();
-          y = margin;
-        }
+      // Convert markdown to clean HTML
+      const convertMarkdownToHTML = (md: string): string => {
+        let html = md
+          // Escape HTML entities first
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          // Horizontal rules
+          .replace(/^---$/gm, '<hr/>')
+          // Headers
+          .replace(/^### (.+)$/gm, '<h3>$1</h3>')
+          .replace(/^## (.+)$/gm, '<h2>$1</h2>')
+          .replace(/^# (.+)$/gm, '<h1>$1</h1>')
+          // Bold and italic
+          .replace(/\*\*\*(.+?)\*\*\*/g, '<strong><em>$1</em></strong>')
+          .replace(/\*\*(.+?)\*\*/g, '<strong>$1</strong>')
+          .replace(/\*(.+?)\*/g, '<em>$1</em>')
+          // Bullet lists
+          .replace(/^[*-] (.+)$/gm, '<li>$1</li>')
+          // Numbered lists
+          .replace(/^\d+\.\s+(.+)$/gm, '<li>$1</li>');
+
+        // Wrap consecutive <li> in <ul>
+        html = html.replace(/((?:<li>.*<\/li>\n?)+)/g, '<ul>$1</ul>');
+
+        // Handle tables
+        html = html.replace(/^(\|.+\|)\n(\|[-:\s|]+\|)\n((?:\|.+\|\n?)+)/gm, (_match, headerRow: string, _sep: string, bodyRows: string) => {
+          const headers = headerRow.split('|').filter((c: string) => c.trim()).map((c: string) => `<th>${c.trim()}</th>`).join('');
+          const rows = bodyRows.trim().split('\n').map((row: string) => {
+            const cells = row.split('|').filter((c: string) => c.trim()).map((c: string) => `<td>${c.trim()}</td>`).join('');
+            return `<tr>${cells}</tr>`;
+          }).join('');
+          return `<table><thead><tr>${headers}</tr></thead><tbody>${rows}</tbody></table>`;
+        });
+
+        // Wrap remaining plain text lines in <p>
+        html = html.split('\n').map(line => {
+          const trimmed = line.trim();
+          if (!trimmed) return '';
+          if (trimmed.startsWith('<')) return trimmed;
+          return `<p>${trimmed}</p>`;
+        }).join('\n');
+
+        return html;
       };
 
-      // ── Header with branding ──
-      doc.setFillColor(26, 31, 46); // dark bg
-      doc.rect(0, 0, pageWidth, 38, 'F');
-      doc.setTextColor(255, 107, 53); // brand orange
-      doc.setFontSize(20);
-      doc.setFont('helvetica', 'bold');
-      doc.text('TradeAI India', margin, 18);
-      doc.setTextColor(180, 180, 190);
-      doc.setFontSize(10);
-      doc.setFont('helvetica', 'normal');
-      doc.text(title, margin, 27);
-      doc.setFontSize(8);
-      doc.text(`Generated: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST`, margin, 33);
-      y = 45;
+      const analysisHTML = convertMarkdownToHTML(rawText);
 
-      // ── Query section ──
-      doc.setFillColor(240, 242, 245);
-      doc.roundedRect(margin, y, usableWidth, 8, 2, 2, 'F');
-      doc.setTextColor(60, 60, 80);
-      doc.setFontSize(11);
-      doc.setFont('helvetica', 'bold');
-      doc.text('YOUR QUERY', margin + 4, y + 5.5);
-      y += 12;
+      const htmlContent = `<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>TradeAI - ${title} Report</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+  @page { size: A4; margin: 20mm 15mm; }
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    font-size: 11px; color: #1E293B; line-height: 1.6;
+    padding: 0;
+    -webkit-print-color-adjust: exact; print-color-adjust: exact;
+  }
+  .header {
+    background: #1A1F2E; color: white; padding: 20px 30px;
+    margin: -20mm -15mm 25px -15mm; padding: 25px 35px;
+  }
+  .header .brand { font-size: 24px; font-weight: 700; }
+  .header .brand span { color: #FF6B35; }
+  .header .subtitle { color: #B4B4BE; font-size: 12px; margin-top: 4px; }
+  .header .date { color: #94A3B8; font-size: 10px; margin-top: 2px; }
+  .query-box {
+    background: #F1F5F9; border-left: 4px solid #FF6B35;
+    padding: 14px 18px; margin: 0 0 22px 0;
+    border-radius: 0 8px 8px 0;
+  }
+  .query-box .label {
+    font-size: 10px; font-weight: 700; color: #64748B;
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;
+  }
+  .query-box .content { font-size: 10px; color: #334155; white-space: pre-line; }
+  .results-label {
+    background: #F1F5F9; padding: 8px 14px; border-radius: 6px;
+    font-size: 11px; font-weight: 700; color: #475569;
+    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px;
+  }
+  .analysis h1 { font-size: 16px; font-weight: 700; color: #FF6B35; margin: 18px 0 8px; border-bottom: 2px solid #FF6B35; padding-bottom: 4px; }
+  .analysis h2 { font-size: 14px; font-weight: 700; color: #FF6B35; margin: 16px 0 6px; border-bottom: 1px solid #E2E8F0; padding-bottom: 3px; }
+  .analysis h3 { font-size: 12px; font-weight: 600; color: #0F172A; margin: 12px 0 4px; }
+  .analysis p { font-size: 10.5px; margin: 4px 0; line-height: 1.6; }
+  .analysis strong { font-weight: 600; color: #0F172A; }
+  .analysis ul { padding-left: 18px; margin: 6px 0; }
+  .analysis li { font-size: 10.5px; margin: 3px 0; line-height: 1.5; }
+  .analysis hr { border: none; border-top: 1px solid #E2E8F0; margin: 14px 0; }
+  .analysis table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 10px; }
+  .analysis th { background: #0F172A; color: white; padding: 7px 10px; text-align: left; font-weight: 600; font-size: 9.5px; }
+  .analysis td { padding: 6px 10px; border-bottom: 1px solid #E2E8F0; }
+  .analysis tr:nth-child(even) { background: #F8FAFC; }
+  .footer {
+    margin-top: 30px; padding-top: 14px;
+    border-top: 1px solid #CBD5E1;
+    font-size: 8.5px; color: #94A3B8; text-align: center;
+  }
+  .footer p { margin: 2px 0; }
+  @media print {
+    .header { margin: -20mm -15mm 25px -15mm; }
+    body { padding: 0; }
+  }
+</style>
+</head>
+<body>
+  <div class="header">
+    <div class="brand">Trade<span>AI</span> India</div>
+    <div class="subtitle">${title}</div>
+    <div class="date">Generated: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST</div>
+  </div>
 
-      doc.setTextColor(50, 50, 60);
-      doc.setFontSize(9);
-      doc.setFont('helvetica', 'normal');
-      const queryStr = buildQueryString();
-      const queryLines = doc.splitTextToSize(queryStr, usableWidth - 4);
-      addNewPageIfNeeded(queryLines.length * 4.5 + 5);
-      doc.text(queryLines, margin + 2, y);
-      y += queryLines.length * 4.5 + 8;
+  <div class="query-box">
+    <div class="label">Your Query</div>
+    <div class="content">${queryStr.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
+  </div>
 
-      // ── Results section ──
-      addNewPageIfNeeded(15);
-      doc.setFillColor(240, 242, 245);
-      doc.roundedRect(margin, y, usableWidth, 8, 2, 2, 'F');
-      doc.setTextColor(60, 60, 80);
-      doc.setFontSize(11);
-      doc.setFont('helvetica', 'bold');
-      doc.text('AI ANALYSIS RESULTS', margin + 4, y + 5.5);
-      y += 12;
+  <div class="results-label">AI Analysis Results</div>
 
-      // Parse markdown into clean text for PDF
-      const rawText = result.result;
-      const lines = rawText.split('\n');
+  <div class="analysis">
+    ${analysisHTML}
+  </div>
 
-      doc.setTextColor(40, 40, 50);
+  <div class="footer">
+    <p>TradeAI India &mdash; AI-generated analysis for reference only. Always verify with a licensed Customs House Agent (CHA).</p>
+    <p>&copy; ${new Date().getFullYear()} TradeAI India | tradeai-india.onrender.com</p>
+  </div>
+</body>
+</html>`;
 
-      for (const line of lines) {
-        const trimmed = line.trim();
-        if (!trimmed) {
-          y += 3; // blank line spacing
-          continue;
-        }
-
-        // Handle headers
-        if (trimmed.startsWith('### ')) {
-          addNewPageIfNeeded(10);
-          doc.setFontSize(10);
-          doc.setFont('helvetica', 'bold');
-          doc.setTextColor(255, 107, 53);
-          const headerLines = doc.splitTextToSize(trimmed.replace(/^###\s+/, ''), usableWidth - 4);
-          doc.text(headerLines, margin + 2, y);
-          y += headerLines.length * 5 + 2;
-          doc.setTextColor(40, 40, 50);
-          continue;
-        }
-        if (trimmed.startsWith('## ')) {
-          addNewPageIfNeeded(12);
-          doc.setFontSize(11);
-          doc.setFont('helvetica', 'bold');
-          doc.setTextColor(255, 107, 53);
-          const headerLines = doc.splitTextToSize(trimmed.replace(/^##\s+/, ''), usableWidth - 4);
-          doc.text(headerLines, margin + 2, y);
-          y += headerLines.length * 5.5 + 3;
-          doc.setTextColor(40, 40, 50);
-          continue;
-        }
-        if (trimmed.startsWith('# ')) {
-          addNewPageIfNeeded(14);
-          doc.setFontSize(13);
-          doc.setFont('helvetica', 'bold');
-          doc.setTextColor(255, 107, 53);
-          const headerLines = doc.splitTextToSize(trimmed.replace(/^#\s+/, ''), usableWidth - 4);
-          doc.text(headerLines, margin + 2, y);
-          y += headerLines.length * 6 + 4;
-          doc.setTextColor(40, 40, 50);
-          continue;
-        }
-
-        // Handle table rows
-        if (trimmed.startsWith('|')) {
-          // Skip separator rows like |---|---|
-          if (trimmed.match(/^\|[\s-:|]+\|$/)) continue;
-
-          const cells = trimmed.split('|').filter(c => c.trim()).map(c => c.trim());
-          if (cells.length === 0) continue;
-
-          addNewPageIfNeeded(7);
-          const colWidth = (usableWidth - 4) / cells.length;
-          const isHeader = lines[lines.indexOf(line) + 1]?.trim().match(/^\|[\s-:|]+\|$/);
-
-          doc.setFontSize(8);
-          doc.setFont('helvetica', isHeader ? 'bold' : 'normal');
-
-          if (isHeader) {
-            doc.setFillColor(230, 232, 238);
-            doc.rect(margin + 1, y - 3.5, usableWidth - 2, 6, 'F');
-          }
-
-          cells.forEach((cell, i) => {
-            const cellText = doc.splitTextToSize(cell, colWidth - 3);
-            doc.text(cellText[0] || '', margin + 2 + i * colWidth, y);
-          });
-          y += 5.5;
-          continue;
-        }
-
-        // Handle bullet points
-        if (trimmed.startsWith('- ') || trimmed.startsWith('* ') || trimmed.match(/^\d+\.\s/)) {
-          doc.setFontSize(9);
-          doc.setFont('helvetica', 'normal');
-          const bulletText = trimmed.replace(/^[-*]\s+/, '• ').replace(/^\d+\.\s+/, (m) => m);
-          const bulletLines = doc.splitTextToSize(bulletText, usableWidth - 10);
-          addNewPageIfNeeded(bulletLines.length * 4.5 + 2);
-          doc.text(bulletLines, margin + 6, y);
-          y += bulletLines.length * 4.5 + 1.5;
-          continue;
-        }
-
-        // Handle bold text markers like **text**
-        const cleanText = trimmed.replace(/\*\*(.*?)\*\*/g, '$1').replace(/__(.*?)__/g, '$1');
-
-        // Regular text
-        doc.setFontSize(9);
-        doc.setFont('helvetica', 'normal');
-        const wrapped = doc.splitTextToSize(cleanText, usableWidth - 4);
-        addNewPageIfNeeded(wrapped.length * 4.5 + 2);
-        doc.text(wrapped, margin + 2, y);
-        y += wrapped.length * 4.5 + 1.5;
+      // Open in new window and trigger print (Save as PDF)
+      const printWindow = window.open('', '_blank');
+      if (!printWindow) {
+        toast.error('Please allow popups to download PDF');
+        return;
       }
+      printWindow.document.write(htmlContent);
+      printWindow.document.close();
+      printWindow.document.title = `TradeAI-${toolSlug}-${dateStr}`;
 
-      // ── Footer on every page ──
-      const totalPages = doc.getNumberOfPages();
-      for (let i = 1; i <= totalPages; i++) {
-        doc.setPage(i);
-        doc.setDrawColor(200, 200, 210);
-        doc.line(margin, pageHeight - 15, pageWidth - margin, pageHeight - 15);
-        doc.setFontSize(7);
-        doc.setFont('helvetica', 'normal');
-        doc.setTextColor(140, 140, 155);
-        doc.text('TradeAI India — AI-generated analysis for reference only. Verify with a licensed CHA.', margin, pageHeight - 10);
-        doc.text(`Page ${i} of ${totalPages}`, pageWidth - margin - 20, pageHeight - 10);
-      }
+      // Wait for fonts to load then trigger print
+      printWindow.onload = () => {
+        setTimeout(() => {
+          printWindow.print();
+        }, 500);
+      };
 
-      // Generate filename
-      const toolSlug = toolId.replace(/[^a-z0-9]/g, '-');
-      const dateStr = new Date().toISOString().split('T')[0];
-      doc.save(`TradeAI-${toolSlug}-${dateStr}.pdf`);
-      toast.success('PDF downloaded!');
+      toast.success('PDF ready! Use "Save as PDF" in the print dialog.');
     } catch (err) {
       console.error('PDF generation error:', err);
       toast.error('Failed to generate PDF. Try copying instead.');

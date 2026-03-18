@@ -46,12 +46,18 @@ export async function POST(req: Request) {
     const userId = (session.user as Record<string, unknown>).id as string;
     const { message } = await req.json();
 
-    // Check limits (skip for unlimited/admin accounts)
-    const { used, limit } = getUserQueryCount(userId);
-    const isUnlimited = limit >= 999999;
-    if (!isUnlimited && used >= limit) {
+    // Check bot query limits (separate from tool limits)
+    const { botUsed, botLimit, cycleResetDate } = getUserQueryCount(userId);
+    const isUnlimited = botLimit >= 999999;
+    if (!isUnlimited && botUsed >= botLimit) {
+      const resetDate = new Date(cycleResetDate);
+      const daysLeft = Math.max(0, Math.ceil((resetDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24)));
       return new Response(JSON.stringify({
-        error: `You have used all ${limit} queries for this period. Upgrade your plan to get more queries.`
+        error: `You've used all 10 free TradeGuide conversations. Resets in ${daysLeft} days. Upgrade for unlimited access.`,
+        errorCode: 'BOT_LIMIT_REACHED',
+        botUsed,
+        botLimit,
+        cycleResetDate,
       }), { status: 429, headers: { 'Content-Type': 'application/json' } });
     }
 
@@ -152,7 +158,7 @@ export async function POST(req: Request) {
 
           if (fullResponse) {
             saveChatMessage(userId, 'assistant', fullResponse);
-            incrementQueryCount(userId);
+            incrementQueryCount(userId, 'bot');
           }
 
           controller.enqueue(encoder.encode('data: [DONE]\n\n'));

@@ -3,6 +3,7 @@ import "./globals.css";
 import SessionProvider from "@/components/SessionProvider";
 import { CurrencyProvider } from "@/components/CurrencyProvider";
 import { Toaster } from "react-hot-toast";
+import ErrorBoundary from "@/components/ErrorBoundary";
 
 export const metadata: Metadata = {
   title: {
@@ -68,7 +69,9 @@ export default function RootLayout({
         />
         <SessionProvider>
           <CurrencyProvider>
+          <ErrorBoundary>
           {children}
+          </ErrorBoundary>
           <Toaster
             position="top-right"
             toastOptions={{

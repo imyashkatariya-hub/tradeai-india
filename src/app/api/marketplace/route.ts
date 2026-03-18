@@ -1,7 +1,20 @@
 import { NextResponse } from 'next/server';
+import { z } from 'zod';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { createListing, getListings } from '@/lib/db';
+import { rateLimit, rateLimitHeaders, RATE_LIMITS } from '@/lib/rate-limit';
+
+const ListingSchema = z.object({
+  type: z.enum(['SELL', 'BUY'], { message: 'Type must be SELL or BUY' }),
+  product: z.string().min(1, 'Product name is required').max(200, 'Product name too long'),
+  hsCode: z.string().max(20).optional(),
+  quantity: z.string().min(1, 'Quantity is required'),
+  price: z.string().min(1, 'Price is required').regex(/^\d+(\.\d+)?$/, 'Price must be a valid number'),
+  currency: z.string().length(3, 'Currency must be a 3-letter code'),
+  country: z.string().min(1, 'Country is required').max(100),
+  description: z.string().min(1, 'Description is required').max(2000, 'Description too long'),
+});
 
 export async function GET(req: Request) {
   try {
@@ -11,7 +24,10 @@ export async function GET(req: Request) {
     const listings = getListings({ type, country });
     return NextResponse.json({ listings });
   } catch {
-    return NextResponse.json({ error: 'Failed to fetch listings' }, { status: 500 });
+    return NextResponse.json(
+      { error: { code: 'internal_error', message: 'Failed to fetch listings' } },
+      { status: 500 }
+    );
   }
 }
 
@@ -19,14 +35,45 @@ export async function POST(req: Request) {
   try {
     const session = await getServerSession(authOptions);
     if (!session?.user) {
-      return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+      return NextResponse.json(
+        { error: { code: 'unauthorized', message: 'Authentication required' } },
+        { status: 401 }
+      );
     }
 
     const userId = (session.user as Record<string, unknown>).id as string;
-    const data = await req.json();
-    const id = createListing(userId, data);
-    return NextResponse.json({ success: true, id });
+
+    // Rate limit marketplace creates
+    const rl = rateLimit(`marketplace:${userId}`, RATE_LIMITS.marketplace);
+    if (!rl.success) {
+      return NextResponse.json(
+        { error: { code: 'rate_limit_exceeded', message: 'Too many listings. Please wait before creating more.' } },
+        { status: 429, headers: rateLimitHeaders(rl) }
+      );
+    }
+
+    const body = await req.json();
+    const parsed = ListingSchema.safeParse(body);
+
+    if (!parsed.success) {
+      return NextResponse.json({
+        error: {
+          code: 'validation_error',
+          message: 'Invalid listing data',
+          details: parsed.error.issues.map(i => ({
+            field: i.path.join('.'),
+            message: i.message,
+          })),
+        },
+      }, { status: 422 });
+    }
+
+    const id = createListing(userId, parsed.data);
+    return NextResponse.json({ success: true, id }, { status: 201 });
   } catch {
-    return NextResponse.json({ error: 'Failed to create listing' }, { status: 500 });
+    return NextResponse.json(
+      { error: { code: 'internal_error', message: 'Failed to create listing' } },
+      { status: 500 }
+    );
   }
 }

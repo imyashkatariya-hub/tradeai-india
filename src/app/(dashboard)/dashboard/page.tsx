@@ -224,7 +224,7 @@ export default function DashboardPage() {
     (alert) => !dismissedAlerts.includes(alert.id)
   );
 
-  const userPlan = (user?.subscriptionTier as string) || mockUser.plan;
+  const userPlan = ((user?.subscriptionTier as string) || mockUser.plan).toUpperCase();
   const queriesRemaining = mockUser.queriesLimit - mockUser.queriesUsed;
 
   return (
@@ -248,7 +248,7 @@ export default function DashboardPage() {
                 remaining this month.
               </p>
             </div>
-            {userPlan !== 'Pro' && userPlan !== 'Enterprise' && (
+            {userPlan !== 'PRO' && userPlan !== 'ENTERPRISE' && (
               <motion.div whileHover={{ scale: 1.03, y: -1 }} whileTap={{ scale: 0.97 }}>
                 <Link
                   href="/pricing"

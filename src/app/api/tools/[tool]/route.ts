@@ -6,6 +6,7 @@ import { incrementQueryCount, getUserQueryCount, logQuery } from '@/lib/db';
 import { getDemoResponse } from '@/lib/demo-responses';
 import { fetchLiveRates } from '@/app/api/exchange-rates/route';
 import { canAccessTool, type SubscriptionTier } from '@/lib/access-control';
+import { rateLimit, rateLimitHeaders, RATE_LIMITS } from '@/lib/rate-limit';
 
 // ALL tools that involve any kind of monetary calculation or currency reference
 const RATE_SENSITIVE_TOOLS = [
@@ -53,6 +54,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ tool: s
     const email = user.email as string;
     const tier = (user.subscriptionTier as SubscriptionTier) || 'FREE';
 
+    // ── Rate limiting per user ──
+    const rl = rateLimit(`tools:${userId}`, RATE_LIMITS.tools);
+    if (!rl.success) {
+      return NextResponse.json(
+        { error: 'Too many requests. Please wait before trying again.', errorCode: 'RATE_LIMITED' },
+        { status: 429, headers: rateLimitHeaders(rl) }
+      );
+    }
+
     // ── Tier-based tool access check ──
     if (!canAccessTool(tier, tool, email)) {
       return NextResponse.json({
@@ -63,14 +73,17 @@ export async function POST(req: Request, { params }: { params: Promise<{ tool: s
     }
 
     // Check query limits (skip for unlimited/admin accounts)
-    const { used, limit } = getUserQueryCount(userId);
+    const { used, limit, cycleResetDate } = getUserQueryCount(userId);
     const isUnlimited = limit >= 999999;
     if (!isUnlimited && used >= limit) {
+      const resetDate = new Date(cycleResetDate);
+      const daysLeft = Math.max(0, Math.ceil((resetDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24)));
       return NextResponse.json({
-        error: 'You have used all your queries for this period. Upgrade your plan to get more queries.',
+        error: `You've used all 10 free queries. Resets in ${daysLeft} days. Upgrade for unlimited access.`,
         errorCode: 'LIMIT_REACHED',
         used,
         limit,
+        cycleResetDate,
       }, { status: 429 });
     }
 

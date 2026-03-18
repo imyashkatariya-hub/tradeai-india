@@ -3,7 +3,7 @@
 import { signIn } from 'next-auth/react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { UserPlus, ArrowLeft, Building2 } from 'lucide-react';
+import { UserPlus, ArrowLeft, CheckCircle } from 'lucide-react';
 import { LogoFull } from '@/components/Logo';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
@@ -13,21 +13,22 @@ export default function RegisterPage() {
     name: '',
     email: '',
     password: '',
-    company: '',
-    role: 'EXPORTER',
-    gstin: '',
-    iecCode: '',
+    phone: '',
   });
-  const [step, setStep] = useState(1);
+  const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
   const router = useRouter();
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement>) => {
+  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
+    if (!agreed) {
+      toast.error('Please agree to the Terms & Privacy Policy');
+      return;
+    }
     setLoading(true);
 
     try {
@@ -40,7 +41,7 @@ export default function RegisterPage() {
       const data = await res.json();
 
       if (!res.ok) {
-        toast.error(data.error || 'Registration failed');
+        toast.error(data.error?.message || data.error || 'Registration failed');
         setLoading(false);
         return;
       }
@@ -66,6 +67,13 @@ export default function RegisterPage() {
     setLoading(false);
   };
 
+  const freeBenefits = [
+    '8 AI-powered trade tools',
+    '10 tool queries per 15 days',
+    '10 TradeGuide conversations per 15 days',
+    'No credit card required',
+  ];
+
   return (
     <div className="min-h-screen bg-navy flex items-center justify-center px-6 py-12">
       <div className="absolute inset-0 pointer-events-none" style={{
@@ -82,150 +90,103 @@ export default function RegisterPage() {
           <div className="mb-2">
             <LogoFull />
           </div>
-          <p className="text-gray-text text-sm mb-6">Create your free account</p>
+          <p className="text-gray-text text-sm mb-6">Create your free account — start trading smarter in 30 seconds</p>
 
-          {/* Step indicator */}
-          <div className="flex items-center gap-2 mb-8">
-            <div className={`flex-1 h-1 rounded-full ${step >= 1 ? 'bg-saffron' : 'bg-white/10'}`} />
-            <div className={`flex-1 h-1 rounded-full ${step >= 2 ? 'bg-saffron' : 'bg-white/10'}`} />
+          {/* Free tier benefits */}
+          <div className="bg-white/[0.03] border border-white/8 rounded-xl p-4 mb-6">
+            <p className="text-white-off text-xs font-semibold mb-2">FREE PLAN INCLUDES:</p>
+            <div className="space-y-1.5">
+              {freeBenefits.map(b => (
+                <div key={b} className="flex items-center gap-2 text-gray-text text-xs">
+                  <CheckCircle size={13} className="text-green-400 flex-shrink-0" />
+                  <span>{b}</span>
+                </div>
+              ))}
+            </div>
           </div>
 
-          <form onSubmit={handleSubmit}>
-            {step === 1 && (
-              <div className="space-y-4 animate-fade-in">
-                <div>
-                  <label className="text-white-off text-sm font-medium block mb-1.5">Full Name</label>
-                  <input
-                    name="name"
-                    type="text"
-                    value={formData.name}
-                    onChange={handleChange}
-                    className="w-full bg-navy border border-white/10 rounded-xl px-4 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50"
-                    placeholder="Rajesh Kumar"
-                    required
-                  />
-                </div>
+          <form onSubmit={handleSubmit} className="space-y-4">
+            <div>
+              <label className="text-white-off text-sm font-medium block mb-1.5">Full Name *</label>
+              <input
+                name="name"
+                type="text"
+                value={formData.name}
+                onChange={handleChange}
+                className="w-full bg-navy border border-white/10 rounded-xl px-4 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50"
+                placeholder="Rajesh Kumar"
+                required
+              />
+            </div>
 
-                <div>
-                  <label className="text-white-off text-sm font-medium block mb-1.5">Email</label>
-                  <input
-                    name="email"
-                    type="email"
-                    value={formData.email}
-                    onChange={handleChange}
-                    className="w-full bg-navy border border-white/10 rounded-xl px-4 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50"
-                    placeholder="you@company.com"
-                    required
-                  />
-                </div>
+            <div>
+              <label className="text-white-off text-sm font-medium block mb-1.5">Email *</label>
+              <input
+                name="email"
+                type="email"
+                value={formData.email}
+                onChange={handleChange}
+                className="w-full bg-navy border border-white/10 rounded-xl px-4 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50"
+                placeholder="you@company.com"
+                required
+              />
+            </div>
 
-                <div>
-                  <label className="text-white-off text-sm font-medium block mb-1.5">Password</label>
-                  <input
-                    name="password"
-                    type="password"
-                    value={formData.password}
-                    onChange={handleChange}
-                    className="w-full bg-navy border border-white/10 rounded-xl px-4 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50"
-                    placeholder="Min 6 characters"
-                    minLength={6}
-                    required
-                  />
-                </div>
+            <div>
+              <label className="text-white-off text-sm font-medium block mb-1.5">Password *</label>
+              <input
+                name="password"
+                type="password"
+                value={formData.password}
+                onChange={handleChange}
+                className="w-full bg-navy border border-white/10 rounded-xl px-4 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50"
+                placeholder="Min 8 characters"
+                minLength={8}
+                required
+              />
+            </div>
 
-                <div>
-                  <label className="text-white-off text-sm font-medium block mb-1.5">Company Name</label>
-                  <input
-                    name="company"
-                    type="text"
-                    value={formData.company}
-                    onChange={handleChange}
-                    className="w-full bg-navy border border-white/10 rounded-xl px-4 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50"
-                    placeholder="Your Company Pvt Ltd"
-                  />
-                </div>
+            <div>
+              <label className="text-white-off text-sm font-medium block mb-1.5">Mobile Number <span className="text-gray-text font-normal">(optional)</span></label>
+              <input
+                name="phone"
+                type="tel"
+                value={formData.phone}
+                onChange={handleChange}
+                className="w-full bg-navy border border-white/10 rounded-xl px-4 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50"
+                placeholder="+91 98765 43210"
+              />
+            </div>
 
-                <button
-                  type="button"
-                  onClick={() => setStep(2)}
-                  className="w-full bg-saffron hover:bg-saffron-light text-white py-3 rounded-xl font-semibold transition-all"
-                >
-                  Continue →
-                </button>
-              </div>
-            )}
+            {/* Terms checkbox */}
+            <label className="flex items-start gap-2.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={agreed}
+                onChange={(e) => setAgreed(e.target.checked)}
+                className="mt-0.5 w-4 h-4 rounded border-white/20 bg-navy accent-saffron"
+              />
+              <span className="text-gray-text text-xs leading-relaxed">
+                I agree to the{' '}
+                <Link href="/terms" className="text-saffron hover:underline">Terms of Service</Link>
+                {' '}&{' '}
+                <Link href="/privacy" className="text-saffron hover:underline">Privacy Policy</Link>
+              </span>
+            </label>
 
-            {step === 2 && (
-              <div className="space-y-4 animate-fade-in">
-                <div>
-                  <label className="text-white-off text-sm font-medium block mb-1.5">I am a</label>
-                  <select
-                    name="role"
-                    value={formData.role}
-                    onChange={handleChange}
-                    className="w-full bg-navy border border-white/10 rounded-xl px-4 py-3 text-white-off focus:outline-none focus:border-blue-brand/50"
-                  >
-                    <option value="EXPORTER">Exporter</option>
-                    <option value="IMPORTER">Importer</option>
-                    <option value="BOTH">Both (Exporter & Importer)</option>
-                    <option value="CHA">Customs House Agent (CHA)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="text-white-off text-sm font-medium block mb-1.5">
-                    <span className="flex items-center gap-2"><Building2 size={14} /> GSTIN (Optional)</span>
-                  </label>
-                  <input
-                    name="gstin"
-                    type="text"
-                    value={formData.gstin}
-                    onChange={handleChange}
-                    className="w-full bg-navy border border-white/10 rounded-xl px-4 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50"
-                    placeholder="22AAAAA0000A1Z5"
-                    maxLength={15}
-                  />
-                  <p className="text-gray-text text-xs mt-1">Add later for Business Verified badge</p>
-                </div>
-
-                <div>
-                  <label className="text-white-off text-sm font-medium block mb-1.5">IEC Code (Optional)</label>
-                  <input
-                    name="iecCode"
-                    type="text"
-                    value={formData.iecCode}
-                    onChange={handleChange}
-                    className="w-full bg-navy border border-white/10 rounded-xl px-4 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50"
-                    placeholder="0500000000"
-                    maxLength={10}
-                  />
-                  <p className="text-gray-text text-xs mt-1">Import/Export Code from DGFT</p>
-                </div>
-
-                <div className="flex gap-3">
-                  <button
-                    type="button"
-                    onClick={() => setStep(1)}
-                    className="flex-1 bg-white/6 hover:bg-white/10 text-white-off py-3 rounded-xl font-medium border border-white/10 transition-all"
-                  >
-                    ← Back
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={loading}
-                    className="flex-1 bg-saffron hover:bg-saffron-light text-white py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all disabled:opacity-50"
-                  >
-                    {loading ? (
-                      <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                    ) : (
-                      <>
-                        <UserPlus size={18} /> Create Account
-                      </>
-                    )}
-                  </button>
-                </div>
-              </div>
-            )}
+            <button
+              type="submit"
+              disabled={loading}
+              className="w-full bg-saffron hover:bg-saffron-light text-white py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all disabled:opacity-50"
+            >
+              {loading ? (
+                <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+              ) : (
+                <>
+                  <UserPlus size={18} /> Create Free Account
+                </>
+              )}
+            </button>
           </form>
 
           <p className="text-gray-text text-sm text-center mt-6">
