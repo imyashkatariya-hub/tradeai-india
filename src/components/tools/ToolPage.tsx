@@ -427,89 +427,138 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
 
       const analysisHTML = convertMarkdownToHTML(rawText);
 
+      const reportId = `RPT-${Date.now().toString(36).toUpperCase()}`;
+      const generatedDate = new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata', dateStyle: 'long', timeStyle: 'short' });
+
       const htmlContent = `<!DOCTYPE html>
 <html>
 <head>
 <meta charset="UTF-8">
 <title>TradeAI - ${title} Report</title>
 <style>
-  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
-  @page { size: A4; margin: 20mm 15mm; }
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap');
+  @page { size: A4; margin: 12mm 14mm 16mm 14mm; }
   * { margin: 0; padding: 0; box-sizing: border-box; }
   body {
     font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-    font-size: 11px; color: #1E293B; line-height: 1.6;
-    padding: 0;
+    font-size: 10.5px; color: #1E293B; line-height: 1.55;
     -webkit-print-color-adjust: exact; print-color-adjust: exact;
   }
+
+  /* ── HEADER ── */
   .header {
-    background: #1A1F2E; color: white; padding: 20px 30px;
-    margin: -20mm -15mm 25px -15mm; padding: 25px 35px;
+    background: linear-gradient(135deg, #0F172A 0%, #1E293B 100%);
+    color: white; padding: 22px 28px; border-radius: 10px;
+    margin-bottom: 20px; position: relative; overflow: hidden;
   }
-  .header .brand { font-size: 24px; font-weight: 700; }
-  .header .brand span { color: #FF6B35; }
-  .header .subtitle { color: #B4B4BE; font-size: 12px; margin-top: 4px; }
-  .header .date { color: #94A3B8; font-size: 10px; margin-top: 2px; }
+  .header::after {
+    content: ''; position: absolute; top: 0; right: 0;
+    width: 120px; height: 100%; background: linear-gradient(135deg, transparent, rgba(255,107,53,0.15));
+  }
+  .header-top { display: flex; justify-content: space-between; align-items: flex-start; position: relative; z-index: 1; }
+  .brand { font-size: 26px; font-weight: 800; letter-spacing: -0.5px; }
+  .brand span { color: #FF6B35; }
+  .brand-tagline { font-size: 9px; color: #64748B; text-transform: uppercase; letter-spacing: 1.5px; margin-top: 2px; }
+  .report-meta { text-align: right; }
+  .report-meta .tool-name { font-size: 13px; font-weight: 700; color: #E2E8F0; }
+  .report-meta .report-id { font-size: 8.5px; color: #64748B; margin-top: 3px; }
+  .report-meta .date { font-size: 9px; color: #94A3B8; margin-top: 1px; }
+  .header-divider { height: 3px; background: linear-gradient(90deg, #FF6B35, #FF9F1C, transparent); border-radius: 2px; margin-top: 14px; position: relative; z-index: 1; }
+
+  /* ── QUERY BOX ── */
   .query-box {
-    background: #F1F5F9; border-left: 4px solid #FF6B35;
-    padding: 14px 18px; margin: 0 0 22px 0;
-    border-radius: 0 8px 8px 0;
+    background: #F8FAFC; border: 1px solid #E2E8F0; border-left: 4px solid #FF6B35;
+    padding: 14px 18px; margin-bottom: 18px; border-radius: 0 8px 8px 0;
   }
   .query-box .label {
-    font-size: 10px; font-weight: 700; color: #64748B;
-    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 6px;
+    font-size: 9px; font-weight: 700; color: #94A3B8;
+    text-transform: uppercase; letter-spacing: 1px; margin-bottom: 6px;
   }
-  .query-box .content { font-size: 10px; color: #334155; white-space: pre-line; }
+  .query-box .content { font-size: 10px; color: #334155; white-space: pre-line; line-height: 1.6; }
+
+  /* ── RESULTS LABEL ── */
   .results-label {
-    background: #F1F5F9; padding: 8px 14px; border-radius: 6px;
-    font-size: 11px; font-weight: 700; color: #475569;
-    text-transform: uppercase; letter-spacing: 0.5px; margin-bottom: 16px;
+    background: linear-gradient(90deg, #0F172A, #1E293B); color: white;
+    padding: 8px 16px; border-radius: 6px;
+    font-size: 10px; font-weight: 700;
+    text-transform: uppercase; letter-spacing: 0.8px; margin-bottom: 16px;
+    display: flex; align-items: center; gap: 8px;
   }
-  .analysis h1 { font-size: 16px; font-weight: 700; color: #FF6B35; margin: 18px 0 8px; border-bottom: 2px solid #FF6B35; padding-bottom: 4px; }
-  .analysis h2 { font-size: 14px; font-weight: 700; color: #FF6B35; margin: 16px 0 6px; border-bottom: 1px solid #E2E8F0; padding-bottom: 3px; }
-  .analysis h3 { font-size: 12px; font-weight: 600; color: #0F172A; margin: 12px 0 4px; }
+  .results-label::before { content: ''; width: 3px; height: 14px; background: #FF6B35; border-radius: 2px; }
+
+  /* ── ANALYSIS CONTENT ── */
+  .analysis h1 { font-size: 15px; font-weight: 800; color: #0F172A; margin: 20px 0 8px; padding-bottom: 5px; border-bottom: 2px solid #FF6B35; }
+  .analysis h2 { font-size: 13px; font-weight: 700; color: #FF6B35; margin: 16px 0 6px; padding-bottom: 4px; border-bottom: 1px solid #E2E8F0; }
+  .analysis h3 { font-size: 11.5px; font-weight: 700; color: #0F172A; margin: 12px 0 4px; }
   .analysis p { font-size: 10.5px; margin: 4px 0; line-height: 1.6; }
-  .analysis strong { font-weight: 600; color: #0F172A; }
-  .analysis ul { padding-left: 18px; margin: 6px 0; }
-  .analysis li { font-size: 10.5px; margin: 3px 0; line-height: 1.5; }
+  .analysis strong { font-weight: 700; color: #0F172A; }
+  .analysis ul { padding-left: 16px; margin: 6px 0; }
+  .analysis li { font-size: 10.5px; margin: 3px 0; line-height: 1.55; }
+  .analysis li::marker { color: #FF6B35; }
   .analysis hr { border: none; border-top: 1px solid #E2E8F0; margin: 14px 0; }
-  .analysis table { width: 100%; border-collapse: collapse; margin: 10px 0; font-size: 10px; }
-  .analysis th { background: #0F172A; color: white; padding: 7px 10px; text-align: left; font-weight: 600; font-size: 9.5px; }
-  .analysis td { padding: 6px 10px; border-bottom: 1px solid #E2E8F0; }
+  .analysis table { width: 100%; border-collapse: collapse; margin: 12px 0; font-size: 10px; border: 1px solid #E2E8F0; border-radius: 6px; overflow: hidden; }
+  .analysis th { background: #0F172A; color: white; padding: 8px 12px; text-align: left; font-weight: 600; font-size: 9.5px; text-transform: uppercase; letter-spacing: 0.3px; }
+  .analysis td { padding: 7px 12px; border-bottom: 1px solid #E2E8F0; }
   .analysis tr:nth-child(even) { background: #F8FAFC; }
+  .analysis tr:last-child td { border-bottom: none; }
+
+  /* ── FOOTER ── */
   .footer {
-    margin-top: 30px; padding-top: 14px;
-    border-top: 1px solid #CBD5E1;
-    font-size: 8.5px; color: #94A3B8; text-align: center;
+    margin-top: 28px; padding-top: 12px;
+    border-top: 2px solid #E2E8F0;
+    display: flex; justify-content: space-between; align-items: center;
   }
-  .footer p { margin: 2px 0; }
+  .footer-left { font-size: 8px; color: #94A3B8; line-height: 1.5; }
+  .footer-right { font-size: 8px; color: #94A3B8; text-align: right; line-height: 1.5; }
+  .footer-brand { font-weight: 700; color: #64748B; }
+
   @media print {
-    .header { margin: -20mm -15mm 25px -15mm; }
     body { padding: 0; }
+    .header { break-inside: avoid; }
+    .analysis table { break-inside: avoid; }
   }
 </style>
 </head>
 <body>
+  <!-- HEADER -->
   <div class="header">
-    <div class="brand">Trade<span>AI</span> India</div>
-    <div class="subtitle">${title}</div>
-    <div class="date">Generated: ${new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })} IST</div>
+    <div class="header-top">
+      <div>
+        <div class="brand">Trade<span>AI</span> India</div>
+        <div class="brand-tagline">AI-Powered Trade Intelligence Platform</div>
+      </div>
+      <div class="report-meta">
+        <div class="tool-name">${title}</div>
+        <div class="date">${generatedDate} IST</div>
+        <div class="report-id">Report ID: ${reportId}</div>
+      </div>
+    </div>
+    <div class="header-divider"></div>
   </div>
 
+  <!-- QUERY -->
   <div class="query-box">
     <div class="label">Your Query</div>
     <div class="content">${queryStr.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')}</div>
   </div>
 
+  <!-- RESULTS -->
   <div class="results-label">AI Analysis Results</div>
 
   <div class="analysis">
     ${analysisHTML}
   </div>
 
+  <!-- FOOTER -->
   <div class="footer">
-    <p>TradeAI India &mdash; AI-generated analysis for reference only. Always verify with a licensed Customs House Agent (CHA).</p>
-    <p>&copy; ${new Date().getFullYear()} TradeAI India | tradeai-india.onrender.com</p>
+    <div class="footer-left">
+      <span class="footer-brand">TradeAI India</span> &mdash; AI-generated analysis for reference only.<br/>
+      Always verify with a licensed Customs House Agent (CHA).
+    </div>
+    <div class="footer-right">
+      &copy; ${new Date().getFullYear()} TradeAI India<br/>
+      tradeai-india.onrender.com
+    </div>
   </div>
 </body>
 </html>`;
