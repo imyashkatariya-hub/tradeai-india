@@ -103,11 +103,13 @@ export const TIER_CONFIG: Record<SubscriptionTier, TierConfig> = {
 };
 
 // ── Master admin email — ALWAYS gets full access, no limits ──
-export const ADMIN_EMAIL = 'admin@tradeai.in';
+// Read from environment variable; no hardcoded fallback
+export const ADMIN_EMAIL = process.env.ADMIN_EMAIL || '';
 
 // ── Access check functions ──
 export function isAdmin(email?: string | null): boolean {
-  return email?.toLowerCase() === ADMIN_EMAIL;
+  if (!ADMIN_EMAIL) return false; // No admin configured
+  return email?.toLowerCase() === ADMIN_EMAIL.toLowerCase();
 }
 
 export function isFreeTool(toolId: string): boolean {

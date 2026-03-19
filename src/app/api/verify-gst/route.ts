@@ -1,7 +1,7 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { getUserByEmail } from '@/lib/db';
+import { getUserByGstin } from '@/lib/db';
 
 const GST_REGEX = /^[0-9]{2}[A-Z]{5}[0-9]{4}[A-Z]{1}[1-9A-Z]{1}Z[0-9A-Z]{1}$/;
 
@@ -44,10 +44,12 @@ export async function POST(req: Request) {
       }
     }
 
-    // Duplicate check
-    const existing = getUserByEmail(''); // We'll check by gstin directly
-    // For a proper check, we'd query the DB for this GST number
-    // Simplified: just validate format for now
+    // Duplicate check — query DB for this GST number
+    const userId = (session.user as Record<string, unknown>).id as string;
+    const existing = getUserByGstin(gst);
+    if (existing && existing.id !== userId) {
+      return NextResponse.json({ valid: false, error: 'This GST number is already registered with another account.' });
+    }
 
     return NextResponse.json({
       valid: true,

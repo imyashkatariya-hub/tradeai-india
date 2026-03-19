@@ -2,14 +2,15 @@
 
 // ─── ToolAccessGate ───
 // Wrap this around every tool page's content.
-// It checks: Is the user logged in? Do they have the right tier?
-// If not → shows an upgrade prompt instead of the tool.
+// Fetches REAL tier & usage from server (/api/user/query-status)
+// instead of trusting client-side JWT session values.
 
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
 import { Lock, ArrowRight, Zap, Crown } from 'lucide-react';
 import { canAccessTool, hasQueriesRemaining, getUpgradeMessage, TIER_CONFIG, isAdmin } from '@/lib/access-control';
 import type { SubscriptionTier } from '@/lib/access-control';
+import { useState, useEffect } from 'react';
 
 interface ToolAccessGateProps {
   toolId: string;        // e.g., 'hs-code', 'duty-calculator'
@@ -17,19 +18,61 @@ interface ToolAccessGateProps {
   children: React.ReactNode;
 }
 
+interface QueryStatus {
+  tier: SubscriptionTier;
+  isUnlimited: boolean;
+  toolQueries: { used: number; remaining: number | null; limit: number | null };
+  botQueries: { used: number; remaining: number | null; limit: number | null };
+  daysUntilReset: number | null;
+  cycleResetDate: string | null;
+}
+
 export default function ToolAccessGate({ toolId, toolName, children }: ToolAccessGateProps) {
   const { data: session } = useSession();
-  const user = session?.user as Record<string, unknown> | undefined;
+  const [queryStatus, setQueryStatus] = useState<QueryStatus | null>(null);
+  const [loading, setLoading] = useState(true);
 
+  // Fetch real tier & usage from server on mount
+  useEffect(() => {
+    let cancelled = false;
+    async function fetchStatus() {
+      try {
+        const res = await fetch('/api/user/query-status');
+        if (res.ok && !cancelled) {
+          const data = await res.json();
+          setQueryStatus(data);
+        }
+      } catch {
+        // Fall through to session-based check
+      } finally {
+        if (!cancelled) setLoading(false);
+      }
+    }
+    fetchStatus();
+    return () => { cancelled = true; };
+  }, []);
+
+  const user = session?.user as Record<string, unknown> | undefined;
   const email = user?.email as string | undefined;
-  const tier = (user?.subscriptionTier as SubscriptionTier) || 'FREE';
-  const queriesUsed = (user?.queriesUsed as number) || 0;
+
+  // Use server-fetched tier (authoritative), fall back to session only while loading
+  const tier: SubscriptionTier = queryStatus?.tier || (user?.subscriptionTier as SubscriptionTier) || 'FREE';
+  const queriesUsed = queryStatus?.toolQueries?.used ?? (user?.queriesUsed as number) ?? 0;
+  const queryLimit = queryStatus?.toolQueries?.limit ?? TIER_CONFIG[tier].queryLimit;
+
+  // Show loading while fetching server status
+  if (loading) {
+    return (
+      <div className="flex items-center justify-center min-h-[40vh]">
+        <div className="w-8 h-8 border-2 border-saffron/30 border-t-saffron rounded-full animate-spin" />
+      </div>
+    );
+  }
 
   // Admin always gets through
   if (isAdmin(email)) {
     return (
       <>
-        {/* Admin badge */}
         <div className="mb-4 flex items-center gap-2 text-xs">
           <span className="bg-saffron/15 text-saffron border border-saffron/25 px-2.5 py-1 rounded-full font-medium flex items-center gap-1">
             <Crown size={12} /> Admin — Unlimited Access
@@ -40,14 +83,14 @@ export default function ToolAccessGate({ toolId, toolName, children }: ToolAcces
     );
   }
 
-  // Check tool access
+  // Check tool access using server-verified tier
   const hasAccess = canAccessTool(tier, toolId, email);
-  const hasQueries = hasQueriesRemaining(tier, queriesUsed, email);
+  const hasQueries = queryStatus?.isUnlimited || hasQueriesRemaining(tier, queriesUsed, email);
 
   if (!hasAccess || !hasQueries) {
     const message = !hasAccess
       ? getUpgradeMessage(tier, toolId)
-      : `You've used ${queriesUsed}/${TIER_CONFIG[tier].queryLimit} queries this month. Upgrade for unlimited access.`;
+      : `You've used ${queriesUsed}/${queryLimit} queries this cycle. Upgrade for unlimited access.`;
 
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
@@ -79,7 +122,7 @@ export default function ToolAccessGate({ toolId, toolName, children }: ToolAcces
           <div className="mt-6 pt-4 border-t border-white/8">
             <p className="text-gray-text text-xs">
               Current plan: <span className="text-white-off font-medium">{TIER_CONFIG[tier].label}</span>
-              {' · '}Queries used: <span className="text-white-off font-medium">{queriesUsed}/{TIER_CONFIG[tier].queryLimit}</span>
+              {' · '}Queries used: <span className="text-white-off font-medium">{queriesUsed}/{queryLimit}</span>
             </p>
           </div>
         </div>
@@ -103,7 +146,7 @@ export default function ToolAccessGate({ toolId, toolName, children }: ToolAcces
         </span>
         {tier === 'FREE' && (
           <span className="text-gray-text">
-            {queriesUsed}/{TIER_CONFIG[tier].queryLimit} queries used
+            {queriesUsed}/{queryLimit} queries used
             {' · '}
             <Link href="/pricing" className="text-saffron hover:underline">Upgrade</Link>
           </span>

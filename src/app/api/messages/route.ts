@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { sendMessage, getConversations, getConversationMessages, getUnreadCount } from '@/lib/db';
+import { sendMessage, getConversations, getConversationMessages, getUnreadCount, getUserById } from '@/lib/db';
+import { rateLimit, rateLimitHeaders, RATE_LIMITS } from '@/lib/rate-limit';
 
 // GET /api/messages — get conversations or messages with a specific partner
 export async function GET(req: Request) {
@@ -49,6 +50,26 @@ export async function POST(req: Request) {
 
     if (receiverId === userId) {
       return NextResponse.json({ error: 'Cannot send message to yourself' }, { status: 400 });
+    }
+
+    // Validate receiver exists
+    const receiver = getUserById(receiverId);
+    if (!receiver) {
+      return NextResponse.json({ error: 'Recipient not found' }, { status: 404 });
+    }
+
+    // Rate limit messages per sender
+    const rl = rateLimit(`messages:${userId}`, { windowMs: 60 * 1000, max: 10 });
+    if (!rl.success) {
+      return NextResponse.json(
+        { error: 'Too many messages. Please wait before sending more.' },
+        { status: 429, headers: rateLimitHeaders(rl) }
+      );
+    }
+
+    // Sanitize content length
+    if (content.length > 5000) {
+      return NextResponse.json({ error: 'Message too long (max 5000 characters)' }, { status: 400 });
     }
 
     const messageId = sendMessage(userId, receiverId, content, subject, listingId);

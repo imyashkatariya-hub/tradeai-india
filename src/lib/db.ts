@@ -1,6 +1,41 @@
 import Database from 'better-sqlite3';
 import path from 'path';
 import bcrypt from 'bcryptjs';
+import crypto from 'crypto';
+
+// ── Field-Level Encryption for Sensitive Data (DPDP Act 2023 compliance) ──
+const ENCRYPTION_KEY = process.env.FIELD_ENCRYPTION_KEY || 'tradeai-dev-encryption-key-change-in-prod!!'; // 32+ chars
+const ENCRYPTION_ALGORITHM = 'aes-256-gcm';
+
+function getEncryptionKey(): Buffer {
+  return crypto.createHash('sha256').update(ENCRYPTION_KEY).digest();
+}
+
+export function encryptField(plaintext: string): string {
+  if (!plaintext) return '';
+  const iv = crypto.randomBytes(16);
+  const cipher = crypto.createCipheriv(ENCRYPTION_ALGORITHM, getEncryptionKey(), iv);
+  let encrypted = cipher.update(plaintext, 'utf8', 'hex');
+  encrypted += cipher.final('hex');
+  const authTag = cipher.getAuthTag().toString('hex');
+  return `${iv.toString('hex')}:${authTag}:${encrypted}`;
+}
+
+export function decryptField(ciphertext: string): string {
+  if (!ciphertext || !ciphertext.includes(':')) return ciphertext; // Not encrypted (legacy data)
+  try {
+    const [ivHex, authTagHex, encrypted] = ciphertext.split(':');
+    const iv = Buffer.from(ivHex, 'hex');
+    const authTag = Buffer.from(authTagHex, 'hex');
+    const decipher = crypto.createDecipheriv(ENCRYPTION_ALGORITHM, getEncryptionKey(), iv);
+    decipher.setAuthTag(authTag);
+    let decrypted = decipher.update(encrypted, 'hex', 'utf8');
+    decrypted += decipher.final('utf8');
+    return decrypted;
+  } catch {
+    return ciphertext; // Return as-is if decryption fails (legacy unencrypted data)
+  }
+}
 
 const DB_PATH = path.join(process.cwd(), 'tradeai.db');
 
@@ -90,6 +125,28 @@ function initDb() {
       FOREIGN KEY (listing_id) REFERENCES marketplace_listings(id)
     );
 
+    CREATE TABLE IF NOT EXISTS email_verification_tokens (
+      id TEXT PRIMARY KEY,
+      email TEXT NOT NULL,
+      token TEXT NOT NULL,
+      expires_at TEXT NOT NULL,
+      used INTEGER DEFAULT 0,
+      created_at TEXT DEFAULT (datetime('now'))
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_email_verify_email ON email_verification_tokens(email);
+
+    CREATE TABLE IF NOT EXISTS password_reset_tokens (
+      id TEXT PRIMARY KEY,
+      email TEXT NOT NULL,
+      token TEXT NOT NULL,
+      expires_at TEXT NOT NULL,
+      used INTEGER DEFAULT 0,
+      created_at TEXT DEFAULT (datetime('now'))
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_reset_tokens_email ON password_reset_tokens(email);
+
     -- Performance indexes (database-migrations skill)
     CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
     CREATE INDEX IF NOT EXISTS idx_query_logs_user_id ON query_logs(user_id);
@@ -107,32 +164,48 @@ function initDb() {
 }
 
 function autoSeed() {
+  // Only seed if explicitly enabled via environment variable
+  if (process.env.ENABLE_DEMO_SEED !== 'true') return;
+
   const userCount = db.prepare('SELECT COUNT(*) as count FROM users').get() as { count: number };
   if (userCount.count > 0) return; // Already seeded
 
   console.log('[TradeAI] Empty database detected — seeding demo data...');
 
-  // Master admin account — unlimited access (FIXED ID so sessions survive restarts)
-  const masterId = 'master-admin-tradeai-permanent-id';
-  const masterPassword = bcrypt.hashSync('admin@tradeai', 10);
-  db.prepare(`INSERT INTO users (id, name, email, password, company, role, subscription_tier, query_limit, kyc_status, gstin, iec_code) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-    .run(masterId, 'Yash Katariya', 'admin@tradeai.in', masterPassword, 'TradeAI India', 'EXPORTER', 'ENTERPRISE', 999999, 'ELITE', '27AABCT1234A1ZV', '0300000000');
-
-  // Demo accounts
-  const demoAccounts = [
-    { name: 'Rajesh Kumar', email: 'demo@tradeai.in', password: 'demo123', company: 'Kumar Exports Pvt Ltd', role: 'EXPORTER' },
-    { name: 'Priya Sharma', email: 'importer@tradeai.in', password: 'demo123', company: 'Sharma Imports Ltd', role: 'IMPORTER' },
-    { name: 'Vikram Singh', email: 'cha@tradeai.in', password: 'demo123', company: 'VS Customs Services', role: 'CHA' },
-  ];
-
-  for (const acc of demoAccounts) {
-    const id = crypto.randomUUID();
-    const hashedPassword = bcrypt.hashSync(acc.password, 10);
-    db.prepare(`INSERT INTO users (id, name, email, password, company, role, subscription_tier, query_limit) VALUES (?, ?, ?, ?, ?, ?, 'FREE', 10)`)
-      .run(id, acc.name, acc.email, hashedPassword, acc.company, acc.role);
+  // Admin account — requires ADMIN_EMAIL and ADMIN_PASSWORD env vars
+  const adminEmail = process.env.ADMIN_EMAIL;
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  if (adminEmail && adminPassword) {
+    const masterId = crypto.randomUUID();
+    const hashedPassword = bcrypt.hashSync(adminPassword, 12);
+    db.prepare(`INSERT INTO users (id, name, email, password, company, role, subscription_tier, query_limit, kyc_status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(masterId, process.env.ADMIN_NAME || 'Admin', adminEmail, hashedPassword, process.env.ADMIN_COMPANY || 'TradeAI India', 'EXPORTER', 'ENTERPRISE', 999999, 'ELITE');
+    console.log('[TradeAI] Admin account created from env vars.');
+  } else {
+    console.warn('[TradeAI] ADMIN_EMAIL and ADMIN_PASSWORD env vars not set — skipping admin seed.');
   }
 
-  // Sample marketplace listings
+  // Demo accounts — require DEMO_PASSWORD env var (no hardcoded passwords)
+  const demoPassword = process.env.DEMO_PASSWORD;
+  if (demoPassword) {
+    const demoAccounts = [
+      { name: 'Rajesh Kumar', email: 'demo@tradeai.in', company: 'Kumar Exports Pvt Ltd', role: 'EXPORTER' },
+      { name: 'Priya Sharma', email: 'importer@tradeai.in', company: 'Sharma Imports Ltd', role: 'IMPORTER' },
+      { name: 'Vikram Singh', email: 'cha@tradeai.in', company: 'VS Customs Services', role: 'CHA' },
+    ];
+
+    for (const acc of demoAccounts) {
+      const id = crypto.randomUUID();
+      const hashedPassword = bcrypt.hashSync(demoPassword, 12);
+      db.prepare(`INSERT INTO users (id, name, email, password, company, role, subscription_tier, query_limit) VALUES (?, ?, ?, ?, ?, ?, 'FREE', 10)`)
+        .run(id, acc.name, acc.email, hashedPassword, acc.company, acc.role);
+    }
+    console.log('[TradeAI] Demo accounts created from env vars.');
+  } else {
+    console.warn('[TradeAI] DEMO_PASSWORD env var not set — skipping demo account seed.');
+  }
+
+  // Sample marketplace listings (only if demo accounts were created)
   const exporter = db.prepare('SELECT id FROM users WHERE email = ?').get('demo@tradeai.in') as { id: string } | undefined;
   const importer = db.prepare('SELECT id FROM users WHERE email = ?').get('importer@tradeai.in') as { id: string } | undefined;
 
@@ -161,13 +234,13 @@ function autoSeed() {
     }
   }
 
-  console.log('[TradeAI] Demo data seeded successfully! 3 accounts + 7 listings created.');
+  console.log('[TradeAI] Demo data seeded successfully.');
 }
 
 export function createUser(name: string, email: string, password: string, company?: string, role?: string) {
   const d = getDb();
   const id = crypto.randomUUID();
-  const hashedPassword = bcrypt.hashSync(password, 10);
+  const hashedPassword = bcrypt.hashSync(password, 12);
   const tier = 'FREE';
   const queryLimit = 10;
 
@@ -202,6 +275,54 @@ export function verifyPassword(password: string, hash: string) {
   return bcrypt.compareSync(password, hash);
 }
 
+// ── Password Reset Token Functions ──
+
+export function createPasswordResetToken(email: string): string {
+  const d = getDb();
+  const id = crypto.randomUUID();
+  // 6-digit numeric OTP
+  const token = String(Math.floor(100000 + Math.random() * 900000));
+  // Expires in 15 minutes
+  const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
+
+  // Invalidate any existing unused tokens for this email
+  d.prepare('UPDATE password_reset_tokens SET used = 1 WHERE email = ? AND used = 0').run(email);
+
+  d.prepare('INSERT INTO password_reset_tokens (id, email, token, expires_at) VALUES (?, ?, ?, ?)')
+    .run(id, email, token, expiresAt);
+
+  return token;
+}
+
+export function verifyPasswordResetToken(email: string, token: string): boolean {
+  const d = getDb();
+  const row = d.prepare(
+    'SELECT id, expires_at FROM password_reset_tokens WHERE email = ? AND token = ? AND used = 0 ORDER BY created_at DESC LIMIT 1'
+  ).get(email, token) as { id: string; expires_at: string } | undefined;
+
+  if (!row) return false;
+
+  // Check expiry
+  if (new Date(row.expires_at) < new Date()) {
+    // Mark expired token as used
+    d.prepare('UPDATE password_reset_tokens SET used = 1 WHERE id = ?').run(row.id);
+    return false;
+  }
+
+  // Mark token as used
+  d.prepare('UPDATE password_reset_tokens SET used = 1 WHERE id = ?').run(row.id);
+  return true;
+}
+
+export function countRecentResetAttempts(email: string): number {
+  const d = getDb();
+  const oneHourAgo = new Date(Date.now() - 60 * 60 * 1000).toISOString();
+  const row = d.prepare(
+    'SELECT COUNT(*) as count FROM password_reset_tokens WHERE email = ? AND created_at > ?'
+  ).get(email, oneHourAgo) as { count: number };
+  return row.count;
+}
+
 // ── 15-day cycle reset logic ──
 function checkAndResetCycle(userId: string) {
   const d = getDb();
@@ -221,12 +342,50 @@ function checkAndResetCycle(userId: string) {
 
 export function incrementQueryCount(userId: string, type: 'tool' | 'bot' = 'tool') {
   const d = getDb();
-  checkAndResetCycle(userId);
-  if (type === 'bot') {
-    d.prepare('UPDATE users SET bot_queries_used = bot_queries_used + 1 WHERE id = ?').run(userId);
-  } else {
-    d.prepare('UPDATE users SET queries_used = queries_used + 1 WHERE id = ?').run(userId);
-  }
+  // Wrap in transaction to prevent race conditions with concurrent requests
+  const txn = d.transaction(() => {
+    checkAndResetCycle(userId);
+    if (type === 'bot') {
+      d.prepare('UPDATE users SET bot_queries_used = bot_queries_used + 1 WHERE id = ?').run(userId);
+    } else {
+      d.prepare('UPDATE users SET queries_used = queries_used + 1 WHERE id = ?').run(userId);
+    }
+  });
+  txn();
+}
+
+// Check query limit BEFORE executing (returns false if limit reached)
+export function checkAndIncrementQuery(userId: string, type: 'tool' | 'bot' = 'tool'): { allowed: boolean; used: number; limit: number } {
+  const d = getDb();
+  let allowed = false;
+  let used = 0;
+  let limit = 10;
+
+  const txn = d.transaction(() => {
+    checkAndResetCycle(userId);
+    const user = d.prepare('SELECT queries_used, bot_queries_used, query_limit, subscription_tier FROM users WHERE id = ?').get(userId) as {
+      queries_used: number; bot_queries_used: number; query_limit: number; subscription_tier: string;
+    } | undefined;
+
+    if (!user) return;
+
+    const isUnlimited = user.query_limit >= 999999;
+    used = type === 'bot' ? user.bot_queries_used : user.queries_used;
+    limit = user.query_limit;
+
+    if (isUnlimited || used < limit) {
+      allowed = true;
+      if (type === 'bot') {
+        d.prepare('UPDATE users SET bot_queries_used = bot_queries_used + 1 WHERE id = ?').run(userId);
+      } else {
+        d.prepare('UPDATE users SET queries_used = queries_used + 1 WHERE id = ?').run(userId);
+      }
+      used += 1;
+    }
+  });
+  txn();
+
+  return { allowed, used, limit };
 }
 
 export function getUserQueryCount(userId: string): { used: number; limit: number; botUsed: number; botLimit: number; cycleResetDate: string } {
@@ -269,9 +428,13 @@ export function updateUserKyc(userId: string, gstin?: string, iecCode?: string) 
   let kycStatus = 'BASIC';
   if (gstin && iecCode) kycStatus = 'BUSINESS';
 
+  // Encrypt sensitive fields before storage (DPDP Act 2023 compliance)
+  const encGstin = gstin ? encryptField(gstin) : '';
+  const encIec = iecCode ? encryptField(iecCode) : '';
+
   d.prepare(`
     UPDATE users SET gstin = ?, iec_code = ?, kyc_status = ? WHERE id = ?
-  `).run(gstin || '', iecCode || '', kycStatus, userId);
+  `).run(encGstin, encIec, kycStatus, userId);
 }
 
 export function createListing(userId: string, data: {
@@ -391,6 +554,80 @@ export function getListingById(listingId: string) {
     JOIN users u ON u.id = ml.user_id
     WHERE ml.id = ?
   `).get(listingId) as Record<string, unknown> | undefined;
+}
+
+// ── Email Verification Functions ──
+
+export function createEmailVerificationToken(email: string): string {
+  const d = getDb();
+  const id = crypto.randomUUID();
+  const token = String(Math.floor(100000 + Math.random() * 900000));
+  const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(); // 24 hours
+
+  d.prepare('UPDATE email_verification_tokens SET used = 1 WHERE email = ? AND used = 0').run(email);
+  d.prepare('INSERT INTO email_verification_tokens (id, email, token, expires_at) VALUES (?, ?, ?, ?)')
+    .run(id, email, token, expiresAt);
+
+  return token;
+}
+
+export function verifyEmailToken(email: string, token: string): boolean {
+  const d = getDb();
+  const row = d.prepare(
+    'SELECT id, expires_at FROM email_verification_tokens WHERE email = ? AND token = ? AND used = 0 ORDER BY created_at DESC LIMIT 1'
+  ).get(email, token) as { id: string; expires_at: string } | undefined;
+
+  if (!row) return false;
+  if (new Date(row.expires_at) < new Date()) {
+    d.prepare('UPDATE email_verification_tokens SET used = 1 WHERE id = ?').run(row.id);
+    return false;
+  }
+
+  d.prepare('UPDATE email_verification_tokens SET used = 1 WHERE id = ?').run(row.id);
+  d.prepare('UPDATE users SET verification_status = ? WHERE email = ?').run('email_verified', email);
+  return true;
+}
+
+// ── GST Duplicate Check ──
+
+export function getUserByGstin(gstin: string) {
+  const d = getDb();
+  return d.prepare('SELECT id, email FROM users WHERE gstin = ?').get(gstin) as { id: string; email: string } | undefined;
+}
+
+// ── Listing Ownership ──
+
+export function getListingOwner(listingId: string): string | null {
+  const d = getDb();
+  const row = d.prepare('SELECT user_id FROM marketplace_listings WHERE id = ?').get(listingId) as { user_id: string } | undefined;
+  return row?.user_id || null;
+}
+
+export function updateListing(listingId: string, userId: string, data: { product?: string; description?: string; price?: string; quantity?: string; status?: string }): boolean {
+  const d = getDb();
+  const owner = getListingOwner(listingId);
+  if (!owner || owner !== userId) return false;
+
+  const fields: string[] = [];
+  const values: unknown[] = [];
+  if (data.product) { fields.push('product = ?'); values.push(data.product); }
+  if (data.description) { fields.push('description = ?'); values.push(data.description); }
+  if (data.price) { fields.push('price = ?'); values.push(data.price); }
+  if (data.quantity) { fields.push('quantity = ?'); values.push(data.quantity); }
+  if (data.status) { fields.push('status = ?'); values.push(data.status); }
+
+  if (fields.length === 0) return false;
+  values.push(listingId);
+  d.prepare(`UPDATE marketplace_listings SET ${fields.join(', ')} WHERE id = ?`).run(...values);
+  return true;
+}
+
+export function deleteListing(listingId: string, userId: string): boolean {
+  const d = getDb();
+  const owner = getListingOwner(listingId);
+  if (!owner || owner !== userId) return false;
+  d.prepare('UPDATE marketplace_listings SET status = ? WHERE id = ?').run('DELETED', listingId);
+  return true;
 }
 
 export default getDb;

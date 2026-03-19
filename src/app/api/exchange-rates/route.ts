@@ -119,12 +119,14 @@ export async function GET() {
     });
   }
 
-  // Absolute last resort — hardcoded rates
+  // Absolute last resort — hardcoded rates with staleness warning
   return NextResponse.json({
     rates: { INR: 1, USD: 85.5, EUR: 92.0, GBP: 108.0, AED: 23.3, JPY: 0.57, CNY: 11.8, SAR: 22.8, AUD: 55.0, CAD: 62.0, SGD: 63.0 },
     cachedAt: new Date().toISOString(),
     fresh: false,
     fallback: true,
+    stale: true,
+    staleWarning: 'These are hardcoded fallback rates and may be significantly outdated. Do not use for financial decisions.',
     source: 'hardcoded-emergency',
   });
 }

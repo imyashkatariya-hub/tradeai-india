@@ -366,8 +366,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   }
 
   const user = session?.user as Record<string, unknown> | undefined;
-  const tier = (user?.subscriptionTier as SubscriptionTier) || 'FREE';
-  const isUnlimited = queryStatus?.isUnlimited || tier !== 'FREE';
+  // Use server-fetched tier (authoritative) instead of JWT session value
+  const tier = (queryStatus?.tier as SubscriptionTier) || (user?.subscriptionTier as SubscriptionTier) || 'FREE';
+  const isUnlimited = queryStatus?.isUnlimited || false;
 
   const kycBadge = tier !== 'FREE' && TIER_CONFIG[tier].badge
     ? { label: TIER_CONFIG[tier].badge, color: tier === 'PRO' || tier === 'ENTERPRISE' ? 'text-saffron bg-saffron/10 border border-saffron/20' : 'text-blue-light bg-blue-brand/10 border border-blue-brand/20' }

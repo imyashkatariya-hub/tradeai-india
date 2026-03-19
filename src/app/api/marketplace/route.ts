@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { z } from 'zod';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
-import { createListing, getListings } from '@/lib/db';
+import { createListing, getListings, updateListing, deleteListing } from '@/lib/db';
 import { rateLimit, rateLimitHeaders, RATE_LIMITS } from '@/lib/rate-limit';
 
 const ListingSchema = z.object({
@@ -75,5 +75,59 @@ export async function POST(req: Request) {
       { error: { code: 'internal_error', message: 'Failed to create listing' } },
       { status: 500 }
     );
+  }
+}
+
+// PUT /api/marketplace — update a listing (ownership validated)
+export async function PUT(req: Request) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user) {
+      return NextResponse.json({ error: { code: 'unauthorized', message: 'Authentication required' } }, { status: 401 });
+    }
+
+    const userId = (session.user as Record<string, unknown>).id as string;
+    const body = await req.json();
+    const { listingId, ...data } = body;
+
+    if (!listingId) {
+      return NextResponse.json({ error: { code: 'validation_error', message: 'Listing ID is required' } }, { status: 400 });
+    }
+
+    const success = updateListing(listingId, userId, data);
+    if (!success) {
+      return NextResponse.json({ error: { code: 'forbidden', message: 'You can only modify your own listings' } }, { status: 403 });
+    }
+
+    return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json({ error: { code: 'internal_error', message: 'Failed to update listing' } }, { status: 500 });
+  }
+}
+
+// DELETE /api/marketplace — delete a listing (ownership validated)
+export async function DELETE(req: Request) {
+  try {
+    const session = await getServerSession(authOptions);
+    if (!session?.user) {
+      return NextResponse.json({ error: { code: 'unauthorized', message: 'Authentication required' } }, { status: 401 });
+    }
+
+    const userId = (session.user as Record<string, unknown>).id as string;
+    const { searchParams } = new URL(req.url);
+    const listingId = searchParams.get('id');
+
+    if (!listingId) {
+      return NextResponse.json({ error: { code: 'validation_error', message: 'Listing ID is required' } }, { status: 400 });
+    }
+
+    const success = deleteListing(listingId, userId);
+    if (!success) {
+      return NextResponse.json({ error: { code: 'forbidden', message: 'You can only delete your own listings' } }, { status: 403 });
+    }
+
+    return NextResponse.json({ success: true });
+  } catch {
+    return NextResponse.json({ error: { code: 'internal_error', message: 'Failed to delete listing' } }, { status: 500 });
   }
 }

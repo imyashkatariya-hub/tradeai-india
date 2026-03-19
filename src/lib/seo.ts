@@ -2,7 +2,7 @@
 
 import type { Metadata } from 'next';
 
-const SITE_URL = 'https://tradeai-india.onrender.com';
+const SITE_URL = process.env.SITE_URL || process.env.NEXTAUTH_URL || 'https://tradeai-india.onrender.com';
 const SITE_NAME = 'TradeAI India';
 
 export function generatePageMeta({

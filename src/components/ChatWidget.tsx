@@ -6,8 +6,9 @@ import Link from 'next/link';
 import { motion, AnimatePresence, type Variants } from 'framer-motion';
 import { MessageCircle, X, Bot, Mail, HelpCircle, Clock } from 'lucide-react';
 
+const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919000000000';
 const WHATSAPP_URL =
-  'https://wa.me/919000000000?text=Hi%20TradeAI%2C%20I%20need%20help%20with...';
+  `https://wa.me/${WHATSAPP_NUMBER}?text=Hi%20TradeAI%2C%20I%20need%20help%20with...`;
 const SESSION_KEY = 'chatWidgetSeen';
 const AUTO_OPEN_DELAY = 30_000; // 30 seconds
 

@@ -32,7 +32,9 @@ function LoginForm() {
       toast.error('Invalid email or password');
     } else {
       toast.success('Welcome back!');
-      const callbackUrl = searchParams.get('callbackUrl') || '/dashboard';
+      const raw = searchParams.get('callbackUrl') || '/dashboard';
+      // Prevent open redirect: only allow relative paths, block protocol-relative URLs
+      const callbackUrl = (raw.startsWith('/') && !raw.startsWith('//')) ? raw : '/dashboard';
       router.push(callbackUrl);
     }
   };
