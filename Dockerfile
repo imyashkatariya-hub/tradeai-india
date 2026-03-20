@@ -29,8 +29,8 @@ RUN addgroup --system --gid 1001 nodejs && \
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
-# Copy the SQLite database if it exists
-COPY --from=builder /app/tradeai.db* ./
+# Ensure DB directory is writable; DB will be created at runtime
+RUN mkdir -p /app/data && chown nextjs:nodejs /app/data
 
 USER nextjs
 
