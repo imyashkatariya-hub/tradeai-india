@@ -1,21 +1,15 @@
-# ─── Stage 1: Dependencies ───
-FROM node:20-alpine AS deps
-RUN apk add --no-cache python3 make g++ gcc
-WORKDIR /app
-COPY package.json package-lock.json ./
-RUN npm ci
-
-# ─── Stage 2: Build ───
-FROM node:20-alpine AS builder
-RUN apk add --no-cache python3 make g++ gcc
+# ─── Stage 1: Build ───
+FROM node:20-slim AS builder
+RUN apt-get update && apt-get install -y python3 make g++ && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY package.json package-lock.json ./
 RUN npm ci
 COPY . .
+ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
-# ─── Stage 3: Production Runner ───
-FROM node:20-alpine AS runner
+# ─── Stage 2: Production Runner ───
+FROM node:20-slim AS runner
 WORKDIR /app
 
 ENV NODE_ENV=production
@@ -35,6 +29,6 @@ ENV PORT=3000
 ENV HOSTNAME="0.0.0.0"
 
 HEALTHCHECK --interval=30s --timeout=10s --start-period=15s --retries=3 \
-  CMD wget --no-verbose --tries=1 --spider http://localhost:3000/api/health || exit 1
+  CMD node -e "require('http').get('http://localhost:3000/api/health', r => process.exit(r.statusCode === 200 ? 0 : 1))" || exit 1
 
 CMD ["node", "server.js"]
