@@ -60,9 +60,26 @@ function initDb() {
       phone TEXT,
       company TEXT,
       role TEXT DEFAULT 'EXPORTER',
+      user_type TEXT DEFAULT 'indian_exporter',
+      country TEXT DEFAULT 'India',
+      company_website TEXT,
+      trust_score INTEGER DEFAULT 0,
+      is_verified INTEGER DEFAULT 0,
+      languages TEXT DEFAULT '["English"]',
+      profile_image TEXT,
+      city TEXT,
+      state TEXT,
+      export_categories TEXT DEFAULT '[]',
+      target_markets TEXT DEFAULT '[]',
+      years_in_business INTEGER DEFAULT 0,
+      total_trades INTEGER DEFAULT 0,
+      response_rate INTEGER DEFAULT 100,
+      avg_response_time TEXT DEFAULT '< 24 hours',
+      bio TEXT,
       gstin TEXT,
       iec_code TEXT,
       pan_number TEXT,
+      msme_registered INTEGER DEFAULT 0,
       kyc_status TEXT DEFAULT 'NONE',
       subscription_tier TEXT DEFAULT 'FREE',
       queries_used INTEGER DEFAULT 0,
@@ -100,6 +117,122 @@ function initDb() {
       status TEXT DEFAULT 'ACTIVE',
       created_at TEXT DEFAULT (datetime('now')),
       FOREIGN KEY (user_id) REFERENCES users(id)
+    );
+
+    -- ── B2B Marketplace: Product Listings (detailed) ──
+    CREATE TABLE IF NOT EXISTS product_listings (
+      id TEXT PRIMARY KEY,
+      seller_id TEXT NOT NULL,
+      product_name TEXT NOT NULL,
+      hs_code TEXT,
+      category TEXT,
+      min_order_qty INTEGER DEFAULT 1,
+      unit TEXT DEFAULT 'pieces',
+      price_min REAL,
+      price_max REAL,
+      currency TEXT DEFAULT 'USD',
+      specifications TEXT DEFAULT '{}',
+      images TEXT DEFAULT '[]',
+      description TEXT,
+      origin_state TEXT,
+      certifications TEXT DEFAULT '[]',
+      is_active INTEGER DEFAULT 1,
+      views INTEGER DEFAULT 0,
+      inquiries_count INTEGER DEFAULT 0,
+      created_at TEXT DEFAULT (datetime('now')),
+      updated_at TEXT DEFAULT (datetime('now')),
+      FOREIGN KEY (seller_id) REFERENCES users(id)
+    );
+
+    -- ── B2B Marketplace: Buying Requirements ──
+    CREATE TABLE IF NOT EXISTS buying_requirements (
+      id TEXT PRIMARY KEY,
+      buyer_id TEXT NOT NULL,
+      product_name TEXT NOT NULL,
+      category TEXT,
+      quantity INTEGER,
+      unit TEXT DEFAULT 'pieces',
+      target_price REAL,
+      currency TEXT DEFAULT 'USD',
+      delivery_port TEXT,
+      deadline TEXT,
+      description TEXT,
+      specifications TEXT,
+      status TEXT DEFAULT 'ACTIVE',
+      matched_sellers TEXT DEFAULT '[]',
+      responses_count INTEGER DEFAULT 0,
+      created_at TEXT DEFAULT (datetime('now')),
+      FOREIGN KEY (buyer_id) REFERENCES users(id)
+    );
+
+    -- ── B2B Marketplace: Seller Leads (when exporters respond to requirements) ──
+    CREATE TABLE IF NOT EXISTS seller_leads (
+      id TEXT PRIMARY KEY,
+      requirement_id TEXT NOT NULL,
+      seller_id TEXT NOT NULL,
+      message TEXT,
+      price_offered REAL,
+      currency TEXT DEFAULT 'USD',
+      delivery_time TEXT,
+      status TEXT DEFAULT 'PENDING',
+      paid_at TEXT,
+      created_at TEXT DEFAULT (datetime('now')),
+      FOREIGN KEY (requirement_id) REFERENCES buying_requirements(id),
+      FOREIGN KEY (seller_id) REFERENCES users(id)
+    );
+
+    -- ── B2B Marketplace: Inquiries (buyer→seller on specific products) ──
+    CREATE TABLE IF NOT EXISTS inquiries (
+      id TEXT PRIMARY KEY,
+      buyer_id TEXT NOT NULL,
+      seller_id TEXT NOT NULL,
+      product_id TEXT,
+      subject TEXT,
+      message TEXT NOT NULL,
+      quantity_needed INTEGER,
+      target_price REAL,
+      status TEXT DEFAULT 'PENDING',
+      created_at TEXT DEFAULT (datetime('now')),
+      FOREIGN KEY (buyer_id) REFERENCES users(id),
+      FOREIGN KEY (seller_id) REFERENCES users(id),
+      FOREIGN KEY (product_id) REFERENCES product_listings(id)
+    );
+
+    -- ── B2B Marketplace: Inquiry Messages (thread per inquiry) ──
+    CREATE TABLE IF NOT EXISTS inquiry_messages (
+      id TEXT PRIMARY KEY,
+      inquiry_id TEXT NOT NULL,
+      sender_id TEXT NOT NULL,
+      content TEXT NOT NULL,
+      created_at TEXT DEFAULT (datetime('now')),
+      FOREIGN KEY (inquiry_id) REFERENCES inquiries(id),
+      FOREIGN KEY (sender_id) REFERENCES users(id)
+    );
+
+    -- ── B2B Marketplace: Trade Reviews ──
+    CREATE TABLE IF NOT EXISTS trade_reviews (
+      id TEXT PRIMARY KEY,
+      reviewer_id TEXT NOT NULL,
+      reviewee_id TEXT NOT NULL,
+      inquiry_id TEXT,
+      rating INTEGER NOT NULL CHECK(rating >= 1 AND rating <= 5),
+      comment TEXT,
+      trade_value REAL,
+      currency TEXT DEFAULT 'USD',
+      created_at TEXT DEFAULT (datetime('now')),
+      FOREIGN KEY (reviewer_id) REFERENCES users(id),
+      FOREIGN KEY (reviewee_id) REFERENCES users(id)
+    );
+
+    -- ── B2B Marketplace: Saved Suppliers (buyer bookmarks) ──
+    CREATE TABLE IF NOT EXISTS saved_suppliers (
+      id TEXT PRIMARY KEY,
+      buyer_id TEXT NOT NULL,
+      seller_id TEXT NOT NULL,
+      created_at TEXT DEFAULT (datetime('now')),
+      FOREIGN KEY (buyer_id) REFERENCES users(id),
+      FOREIGN KEY (seller_id) REFERENCES users(id),
+      UNIQUE(buyer_id, seller_id)
     );
 
     CREATE TABLE IF NOT EXISTS chat_messages (
@@ -147,8 +280,11 @@ function initDb() {
 
     CREATE INDEX IF NOT EXISTS idx_reset_tokens_email ON password_reset_tokens(email);
 
-    -- Performance indexes (database-migrations skill)
+    -- Performance indexes
     CREATE INDEX IF NOT EXISTS idx_users_email ON users(email);
+    CREATE INDEX IF NOT EXISTS idx_users_user_type ON users(user_type);
+    CREATE INDEX IF NOT EXISTS idx_users_trust_score ON users(trust_score);
+    CREATE INDEX IF NOT EXISTS idx_users_is_verified ON users(is_verified);
     CREATE INDEX IF NOT EXISTS idx_query_logs_user_id ON query_logs(user_id);
     CREATE INDEX IF NOT EXISTS idx_query_logs_created_at ON query_logs(created_at);
     CREATE INDEX IF NOT EXISTS idx_marketplace_status ON marketplace_listings(status);
@@ -157,10 +293,59 @@ function initDb() {
     CREATE INDEX IF NOT EXISTS idx_messages_sender ON messages(sender_id);
     CREATE INDEX IF NOT EXISTS idx_messages_receiver ON messages(receiver_id);
     CREATE INDEX IF NOT EXISTS idx_messages_unread ON messages(receiver_id, is_read);
+    -- B2B Marketplace indexes
+    CREATE INDEX IF NOT EXISTS idx_product_listings_seller ON product_listings(seller_id);
+    CREATE INDEX IF NOT EXISTS idx_product_listings_category ON product_listings(category);
+    CREATE INDEX IF NOT EXISTS idx_product_listings_active ON product_listings(is_active);
+    CREATE INDEX IF NOT EXISTS idx_product_listings_hs ON product_listings(hs_code);
+    CREATE INDEX IF NOT EXISTS idx_buying_reqs_buyer ON buying_requirements(buyer_id);
+    CREATE INDEX IF NOT EXISTS idx_buying_reqs_status ON buying_requirements(status);
+    CREATE INDEX IF NOT EXISTS idx_buying_reqs_category ON buying_requirements(category);
+    CREATE INDEX IF NOT EXISTS idx_seller_leads_req ON seller_leads(requirement_id);
+    CREATE INDEX IF NOT EXISTS idx_seller_leads_seller ON seller_leads(seller_id);
+    CREATE INDEX IF NOT EXISTS idx_inquiries_buyer ON inquiries(buyer_id);
+    CREATE INDEX IF NOT EXISTS idx_inquiries_seller ON inquiries(seller_id);
+    CREATE INDEX IF NOT EXISTS idx_inquiries_product ON inquiries(product_id);
+    CREATE INDEX IF NOT EXISTS idx_inquiry_msgs_inquiry ON inquiry_messages(inquiry_id);
+    CREATE INDEX IF NOT EXISTS idx_trade_reviews_reviewee ON trade_reviews(reviewee_id);
+    CREATE INDEX IF NOT EXISTS idx_saved_suppliers_buyer ON saved_suppliers(buyer_id);
   `);
+
+  // ── Migrate existing users table (add new columns if missing) ──
+  migrateUsersTable();
 
   // Auto-seed demo accounts if database is empty (for fresh deployments)
   autoSeed();
+}
+
+// ── Safe migration: add new columns to existing users table ──
+function migrateUsersTable() {
+  const cols = db.prepare("PRAGMA table_info(users)").all() as { name: string }[];
+  const existing = new Set(cols.map(c => c.name));
+  const newCols: [string, string][] = [
+    ['user_type', "TEXT DEFAULT 'indian_exporter'"],
+    ['country', "TEXT DEFAULT 'India'"],
+    ['company_website', 'TEXT'],
+    ['trust_score', 'INTEGER DEFAULT 0'],
+    ['is_verified', 'INTEGER DEFAULT 0'],
+    ['languages', "TEXT DEFAULT '[\"English\"]'"],
+    ['profile_image', 'TEXT'],
+    ['city', 'TEXT'],
+    ['state', 'TEXT'],
+    ['export_categories', "TEXT DEFAULT '[]'"],
+    ['target_markets', "TEXT DEFAULT '[]'"],
+    ['years_in_business', 'INTEGER DEFAULT 0'],
+    ['total_trades', 'INTEGER DEFAULT 0'],
+    ['response_rate', 'INTEGER DEFAULT 100'],
+    ['avg_response_time', "TEXT DEFAULT '< 24 hours'"],
+    ['bio', 'TEXT'],
+    ['msme_registered', 'INTEGER DEFAULT 0'],
+  ];
+  for (const [name, def] of newCols) {
+    if (!existing.has(name)) {
+      db.exec(`ALTER TABLE users ADD COLUMN ${name} ${def}`);
+    }
+  }
 }
 
 function autoSeed() {
@@ -170,86 +355,176 @@ function autoSeed() {
   const userCount = db.prepare('SELECT COUNT(*) as count FROM users').get() as { count: number };
   if (userCount.count > 0) return; // Already seeded
 
-  console.log('[TradeAI] Empty database detected — seeding demo data...');
+  console.log('[TradeAI] Empty database detected — seeding B2B marketplace data...');
 
-  // Admin account — requires ADMIN_EMAIL and ADMIN_PASSWORD env vars
+  const demoPassword = process.env.DEMO_PASSWORD;
+  if (!demoPassword) {
+    console.warn('[TradeAI] DEMO_PASSWORD env var not set — skipping seed.');
+    return;
+  }
+  const hashedPwd = bcrypt.hashSync(demoPassword, 12);
+
+  // ── Admin account ──
   const adminEmail = process.env.ADMIN_EMAIL;
   const adminPassword = process.env.ADMIN_PASSWORD;
   if (adminEmail && adminPassword) {
     const masterId = crypto.randomUUID();
-    const hashedPassword = bcrypt.hashSync(adminPassword, 12);
-    db.prepare(`INSERT INTO users (id, name, email, password, company, role, subscription_tier, query_limit, kyc_status) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .run(masterId, process.env.ADMIN_NAME || 'Admin', adminEmail, hashedPassword, process.env.ADMIN_COMPANY || 'TradeAI India', 'EXPORTER', 'ENTERPRISE', 999999, 'ELITE');
-    console.log('[TradeAI] Admin account created from env vars.');
-  } else {
-    console.warn('[TradeAI] ADMIN_EMAIL and ADMIN_PASSWORD env vars not set — skipping admin seed.');
+    db.prepare(`INSERT INTO users (id, name, email, password, company, role, user_type, subscription_tier, query_limit, kyc_status, trust_score, is_verified, gst_verified, iec_verified, city, state, years_in_business, total_trades, bio, export_categories) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(masterId, process.env.ADMIN_NAME || 'Admin', adminEmail, bcrypt.hashSync(adminPassword, 12), process.env.ADMIN_COMPANY || 'TradeAI India', 'EXPORTER', 'indian_exporter', 'ENTERPRISE', 999999, 'ELITE', 95, 1, 1, 1, 'Mumbai', 'Maharashtra', 10, 250, 'Platform admin and verified exporter.', '["Technology","Software"]');
+    console.log('[TradeAI] Admin account created.');
   }
 
-  // Demo accounts — require DEMO_PASSWORD env var (no hardcoded passwords)
-  const demoPassword = process.env.DEMO_PASSWORD;
-  if (demoPassword) {
-    const demoAccounts = [
-      { name: 'Rajesh Kumar', email: 'demo@tradeai.in', company: 'Kumar Exports Pvt Ltd', role: 'EXPORTER' },
-      { name: 'Priya Sharma', email: 'importer@tradeai.in', company: 'Sharma Imports Ltd', role: 'IMPORTER' },
-      { name: 'Vikram Singh', email: 'cha@tradeai.in', company: 'VS Customs Services', role: 'CHA' },
-    ];
+  // ── 10 Sample Indian Exporters ──
+  const exporters = [
+    { name: 'Rajesh Kumar', email: 'rajesh@kumarexports.in', company: 'Kumar Exports Pvt Ltd', city: 'Mumbai', state: 'Maharashtra', years: 12, trades: 340, trust: 92, categories: ['Textiles', 'Garments'], bio: 'Leading textile exporter with 12+ years experience. Specialized in cotton and silk fabrics for global markets.', gst: 1, iec: 1, msme: 1 },
+    { name: 'Priya Mehta', email: 'priya@saffronspices.in', company: 'Saffron Spice Co.', city: 'Kochi', state: 'Kerala', years: 8, trades: 180, trust: 85, categories: ['Spices', 'Agriculture'], bio: 'Premium Indian spice exporter. FSSAI certified. Direct sourcing from farms across Kerala and Karnataka.', gst: 1, iec: 1, msme: 0 },
+    { name: 'Vikram Patel', email: 'vikram@patelchem.in', company: 'Patel Chemicals Ltd', city: 'Ahmedabad', state: 'Gujarat', years: 15, trades: 520, trust: 88, categories: ['Chemicals', 'Pharmaceuticals'], bio: 'ISO 9001:2015 certified chemical manufacturer and exporter. Supply to 40+ countries.', gst: 1, iec: 1, msme: 1 },
+    { name: 'Anita Reddy', email: 'anita@reddygems.in', company: 'Reddy Gems & Jewelry', city: 'Jaipur', state: 'Rajasthan', years: 20, trades: 750, trust: 95, categories: ['Gems & Jewelry'], bio: 'Third-generation gem exporter. GIA certified. Specializing in emeralds, rubies and diamond jewelry.', gst: 1, iec: 1, msme: 0 },
+    { name: 'Suresh Agarwal', email: 'suresh@agriking.in', company: 'AgriKing Exports', city: 'Indore', state: 'Madhya Pradesh', years: 6, trades: 95, trust: 72, categories: ['Agriculture', 'Spices'], bio: 'Organic farm produce exporter. APEDA registered. Specializing in soybean, wheat and pulses.', gst: 1, iec: 1, msme: 1 },
+    { name: 'Deepa Iyer', email: 'deepa@silkhouse.in', company: 'Silk House India', city: 'Bengaluru', state: 'Karnataka', years: 10, trades: 210, trust: 82, categories: ['Textiles', 'Handicrafts'], bio: 'Handloom silk sarees and fabrics. Working with 500+ weavers across South India.', gst: 1, iec: 0, msme: 1 },
+    { name: 'Rohit Sharma', email: 'rohit@techparts.in', company: 'TechParts India', city: 'Chennai', state: 'Tamil Nadu', years: 5, trades: 60, trust: 65, categories: ['Electronics', 'Machinery'], bio: 'Auto parts and electronic components manufacturer-exporter. IATF 16949 certified.', gst: 1, iec: 1, msme: 1 },
+    { name: 'Meena Nair', email: 'meena@ayurvedicworld.in', company: 'Ayurvedic World Exports', city: 'Thrissur', state: 'Kerala', years: 7, trades: 130, trust: 78, categories: ['Pharmaceuticals', 'Agriculture'], bio: 'GMP certified Ayurvedic and herbal product exporter. WHO-GMP certified manufacturing unit.', gst: 1, iec: 1, msme: 0 },
+    { name: 'Arjun Singh', email: 'arjun@singhsteel.in', company: 'Singh Steel Works', city: 'Ludhiana', state: 'Punjab', years: 18, trades: 400, trust: 90, categories: ['Machinery', 'Electronics'], bio: 'Steel and iron products manufacturer-exporter. BIS certified. Supply to construction and auto sectors globally.', gst: 1, iec: 1, msme: 1 },
+    { name: 'Kavita Joshi', email: 'kavita@leathercraft.in', company: 'LeatherCraft India', city: 'Kanpur', state: 'Uttar Pradesh', years: 9, trades: 155, trust: 76, categories: ['Textiles', 'Handicrafts'], bio: 'Premium leather goods exporter. Eco-friendly tanning. CLE member.', gst: 1, iec: 1, msme: 1 },
+  ];
 
-    for (const acc of demoAccounts) {
-      const id = crypto.randomUUID();
-      const hashedPassword = bcrypt.hashSync(demoPassword, 12);
-      db.prepare(`INSERT INTO users (id, name, email, password, company, role, subscription_tier, query_limit) VALUES (?, ?, ?, ?, ?, ?, 'FREE', 10)`)
-        .run(id, acc.name, acc.email, hashedPassword, acc.company, acc.role);
-    }
-    console.log('[TradeAI] Demo accounts created from env vars.');
-  } else {
-    console.warn('[TradeAI] DEMO_PASSWORD env var not set — skipping demo account seed.');
+  const exporterIds: string[] = [];
+  for (const e of exporters) {
+    const id = crypto.randomUUID();
+    exporterIds.push(id);
+    db.prepare(`INSERT INTO users (id, name, email, password, company, role, user_type, city, state, years_in_business, total_trades, trust_score, is_verified, gst_verified, iec_verified, msme_registered, export_categories, bio, response_rate, avg_response_time, subscription_tier, query_limit) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(id, e.name, e.email, hashedPwd, e.company, 'EXPORTER', 'indian_exporter', e.city, e.state, e.years, e.trades, e.trust, 1, e.gst, e.iec, e.msme, JSON.stringify(e.categories), e.bio, 85 + Math.floor(Math.random() * 15), '< 24 hours', 'FREE', 10);
   }
 
-  // Sample marketplace listings (only if demo accounts were created)
-  const exporter = db.prepare('SELECT id FROM users WHERE email = ?').get('demo@tradeai.in') as { id: string } | undefined;
-  const importer = db.prepare('SELECT id FROM users WHERE email = ?').get('importer@tradeai.in') as { id: string } | undefined;
+  // ── 5 Sample Global Buyers ──
+  const buyers = [
+    { name: 'Ahmed Al-Rashid', email: 'ahmed@dubaitrading.ae', company: 'Dubai Trading Corp', country: 'UAE', languages: ['English', 'Arabic'] },
+    { name: 'Sarah Chen', email: 'sarah@chinamart.cn', company: 'ChinaMart International', country: 'China', languages: ['English', 'Mandarin'] },
+    { name: 'James Wilson', email: 'james@ukimports.co.uk', company: 'UK Imports Ltd', country: 'United Kingdom', languages: ['English'] },
+    { name: 'Maria Santos', email: 'maria@braziltrade.br', company: 'Brazil Trade Solutions', country: 'Brazil', languages: ['English', 'Portuguese'] },
+    { name: 'Klaus Mueller', email: 'klaus@germangoods.de', company: 'German Goods GmbH', country: 'Germany', languages: ['English', 'German'] },
+  ];
 
-  if (exporter) {
-    const sellListings = [
-      { product: 'Basmati Rice 1121 Sella', hsCode: '1006.30.90', quantity: '50 MT', price: '1250', currency: 'USD', country: 'India', description: 'Premium quality 1121 Sella Basmati Rice. Length: 8.35mm+. Moisture: 12% max. Sortex clean.' },
-      { product: 'Cotton Bed Sheets (King Size)', hsCode: '6302.21.00', quantity: '10,000 pieces', price: '8.50', currency: 'USD', country: 'India', description: '100% cotton bed sheets, 300 TC, King size. OEKO-TEX certified.' },
-      { product: 'Hand-knotted Wool Carpets', hsCode: '5701.10.00', quantity: '500 pieces', price: '120', currency: 'USD', country: 'India', description: 'Traditional Kashmiri hand-knotted wool carpets. 6x9 ft. 200 knots per sq inch.' },
-      { product: 'Organic Turmeric Powder', hsCode: '0910.30.10', quantity: '20 MT', price: '2800', currency: 'USD', country: 'India', description: 'USDA Organic certified turmeric powder. Curcumin 3%+. From Erode, Tamil Nadu.' },
-    ];
-    for (const l of sellListings) {
-      db.prepare(`INSERT INTO marketplace_listings (id, user_id, type, product, hs_code, quantity, price, currency, country, description) VALUES (?, ?, 'SELL', ?, ?, ?, ?, ?, ?, ?)`)
-        .run(crypto.randomUUID(), exporter.id, l.product, l.hsCode, l.quantity, l.price, l.currency, l.country, l.description);
-    }
+  const buyerIds: string[] = [];
+  for (const b of buyers) {
+    const id = crypto.randomUUID();
+    buyerIds.push(id);
+    db.prepare(`INSERT INTO users (id, name, email, password, company, role, user_type, country, languages, subscription_tier, query_limit) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(id, b.name, b.email, hashedPwd, b.company, 'IMPORTER', 'global_buyer', b.country, JSON.stringify(b.languages), 'FREE', 0);
   }
 
-  if (importer) {
-    const buyListings = [
-      { product: 'Solar Panels (Mono PERC)', hsCode: '8541.40.00', quantity: '5000 units', price: '0.22', currency: 'USD', country: 'China', description: '550W mono PERC solar panels. Tier 1 brands preferred. BIS certification needed.' },
-      { product: 'CNC Machine Parts', hsCode: '8466.93.00', quantity: '200 sets', price: '450', currency: 'USD', country: 'Germany', description: 'Precision CNC machine spare parts. ISO 9001 certified suppliers only.' },
-      { product: 'Crude Palm Oil (CPO)', hsCode: '1511.10.00', quantity: '1000 MT', price: '850', currency: 'USD', country: 'Malaysia', description: 'Crude palm oil in flexi-bags. FFA max 5%. CFR Kandla port.' },
-    ];
-    for (const l of buyListings) {
-      db.prepare(`INSERT INTO marketplace_listings (id, user_id, type, product, hs_code, quantity, price, currency, country, description) VALUES (?, ?, 'BUY', ?, ?, ?, ?, ?, ?, ?)`)
-        .run(crypto.randomUUID(), importer.id, l.product, l.hsCode, l.quantity, l.price, l.currency, l.country, l.description);
-    }
+  // ── 20 Sample Product Listings ──
+  const products = [
+    { seller: 0, name: 'Premium Basmati Rice 1121 Sella', hs: '1006.30', cat: 'Agriculture', moq: 25, unit: 'MT', pMin: 1100, pMax: 1350, desc: 'Premium quality 1121 Sella Basmati Rice. Length 8.35mm+, Moisture 12% max. Sortex clean. APEDA certified.', state: 'Maharashtra', certs: ['APEDA', 'FSSAI', 'ISO 22000'] },
+    { seller: 0, name: '100% Cotton Bed Sheets 300TC', hs: '6302.21', cat: 'Textiles', moq: 5000, unit: 'pieces', pMin: 7, pMax: 12, desc: '100% combed cotton, 300 thread count. King/Queen sizes. OEKO-TEX Standard 100 certified.', state: 'Maharashtra', certs: ['OEKO-TEX', 'ISO 9001'] },
+    { seller: 1, name: 'Organic Turmeric Powder (Alleppey)', hs: '0910.30', cat: 'Spices', moq: 5, unit: 'MT', pMin: 2500, pMax: 3200, desc: 'USDA & EU Organic certified turmeric. Curcumin content 3%+. From Alleppey, Kerala. Steam sterilized.', state: 'Kerala', certs: ['USDA Organic', 'EU Organic', 'FSSAI'] },
+    { seller: 1, name: 'Black Pepper (Malabar Grade)', hs: '0904.11', cat: 'Spices', moq: 2, unit: 'MT', pMin: 5800, pMax: 6500, desc: 'Premium Malabar black pepper. 550 g/l bulk density. Moisture 12% max. ASTA grade.', state: 'Kerala', certs: ['Spices Board', 'FSSAI'] },
+    { seller: 2, name: 'Caustic Soda Flakes 98%', hs: '2815.11', cat: 'Chemicals', moq: 50, unit: 'MT', pMin: 380, pMax: 420, desc: 'Industrial grade caustic soda flakes. NaOH 98% min. Packed in 25kg PP bags with PE liner.', state: 'Gujarat', certs: ['ISO 9001', 'REACH'] },
+    { seller: 2, name: 'Paracetamol IP/BP 500mg', hs: '2924.29', cat: 'Pharmaceuticals', moq: 10000, unit: 'kg', pMin: 3, pMax: 5, desc: 'Pharmaceutical grade Paracetamol. IP/BP/USP compliant. WHO-GMP certified facility.', state: 'Gujarat', certs: ['WHO-GMP', 'ISO 14001'] },
+    { seller: 3, name: 'Natural Emerald Gemstones (Certified)', hs: '7103.91', cat: 'Gems & Jewelry', moq: 10, unit: 'carats', pMin: 200, pMax: 800, desc: 'Natural Zambian and Colombian origin emeralds. GIA certified. Available in various cuts.', state: 'Rajasthan', certs: ['GIA', 'IGI'] },
+    { seller: 3, name: '22K Gold Temple Jewelry Set', hs: '7113.19', cat: 'Gems & Jewelry', moq: 5, unit: 'sets', pMin: 2000, pMax: 8000, desc: 'Traditional South Indian temple jewelry. 22K hallmarked gold. Custom designs available.', state: 'Rajasthan', certs: ['BIS Hallmark'] },
+    { seller: 4, name: 'Organic Soybean Meal (Non-GMO)', hs: '2304.00', cat: 'Agriculture', moq: 100, unit: 'MT', pMin: 450, pMax: 520, desc: 'Non-GMO organic soybean meal for animal feed. Protein 46% min. APEDA certified.', state: 'Madhya Pradesh', certs: ['APEDA', 'Organic India'] },
+    { seller: 4, name: 'Fresh Alphonso Mangoes (Ratnagiri)', hs: '0804.50', cat: 'Agriculture', moq: 2, unit: 'MT', pMin: 3000, pMax: 4500, desc: 'GI tagged Ratnagiri Alphonso mangoes. Export quality. Air freight available.', state: 'Madhya Pradesh', certs: ['GI Tag', 'APEDA'] },
+    { seller: 5, name: 'Handloom Silk Sarees (Kanchipuram)', hs: '5007.20', cat: 'Textiles', moq: 50, unit: 'pieces', pMin: 80, pMax: 300, desc: 'Pure mulberry silk Kanchipuram sarees with zari work. GI tagged. Handwoven by traditional artisans.', state: 'Karnataka', certs: ['GI Tag', 'Silk Mark'] },
+    { seller: 5, name: 'Handcrafted Wooden Decor Items', hs: '4420.10', cat: 'Handicrafts', moq: 100, unit: 'pieces', pMin: 15, pMax: 45, desc: 'Sandalwood and rosewood carved decorative items. FSC certified wood. Traditional Mysore craft.', state: 'Karnataka', certs: ['FSC', 'EPCH'] },
+    { seller: 6, name: 'Auto Brake Pads (OEM Quality)', hs: '6813.81', cat: 'Machinery', moq: 1000, unit: 'sets', pMin: 4, pMax: 12, desc: 'OEM quality ceramic and semi-metallic brake pads. For passenger cars and light trucks. ECE R90 approved.', state: 'Tamil Nadu', certs: ['IATF 16949', 'ECE R90'] },
+    { seller: 6, name: 'LED PCB Assembly Modules', hs: '8534.00', cat: 'Electronics', moq: 500, unit: 'pieces', pMin: 2, pMax: 8, desc: 'Custom LED PCB assembly. SMD and through-hole. RoHS compliant. Quick turn prototyping available.', state: 'Tamil Nadu', certs: ['RoHS', 'UL'] },
+    { seller: 7, name: 'Ashwagandha Root Extract 5%', hs: '1302.19', cat: 'Pharmaceuticals', moq: 500, unit: 'kg', pMin: 25, pMax: 40, desc: 'Standardized Ashwagandha extract. 5% Withanolides by HPLC. Organic certified.', state: 'Kerala', certs: ['USDA Organic', 'GMP', 'Kosher'] },
+    { seller: 7, name: 'Moringa Leaf Powder (Organic)', hs: '1211.90', cat: 'Agriculture', moq: 1, unit: 'MT', pMin: 1800, pMax: 2500, desc: 'Organic Moringa oleifera leaf powder. Air dried. Rich in nutrients. Private labeling available.', state: 'Kerala', certs: ['USDA Organic', 'EU Organic'] },
+    { seller: 8, name: 'Stainless Steel Pipes SS304', hs: '7306.40', cat: 'Machinery', moq: 5, unit: 'MT', pMin: 2200, pMax: 2800, desc: 'SS304 seamless pipes. OD 6mm-610mm. ASTM A312 compliant. Mill test certificates provided.', state: 'Punjab', certs: ['ISO 9001', 'PED'] },
+    { seller: 8, name: 'MS Angle Iron (Structural)', hs: '7216.21', cat: 'Machinery', moq: 20, unit: 'MT', pMin: 550, pMax: 650, desc: 'Mild steel angle iron. IS 2062 grade. Available in all standard sizes. BIS certified.', state: 'Punjab', certs: ['BIS', 'ISO 9001'] },
+    { seller: 9, name: 'Genuine Leather Messenger Bags', hs: '4202.21', cat: 'Textiles', moq: 200, unit: 'pieces', pMin: 25, pMax: 55, desc: 'Full grain leather messenger bags. Vegetable tanned. Custom embossing available. CLE member.', state: 'Uttar Pradesh', certs: ['CLE', 'LWG'] },
+    { seller: 9, name: 'Leather Safety Gloves (Industrial)', hs: '4203.29', cat: 'Textiles', moq: 5000, unit: 'pairs', pMin: 2, pMax: 5, desc: 'Split leather safety gloves. CE marked. EN 388 certified. Reinforced palm for heavy duty use.', state: 'Uttar Pradesh', certs: ['CE', 'EN 388'] },
+  ];
+
+  for (const p of products) {
+    db.prepare(`INSERT INTO product_listings (id, seller_id, product_name, hs_code, category, min_order_qty, unit, price_min, price_max, currency, description, origin_state, certifications, specifications, images) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(crypto.randomUUID(), exporterIds[p.seller], p.name, p.hs, p.cat, p.moq, p.unit, p.pMin, p.pMax, 'USD', p.desc, p.state, JSON.stringify(p.certs), '{}', '[]');
   }
 
-  console.log('[TradeAI] Demo data seeded successfully.');
+  // ── 5 Sample Buying Requirements ──
+  const requirements = [
+    { buyer: 0, name: 'Basmati Rice (1121 variety)', cat: 'Agriculture', qty: 100, unit: 'MT', price: 1200, port: 'Jebel Ali, UAE', deadline: '2026-06-01', desc: 'Looking for premium quality 1121 Basmati rice for UAE market. Must be APEDA certified. Regular supply needed.' },
+    { buyer: 1, name: 'Raw Cotton Bales', cat: 'Textiles', qty: 500, unit: 'MT', price: 1800, port: 'Shanghai, China', deadline: '2026-05-15', desc: 'Need Shankar-6 or MCU-5 cotton bales. Staple length 28mm+. For textile mills in Jiangsu province.' },
+    { buyer: 2, name: 'Organic Spice Gift Sets', cat: 'Spices', qty: 10000, unit: 'pieces', price: 15, port: 'Felixstowe, UK', deadline: '2026-08-01', desc: 'Retail-ready organic spice gift boxes for UK supermarkets. Need BRCGS certification. Private label.' },
+    { buyer: 3, name: 'Granite Slabs (Black Galaxy)', cat: 'Machinery', qty: 200, unit: 'containers', price: 18000, port: 'Santos, Brazil', deadline: '2026-07-01', desc: 'Black Galaxy granite slabs 280x160cm. Polished finish. Regular monthly supply of 20 containers.' },
+    { buyer: 4, name: 'Pharmaceutical APIs (Metformin)', cat: 'Pharmaceuticals', qty: 50, unit: 'MT', price: 12, port: 'Hamburg, Germany', deadline: '2026-04-30', desc: 'Metformin HCl API for EU market. Must be EDQM CEP certified. WHO prequalified manufacturer preferred.' },
+  ];
+
+  for (const r of requirements) {
+    db.prepare(`INSERT INTO buying_requirements (id, buyer_id, product_name, category, quantity, unit, target_price, currency, delivery_port, deadline, description) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(crypto.randomUUID(), buyerIds[r.buyer], r.name, r.cat, r.qty, r.unit, r.price, 'USD', r.port, r.deadline, r.desc);
+  }
+
+  // ── Sample Reviews ──
+  const reviewData = [
+    { reviewer: 0, reviewee: 0, rating: 5, comment: 'Excellent quality basmati rice. Timely delivery and great communication.', value: 125000 },
+    { reviewer: 1, reviewee: 1, rating: 4, comment: 'Good quality spices. Packaging could be improved for long sea freight.', value: 45000 },
+    { reviewer: 2, reviewee: 0, rating: 5, comment: 'Very professional. Documents were perfect. Will order again.', value: 80000 },
+    { reviewer: 4, reviewee: 2, rating: 4, comment: 'Chemicals met all specifications. Fast response to inquiries.', value: 200000 },
+    { reviewer: 0, reviewee: 3, rating: 5, comment: 'Beautiful gemstones. GIA certification gave us confidence. Premium quality.', value: 50000 },
+    { reviewer: 2, reviewee: 5, rating: 5, comment: 'The silk sarees are stunning. Our customers love them. Repeat order placed.', value: 35000 },
+    { reviewer: 3, reviewee: 8, rating: 4, comment: 'Steel quality is consistent. Good pricing for bulk orders.', value: 150000 },
+    { reviewer: 1, reviewee: 9, rating: 5, comment: 'Leather quality exceeds expectations. Custom embossing was perfect.', value: 22000 },
+  ];
+
+  for (const rv of reviewData) {
+    db.prepare(`INSERT INTO trade_reviews (id, reviewer_id, reviewee_id, rating, comment, trade_value, currency) VALUES (?, ?, ?, ?, ?, ?, ?)`)
+      .run(crypto.randomUUID(), buyerIds[rv.reviewer], exporterIds[rv.reviewee], rv.rating, rv.comment, rv.value, 'USD');
+  }
+
+  // ── Also seed old marketplace_listings for backward compat ──
+  const oldListings = [
+    { seller: exporterIds[0], product: 'Basmati Rice 1121 Sella', hsCode: '1006.30.90', quantity: '50 MT', price: '1250', country: 'India', description: 'Premium quality 1121 Sella Basmati Rice.' },
+    { seller: exporterIds[1], product: 'Organic Turmeric Powder', hsCode: '0910.30.10', quantity: '20 MT', price: '2800', country: 'India', description: 'USDA Organic certified turmeric powder.' },
+  ];
+  for (const l of oldListings) {
+    db.prepare(`INSERT INTO marketplace_listings (id, user_id, type, product, hs_code, quantity, price, currency, country, description) VALUES (?, ?, 'SELL', ?, ?, ?, ?, 'USD', ?, ?)`)
+      .run(crypto.randomUUID(), l.seller, l.product, l.hsCode, l.quantity, l.price, l.country, l.description);
+  }
+
+  console.log('[TradeAI] B2B marketplace data seeded: 10 exporters, 5 buyers, 20 products, 5 requirements, 8 reviews.');
 }
 
-export function createUser(name: string, email: string, password: string, company?: string, role?: string) {
+export function createUser(
+  name: string,
+  email: string,
+  password: string,
+  company?: string,
+  role?: string,
+  opts?: {
+    userType?: 'indian_exporter' | 'global_buyer';
+    country?: string;
+    companyWebsite?: string;
+    city?: string;
+    state?: string;
+    exportCategories?: string[];
+    targetMarkets?: string[];
+    languages?: string[];
+  }
+) {
   const d = getDb();
   const id = crypto.randomUUID();
   const hashedPassword = bcrypt.hashSync(password, 12);
+  const userType = opts?.userType || 'indian_exporter';
   const tier = 'FREE';
-  const queryLimit = 10;
+  const queryLimit = userType === 'global_buyer' ? 0 : 10; // Buyers don't get AI tool queries
 
   d.prepare(`
-    INSERT INTO users (id, name, email, password, company, role, subscription_tier, query_limit)
-    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-  `).run(id, name, email, hashedPassword, company || '', role || 'EXPORTER', tier, queryLimit);
+    INSERT INTO users (id, name, email, password, company, role, user_type, country, company_website,
+      city, state, export_categories, target_markets, languages, subscription_tier, query_limit)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    id, name, email, hashedPassword, company || '', role || 'EXPORTER',
+    userType, opts?.country || 'India', opts?.companyWebsite || '',
+    opts?.city || '', opts?.state || '',
+    JSON.stringify(opts?.exportCategories || []),
+    JSON.stringify(opts?.targetMarkets || []),
+    JSON.stringify(opts?.languages || ['English']),
+    tier, queryLimit
+  );
 
-  return { id, name, email, company, role: role || 'EXPORTER', kycStatus: 'NONE', subscriptionTier: tier };
+  return { id, name, email, company, role: role || 'EXPORTER', userType, kycStatus: 'NONE', subscriptionTier: tier };
 }
 
 export function getUserByEmail(email: string) {
@@ -627,6 +902,506 @@ export function deleteListing(listingId: string, userId: string): boolean {
   const owner = getListingOwner(listingId);
   if (!owner || owner !== userId) return false;
   d.prepare('UPDATE marketplace_listings SET status = ? WHERE id = ?').run('DELETED', listingId);
+  return true;
+}
+
+// ═══════════════════════════════════════════════════════════════════════════
+//  B2B MARKETPLACE FUNCTIONS
+// ═══════════════════════════════════════════════════════════════════════════
+
+// ── Trust Score Calculation ──
+export function calculateTrustScore(userId: string): number {
+  const d = getDb();
+  const user = d.prepare('SELECT * FROM users WHERE id = ?').get(userId) as Record<string, unknown> | undefined;
+  if (!user) return 0;
+
+  let score = 0;
+  // GST verified: +20
+  if (user.gst_verified) score += 20;
+  // IEC verified: +20
+  if (user.iec_verified) score += 20;
+  // Profile completeness: up to +15
+  let profileFields = 0;
+  if (user.company) profileFields++;
+  if (user.phone) profileFields++;
+  if (user.bio) profileFields++;
+  if (user.city) profileFields++;
+  if (user.company_website) profileFields++;
+  if (user.profile_image) profileFields++;
+  score += Math.min(15, Math.round((profileFields / 6) * 15));
+  // Reviews: up to +25
+  const reviews = d.prepare('SELECT AVG(rating) as avg_rating, COUNT(*) as count FROM trade_reviews WHERE reviewee_id = ?').get(userId) as { avg_rating: number | null; count: number };
+  if (reviews.count > 0 && reviews.avg_rating) {
+    score += Math.min(25, Math.round((reviews.avg_rating / 5) * 25));
+  }
+  // Response rate: up to +10
+  const rr = (user.response_rate as number) || 0;
+  score += Math.min(10, Math.round((rr / 100) * 10));
+  // Years in business: up to +10
+  const years = (user.years_in_business as number) || 0;
+  score += Math.min(10, years);
+
+  // Update score in DB
+  d.prepare('UPDATE users SET trust_score = ? WHERE id = ?').run(score, userId);
+  return score;
+}
+
+export function getTrustBadge(score: number): { label: string; color: string; tier: string } {
+  if (score >= 80) return { label: 'Trusted Exporter', color: 'gold', tier: 'gold' };
+  if (score >= 60) return { label: 'Verified Seller', color: 'silver', tier: 'silver' };
+  if (score >= 40) return { label: 'Active Seller', color: 'bronze', tier: 'bronze' };
+  return { label: '', color: '', tier: 'none' };
+}
+
+// ── Product Listings ──
+export function createProductListing(sellerId: string, data: {
+  productName: string; hsCode?: string; category?: string;
+  minOrderQty?: number; unit?: string; priceMin?: number; priceMax?: number;
+  currency?: string; specifications?: Record<string, string>; images?: string[];
+  description?: string; originState?: string; certifications?: string[];
+}) {
+  const d = getDb();
+  const id = crypto.randomUUID();
+  d.prepare(`
+    INSERT INTO product_listings (id, seller_id, product_name, hs_code, category, min_order_qty,
+      unit, price_min, price_max, currency, specifications, images, description, origin_state, certifications)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    id, sellerId, data.productName, data.hsCode || '', data.category || '',
+    data.minOrderQty || 1, data.unit || 'pieces', data.priceMin || 0, data.priceMax || 0,
+    data.currency || 'USD', JSON.stringify(data.specifications || {}),
+    JSON.stringify(data.images || []), data.description || '',
+    data.originState || '', JSON.stringify(data.certifications || [])
+  );
+  return id;
+}
+
+export function getProductListings(filters?: {
+  category?: string; hsCode?: string; sellerId?: string;
+  search?: string; minPrice?: number; maxPrice?: number;
+  minMOQ?: number; maxMOQ?: number; limit?: number; offset?: number;
+}) {
+  const d = getDb();
+  let query = `
+    SELECT pl.*, u.name as seller_name, u.company as seller_company, u.trust_score,
+      u.is_verified, u.city as seller_city, u.state as seller_state, u.profile_image,
+      u.gst_verified, u.iec_verified, u.response_rate, u.avg_response_time
+    FROM product_listings pl
+    JOIN users u ON pl.seller_id = u.id
+    WHERE pl.is_active = 1
+  `;
+  const params: unknown[] = [];
+
+  if (filters?.category) { query += ' AND pl.category = ?'; params.push(filters.category); }
+  if (filters?.hsCode) { query += ' AND pl.hs_code LIKE ?'; params.push(`${filters.hsCode}%`); }
+  if (filters?.sellerId) { query += ' AND pl.seller_id = ?'; params.push(filters.sellerId); }
+  if (filters?.search) { query += ' AND (pl.product_name LIKE ? OR pl.description LIKE ?)'; params.push(`%${filters.search}%`, `%${filters.search}%`); }
+  if (filters?.minPrice) { query += ' AND pl.price_max >= ?'; params.push(filters.minPrice); }
+  if (filters?.maxPrice) { query += ' AND pl.price_min <= ?'; params.push(filters.maxPrice); }
+  if (filters?.minMOQ) { query += ' AND pl.min_order_qty >= ?'; params.push(filters.minMOQ); }
+  if (filters?.maxMOQ) { query += ' AND pl.min_order_qty <= ?'; params.push(filters.maxMOQ); }
+
+  query += ' ORDER BY u.trust_score DESC, pl.created_at DESC';
+  if (filters?.limit) { query += ' LIMIT ?'; params.push(filters.limit); }
+  if (filters?.offset) { query += ' OFFSET ?'; params.push(filters.offset); }
+
+  return d.prepare(query).all(...params);
+}
+
+export function getProductById(productId: string) {
+  const d = getDb();
+  const product = d.prepare(`
+    SELECT pl.*, u.name as seller_name, u.company as seller_company, u.trust_score,
+      u.is_verified, u.city as seller_city, u.state as seller_state, u.profile_image,
+      u.gst_verified, u.iec_verified, u.bio as seller_bio, u.response_rate,
+      u.avg_response_time, u.years_in_business, u.total_trades, u.email as seller_email,
+      u.export_categories, u.target_markets, u.msme_registered
+    FROM product_listings pl
+    JOIN users u ON pl.seller_id = u.id
+    WHERE pl.id = ?
+  `).get(productId) as Record<string, unknown> | undefined;
+  // Increment view count
+  if (product) {
+    d.prepare('UPDATE product_listings SET views = views + 1 WHERE id = ?').run(productId);
+  }
+  return product;
+}
+
+export function updateProductListing(productId: string, sellerId: string, data: Record<string, unknown>): boolean {
+  const d = getDb();
+  const product = d.prepare('SELECT seller_id FROM product_listings WHERE id = ?').get(productId) as { seller_id: string } | undefined;
+  if (!product || product.seller_id !== sellerId) return false;
+
+  const fields: string[] = [];
+  const values: unknown[] = [];
+  const allowedFields: Record<string, string> = {
+    productName: 'product_name', hsCode: 'hs_code', category: 'category',
+    minOrderQty: 'min_order_qty', unit: 'unit', priceMin: 'price_min',
+    priceMax: 'price_max', currency: 'currency', description: 'description',
+    originState: 'origin_state', isActive: 'is_active',
+  };
+
+  for (const [key, col] of Object.entries(allowedFields)) {
+    if (data[key] !== undefined) { fields.push(`${col} = ?`); values.push(data[key]); }
+  }
+  if (data.specifications) { fields.push('specifications = ?'); values.push(JSON.stringify(data.specifications)); }
+  if (data.images) { fields.push('images = ?'); values.push(JSON.stringify(data.images)); }
+  if (data.certifications) { fields.push('certifications = ?'); values.push(JSON.stringify(data.certifications)); }
+
+  if (fields.length === 0) return false;
+  fields.push('updated_at = datetime(\'now\')');
+  values.push(productId);
+  d.prepare(`UPDATE product_listings SET ${fields.join(', ')} WHERE id = ?`).run(...values);
+  return true;
+}
+
+export function deleteProductListing(productId: string, sellerId: string): boolean {
+  const d = getDb();
+  const product = d.prepare('SELECT seller_id FROM product_listings WHERE id = ?').get(productId) as { seller_id: string } | undefined;
+  if (!product || product.seller_id !== sellerId) return false;
+  d.prepare('UPDATE product_listings SET is_active = 0 WHERE id = ?').run(productId);
+  return true;
+}
+
+// ── Supplier Profiles ──
+export function getSupplierProfile(supplierId: string) {
+  const d = getDb();
+  const user = d.prepare(`
+    SELECT id, name, email, company, phone, user_type, country, company_website,
+      trust_score, is_verified, languages, profile_image, city, state,
+      export_categories, target_markets, years_in_business, total_trades,
+      response_rate, avg_response_time, bio, gst_verified, iec_verified,
+      msme_registered, kyc_status, created_at
+    FROM users WHERE id = ? AND user_type = 'indian_exporter'
+  `).get(supplierId) as Record<string, unknown> | undefined;
+
+  if (!user) return null;
+
+  // Get products
+  const products = d.prepare(`
+    SELECT * FROM product_listings WHERE seller_id = ? AND is_active = 1 ORDER BY created_at DESC
+  `).all(supplierId);
+
+  // Get reviews
+  const reviews = d.prepare(`
+    SELECT tr.*, u.name as reviewer_name, u.company as reviewer_company, u.country as reviewer_country
+    FROM trade_reviews tr JOIN users u ON tr.reviewer_id = u.id
+    WHERE tr.reviewee_id = ? ORDER BY tr.created_at DESC LIMIT 20
+  `).all(supplierId);
+
+  // Get review stats
+  const reviewStats = d.prepare(`
+    SELECT AVG(rating) as avg_rating, COUNT(*) as total_reviews
+    FROM trade_reviews WHERE reviewee_id = ?
+  `).get(supplierId) as { avg_rating: number | null; total_reviews: number };
+
+  return { ...user, products, reviews, reviewStats };
+}
+
+export function getSuppliers(filters?: {
+  search?: string; category?: string; state?: string;
+  verifiedOnly?: boolean; minTrustScore?: number;
+  limit?: number; offset?: number;
+}) {
+  const d = getDb();
+  let query = `
+    SELECT u.id, u.name, u.company, u.trust_score, u.is_verified, u.city, u.state,
+      u.profile_image, u.response_rate, u.avg_response_time, u.total_trades,
+      u.years_in_business, u.export_categories, u.gst_verified, u.iec_verified,
+      u.msme_registered, u.bio, u.created_at,
+      (SELECT COUNT(*) FROM product_listings pl WHERE pl.seller_id = u.id AND pl.is_active = 1) as product_count,
+      (SELECT AVG(rating) FROM trade_reviews WHERE reviewee_id = u.id) as avg_rating,
+      (SELECT COUNT(*) FROM trade_reviews WHERE reviewee_id = u.id) as review_count
+    FROM users u
+    WHERE u.user_type = 'indian_exporter'
+  `;
+  const params: unknown[] = [];
+
+  if (filters?.search) {
+    query += ' AND (u.company LIKE ? OR u.name LIKE ? OR u.export_categories LIKE ?)';
+    params.push(`%${filters.search}%`, `%${filters.search}%`, `%${filters.search}%`);
+  }
+  if (filters?.category) { query += ' AND u.export_categories LIKE ?'; params.push(`%${filters.category}%`); }
+  if (filters?.state) { query += ' AND u.state = ?'; params.push(filters.state); }
+  if (filters?.verifiedOnly) { query += ' AND u.is_verified = 1'; }
+  if (filters?.minTrustScore) { query += ' AND u.trust_score >= ?'; params.push(filters.minTrustScore); }
+
+  query += ' ORDER BY u.trust_score DESC, u.total_trades DESC';
+  if (filters?.limit) { query += ' LIMIT ?'; params.push(filters.limit); }
+  if (filters?.offset) { query += ' OFFSET ?'; params.push(filters.offset); }
+
+  return d.prepare(query).all(...params);
+}
+
+// ── Buying Requirements ──
+export function createBuyingRequirement(buyerId: string, data: {
+  productName: string; category?: string; quantity?: number; unit?: string;
+  targetPrice?: number; currency?: string; deliveryPort?: string;
+  deadline?: string; description?: string; specifications?: string;
+}) {
+  const d = getDb();
+  const id = crypto.randomUUID();
+  d.prepare(`
+    INSERT INTO buying_requirements (id, buyer_id, product_name, category, quantity, unit,
+      target_price, currency, delivery_port, deadline, description, specifications)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(
+    id, buyerId, data.productName, data.category || '', data.quantity || 0,
+    data.unit || 'pieces', data.targetPrice || 0, data.currency || 'USD',
+    data.deliveryPort || '', data.deadline || '', data.description || '',
+    data.specifications || ''
+  );
+  return id;
+}
+
+export function getBuyingRequirements(filters?: {
+  buyerId?: string; category?: string; status?: string;
+  search?: string; limit?: number; offset?: number;
+}) {
+  const d = getDb();
+  let query = `
+    SELECT br.*, u.name as buyer_name, u.company as buyer_company,
+      u.country as buyer_country, u.profile_image as buyer_image
+    FROM buying_requirements br
+    JOIN users u ON br.buyer_id = u.id
+    WHERE 1=1
+  `;
+  const params: unknown[] = [];
+
+  if (filters?.buyerId) { query += ' AND br.buyer_id = ?'; params.push(filters.buyerId); }
+  if (filters?.category) { query += ' AND br.category = ?'; params.push(filters.category); }
+  if (filters?.status) { query += ' AND br.status = ?'; params.push(filters.status); }
+  else { query += " AND br.status = 'ACTIVE'"; }
+  if (filters?.search) { query += ' AND (br.product_name LIKE ? OR br.description LIKE ?)'; params.push(`%${filters.search}%`, `%${filters.search}%`); }
+
+  query += ' ORDER BY br.created_at DESC';
+  if (filters?.limit) { query += ' LIMIT ?'; params.push(filters.limit); }
+  if (filters?.offset) { query += ' OFFSET ?'; params.push(filters.offset); }
+
+  return d.prepare(query).all(...params);
+}
+
+export function getBuyingRequirementById(reqId: string) {
+  const d = getDb();
+  return d.prepare(`
+    SELECT br.*, u.name as buyer_name, u.company as buyer_company,
+      u.country as buyer_country, u.profile_image as buyer_image
+    FROM buying_requirements br
+    JOIN users u ON br.buyer_id = u.id
+    WHERE br.id = ?
+  `).get(reqId) as Record<string, unknown> | undefined;
+}
+
+// ── Seller Leads (exporter responds to buying requirement) ──
+export function createSellerLead(requirementId: string, sellerId: string, data: {
+  message?: string; priceOffered?: number; currency?: string; deliveryTime?: string;
+}) {
+  const d = getDb();
+  const id = crypto.randomUUID();
+  d.prepare(`
+    INSERT INTO seller_leads (id, requirement_id, seller_id, message, price_offered, currency, delivery_time)
+    VALUES (?, ?, ?, ?, ?, ?, ?)
+  `).run(id, requirementId, sellerId, data.message || '', data.priceOffered || 0, data.currency || 'USD', data.deliveryTime || '');
+  // Increment response count
+  d.prepare('UPDATE buying_requirements SET responses_count = responses_count + 1 WHERE id = ?').run(requirementId);
+  return id;
+}
+
+export function getSellerLeads(filters: { requirementId?: string; sellerId?: string }) {
+  const d = getDb();
+  let query = `
+    SELECT sl.*, u.name as seller_name, u.company as seller_company, u.trust_score,
+      u.is_verified, u.city as seller_city, u.state as seller_state,
+      br.product_name, br.quantity, br.unit
+    FROM seller_leads sl
+    JOIN users u ON sl.seller_id = u.id
+    JOIN buying_requirements br ON sl.requirement_id = br.id
+    WHERE 1=1
+  `;
+  const params: unknown[] = [];
+  if (filters.requirementId) { query += ' AND sl.requirement_id = ?'; params.push(filters.requirementId); }
+  if (filters.sellerId) { query += ' AND sl.seller_id = ?'; params.push(filters.sellerId); }
+  query += ' ORDER BY sl.created_at DESC';
+  return d.prepare(query).all(...params);
+}
+
+// ── Inquiries ──
+export function createInquiry(buyerId: string, sellerId: string, data: {
+  productId?: string; subject?: string; message: string;
+  quantityNeeded?: number; targetPrice?: number;
+}) {
+  const d = getDb();
+  const id = crypto.randomUUID();
+  d.prepare(`
+    INSERT INTO inquiries (id, buyer_id, seller_id, product_id, subject, message, quantity_needed, target_price)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(id, buyerId, sellerId, data.productId || null, data.subject || '', data.message, data.quantityNeeded || 0, data.targetPrice || 0);
+  // Increment inquiry count on product
+  if (data.productId) {
+    d.prepare('UPDATE product_listings SET inquiries_count = inquiries_count + 1 WHERE id = ?').run(data.productId);
+  }
+  return id;
+}
+
+export function getInquiries(filters: { buyerId?: string; sellerId?: string; status?: string }) {
+  const d = getDb();
+  let query = `
+    SELECT i.*,
+      bu.name as buyer_name, bu.company as buyer_company, bu.country as buyer_country, bu.profile_image as buyer_image,
+      su.name as seller_name, su.company as seller_company, su.trust_score,
+      pl.product_name, pl.images as product_images
+    FROM inquiries i
+    JOIN users bu ON i.buyer_id = bu.id
+    JOIN users su ON i.seller_id = su.id
+    LEFT JOIN product_listings pl ON i.product_id = pl.id
+    WHERE 1=1
+  `;
+  const params: unknown[] = [];
+  if (filters.buyerId) { query += ' AND i.buyer_id = ?'; params.push(filters.buyerId); }
+  if (filters.sellerId) { query += ' AND i.seller_id = ?'; params.push(filters.sellerId); }
+  if (filters.status) { query += ' AND i.status = ?'; params.push(filters.status); }
+  query += ' ORDER BY i.created_at DESC';
+  return d.prepare(query).all(...params);
+}
+
+export function getInquiryById(inquiryId: string) {
+  const d = getDb();
+  return d.prepare(`
+    SELECT i.*,
+      bu.name as buyer_name, bu.company as buyer_company, bu.country as buyer_country,
+      su.name as seller_name, su.company as seller_company,
+      pl.product_name, pl.images as product_images
+    FROM inquiries i
+    JOIN users bu ON i.buyer_id = bu.id
+    JOIN users su ON i.seller_id = su.id
+    LEFT JOIN product_listings pl ON i.product_id = pl.id
+    WHERE i.id = ?
+  `).get(inquiryId) as Record<string, unknown> | undefined;
+}
+
+export function updateInquiryStatus(inquiryId: string, userId: string, status: string): boolean {
+  const d = getDb();
+  const inquiry = d.prepare('SELECT seller_id FROM inquiries WHERE id = ?').get(inquiryId) as { seller_id: string } | undefined;
+  if (!inquiry || inquiry.seller_id !== userId) return false;
+  d.prepare('UPDATE inquiries SET status = ? WHERE id = ?').run(status, inquiryId);
+  return true;
+}
+
+// ── Inquiry Messages (thread) ──
+export function addInquiryMessage(inquiryId: string, senderId: string, content: string) {
+  const d = getDb();
+  const id = crypto.randomUUID();
+  d.prepare('INSERT INTO inquiry_messages (id, inquiry_id, sender_id, content) VALUES (?, ?, ?, ?)').run(id, inquiryId, senderId, content);
+  return id;
+}
+
+export function getInquiryMessages(inquiryId: string) {
+  const d = getDb();
+  return d.prepare(`
+    SELECT im.*, u.name as sender_name, u.company as sender_company
+    FROM inquiry_messages im JOIN users u ON im.sender_id = u.id
+    WHERE im.inquiry_id = ? ORDER BY im.created_at ASC
+  `).all(inquiryId);
+}
+
+// ── Trade Reviews ──
+export function createTradeReview(reviewerId: string, revieweeId: string, data: {
+  rating: number; comment?: string; tradeValue?: number; currency?: string; inquiryId?: string;
+}) {
+  const d = getDb();
+  const id = crypto.randomUUID();
+  d.prepare(`
+    INSERT INTO trade_reviews (id, reviewer_id, reviewee_id, inquiry_id, rating, comment, trade_value, currency)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(id, reviewerId, revieweeId, data.inquiryId || null, data.rating, data.comment || '', data.tradeValue || 0, data.currency || 'USD');
+  // Recalculate trust score
+  calculateTrustScore(revieweeId);
+  return id;
+}
+
+export function getReviewsForUser(userId: string) {
+  const d = getDb();
+  return d.prepare(`
+    SELECT tr.*, u.name as reviewer_name, u.company as reviewer_company, u.country as reviewer_country
+    FROM trade_reviews tr JOIN users u ON tr.reviewer_id = u.id
+    WHERE tr.reviewee_id = ? ORDER BY tr.created_at DESC
+  `).all(userId);
+}
+
+// ── Saved Suppliers ──
+export function saveSupplier(buyerId: string, sellerId: string) {
+  const d = getDb();
+  const id = crypto.randomUUID();
+  try {
+    d.prepare('INSERT INTO saved_suppliers (id, buyer_id, seller_id) VALUES (?, ?, ?)').run(id, buyerId, sellerId);
+    return true;
+  } catch { return false; } // UNIQUE constraint = already saved
+}
+
+export function unsaveSupplier(buyerId: string, sellerId: string) {
+  const d = getDb();
+  d.prepare('DELETE FROM saved_suppliers WHERE buyer_id = ? AND seller_id = ?').run(buyerId, sellerId);
+  return true;
+}
+
+export function getSavedSuppliers(buyerId: string) {
+  const d = getDb();
+  return d.prepare(`
+    SELECT u.id, u.name, u.company, u.trust_score, u.is_verified, u.city, u.state,
+      u.profile_image, u.export_categories, u.gst_verified, u.iec_verified,
+      ss.created_at as saved_at
+    FROM saved_suppliers ss JOIN users u ON ss.seller_id = u.id
+    WHERE ss.buyer_id = ? ORDER BY ss.created_at DESC
+  `).all(buyerId);
+}
+
+export function isSupplierSaved(buyerId: string, sellerId: string): boolean {
+  const d = getDb();
+  const row = d.prepare('SELECT id FROM saved_suppliers WHERE buyer_id = ? AND seller_id = ?').get(buyerId, sellerId);
+  return !!row;
+}
+
+// ── Marketplace Stats ──
+export function getMarketplaceStats() {
+  const d = getDb();
+  const suppliers = d.prepare("SELECT COUNT(*) as count FROM users WHERE user_type = 'indian_exporter'").get() as { count: number };
+  const products = d.prepare('SELECT COUNT(*) as count FROM product_listings WHERE is_active = 1').get() as { count: number };
+  const buyers = d.prepare("SELECT COUNT(*) as count FROM users WHERE user_type = 'global_buyer'").get() as { count: number };
+  const requirements = d.prepare("SELECT COUNT(*) as count FROM buying_requirements WHERE status = 'ACTIVE'").get() as { count: number };
+  const categories = d.prepare('SELECT COUNT(DISTINCT category) as count FROM product_listings WHERE is_active = 1').get() as { count: number };
+  return {
+    totalSuppliers: suppliers.count,
+    totalProducts: products.count,
+    totalBuyers: buyers.count,
+    activeRequirements: requirements.count,
+    categories: categories.count,
+  };
+}
+
+// ── Update User Profile ──
+export function updateUserProfile(userId: string, data: Record<string, unknown>): boolean {
+  const d = getDb();
+  const fields: string[] = [];
+  const values: unknown[] = [];
+  const allowed: Record<string, string> = {
+    name: 'name', company: 'company', phone: 'phone', bio: 'bio',
+    city: 'city', state: 'state', companyWebsite: 'company_website',
+    yearsInBusiness: 'years_in_business', profileImage: 'profile_image',
+    msmeRegistered: 'msme_registered',
+  };
+
+  for (const [key, col] of Object.entries(allowed)) {
+    if (data[key] !== undefined) { fields.push(`${col} = ?`); values.push(data[key]); }
+  }
+  if (data.exportCategories) { fields.push('export_categories = ?'); values.push(JSON.stringify(data.exportCategories)); }
+  if (data.targetMarkets) { fields.push('target_markets = ?'); values.push(JSON.stringify(data.targetMarkets)); }
+  if (data.languages) { fields.push('languages = ?'); values.push(JSON.stringify(data.languages)); }
+
+  if (fields.length === 0) return false;
+  values.push(userId);
+  d.prepare(`UPDATE users SET ${fields.join(', ')} WHERE id = ?`).run(...values);
+  // Recalculate trust score after profile update
+  calculateTrustScore(userId);
   return true;
 }
 

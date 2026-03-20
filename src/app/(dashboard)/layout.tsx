@@ -45,6 +45,17 @@ const lockedToolLinks = [
 
 const platformLinks = [
   { href: '/marketplace', icon: Store, label: 'Marketplace' },
+  { href: '/my-listings', icon: Package, label: 'My Listings' },
+  { href: '/messages', icon: MessageSquare, label: 'Messages' },
+  { href: '/profile', icon: UserCircle, label: 'Profile' },
+  { href: '/settings', icon: Settings, label: 'Settings' },
+];
+
+// ── Buyer-specific sidebar links ──
+const buyerPlatformLinks = [
+  { href: '/marketplace', icon: Store, label: 'Marketplace' },
+  { href: '/marketplace/buying-requirements', icon: ClipboardCheck, label: 'Buying Requirements' },
+  { href: '/marketplace/post-requirement', icon: FileText, label: 'Post Requirement' },
   { href: '/messages', icon: MessageSquare, label: 'Messages' },
   { href: '/profile', icon: UserCircle, label: 'Profile' },
   { href: '/settings', icon: Settings, label: 'Settings' },
@@ -152,13 +163,14 @@ function LimitReachedModal({ type, resetDate, onClose }: { type: 'tool' | 'bot';
 }
 
 // Sidebar nav content — reused in both desktop sidebar and mobile drawer
-function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, onLockedClick }: {
+function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, onLockedClick, userType }: {
   pathname: string;
   unreadMessages: number;
   onItemClick?: () => void;
   collapsed?: boolean;
   tier: SubscriptionTier;
   onLockedClick: (toolName: string) => void;
+  userType?: string;
 }) {
   const userHasAccess = (toolId: string) => {
     const config = TIER_CONFIG[tier];
@@ -211,9 +223,12 @@ function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, on
     );
   };
 
+  const isBuyer = userType === 'global_buyer';
+  const activePlatformLinks = isBuyer ? buyerPlatformLinks : platformLinks;
+
   return (
     <nav className="flex-1 py-4 px-3 space-y-0.5 overflow-y-auto">
-      {/* Dashboard & TradeGuide */}
+      {/* Dashboard */}
       <Link href="/dashboard" onClick={onItemClick}
         className={`group flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
           pathname === '/dashboard' ? 'bg-saffron/10 text-saffron border-l-2 border-saffron' : 'text-gray-text hover:text-white-off hover:bg-white/5'
@@ -221,42 +236,51 @@ function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, on
         <LayoutDashboard size={18} className="flex-shrink-0" />
         {!collapsed && <span>Dashboard</span>}
       </Link>
-      <Link href="/tradeguide" onClick={onItemClick}
-        className={`group flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
-          pathname === '/tradeguide' ? 'bg-saffron/10 text-saffron border-l-2 border-saffron' : 'text-gray-text hover:text-white-off hover:bg-white/5'
-        } ${collapsed ? 'justify-center px-2' : ''}`}>
-        <MessageCircle size={18} className="flex-shrink-0" />
-        {!collapsed && <span>TradeGuide AI</span>}
-      </Link>
 
-      {/* AI Tools (Free) */}
-      {!collapsed && (
-        <div className="pt-5 pb-1.5 px-3">
-          <span className="text-gray-text/60 text-[10px] font-bold uppercase tracking-widest">AI Tools</span>
-        </div>
+      {/* TradeGuide AI — only for exporters */}
+      {!isBuyer && (
+        <Link href="/tradeguide" onClick={onItemClick}
+          className={`group flex items-center gap-3 px-3 py-2 rounded-lg text-sm font-medium transition-all ${
+            pathname === '/tradeguide' ? 'bg-saffron/10 text-saffron border-l-2 border-saffron' : 'text-gray-text hover:text-white-off hover:bg-white/5'
+          } ${collapsed ? 'justify-center px-2' : ''}`}>
+          <MessageCircle size={18} className="flex-shrink-0" />
+          {!collapsed && <span>TradeGuide AI</span>}
+        </Link>
       )}
-      {collapsed && <div className="pt-4 pb-1" />}
-      {freeToolLinks.map(item => renderLink(item, false))}
 
-      {/* PRO Tools (Locked) */}
-      {!collapsed && (
-        <div className="pt-5 pb-1.5 px-3">
-          <span className="text-gray-text/60 text-[10px] font-bold uppercase tracking-widest flex items-center gap-1.5">
-            PRO Tools <Lock size={9} className="text-saffron/60" />
-          </span>
-        </div>
+      {/* AI Tools — only for exporters */}
+      {!isBuyer && (
+        <>
+          {!collapsed && (
+            <div className="pt-5 pb-1.5 px-3">
+              <span className="text-gray-text/60 text-[10px] font-bold uppercase tracking-widest">AI Tools</span>
+            </div>
+          )}
+          {collapsed && <div className="pt-4 pb-1" />}
+          {freeToolLinks.map(item => renderLink(item, false))}
+
+          {!collapsed && (
+            <div className="pt-5 pb-1.5 px-3">
+              <span className="text-gray-text/60 text-[10px] font-bold uppercase tracking-widest flex items-center gap-1.5">
+                PRO Tools <Lock size={9} className="text-saffron/60" />
+              </span>
+            </div>
+          )}
+          {collapsed && <div className="pt-4 pb-1" />}
+          {lockedToolLinks.map(item => renderLink(item, true))}
+        </>
       )}
-      {collapsed && <div className="pt-4 pb-1" />}
-      {lockedToolLinks.map(item => renderLink(item, true))}
 
       {/* Platform */}
       {!collapsed && (
         <div className="pt-5 pb-1.5 px-3">
-          <span className="text-gray-text/60 text-[10px] font-bold uppercase tracking-widest">Platform</span>
+          <span className="text-gray-text/60 text-[10px] font-bold uppercase tracking-widest">
+            {isBuyer ? 'Buyer Hub' : 'Platform'}
+          </span>
         </div>
       )}
       {collapsed && <div className="pt-4 pb-1" />}
-      {platformLinks.map((item) => {
+      {activePlatformLinks.map((item) => {
         const isActive = pathname === item.href;
         const Icon = item.icon;
         return (
@@ -368,6 +392,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const user = session?.user as Record<string, unknown> | undefined;
   // Use server-fetched tier (authoritative) instead of JWT session value
   const tier = (queryStatus?.tier as SubscriptionTier) || (user?.subscriptionTier as SubscriptionTier) || 'FREE';
+  const userType = (user?.userType as string) || 'indian_exporter';
   const isUnlimited = queryStatus?.isUnlimited || false;
 
   const kycBadge = tier !== 'FREE' && TIER_CONFIG[tier].badge
@@ -405,7 +430,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   <X size={20} />
                 </button>
               </div>
-              <SidebarNav pathname={pathname} unreadMessages={unreadMessages} onItemClick={() => setSidebarOpen(false)} tier={tier} onLockedClick={(name) => { setSidebarOpen(false); setUpgradeModal(name); }} />
+              <SidebarNav pathname={pathname} unreadMessages={unreadMessages} onItemClick={() => setSidebarOpen(false)} tier={tier} onLockedClick={(name) => { setSidebarOpen(false); setUpgradeModal(name); }} userType={userType} />
               <div className="p-3 border-t border-white/8">
                 <button
                   onClick={() => signOut({ callbackUrl: '/' })}
@@ -439,7 +464,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </button>
           </div>
 
-          <SidebarNav pathname={pathname} unreadMessages={unreadMessages} collapsed={sidebarCollapsed} tier={tier} onLockedClick={(name) => setUpgradeModal(name)} />
+          <SidebarNav pathname={pathname} unreadMessages={unreadMessages} collapsed={sidebarCollapsed} tier={tier} onLockedClick={(name) => setUpgradeModal(name)} userType={userType} />
 
           <div className="p-3 border-t border-white/8">
             <button

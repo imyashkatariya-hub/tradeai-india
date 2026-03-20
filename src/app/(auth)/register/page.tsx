@@ -1,201 +1,160 @@
 'use client';
 
-import { signIn } from 'next-auth/react';
 import Link from 'next/link';
-import { useState } from 'react';
-import { UserPlus, ArrowLeft, CheckCircle } from 'lucide-react';
+import { motion } from 'framer-motion';
 import { LogoFull } from '@/components/Logo';
-import { useRouter } from 'next/navigation';
-import toast from 'react-hot-toast';
+import {
+  ArrowLeft, ArrowRight, Package, Globe, Shield, BarChart3,
+  Users, Zap, CheckCircle, Cpu, Store,
+} from 'lucide-react';
 
-export default function RegisterPage() {
-  const [formData, setFormData] = useState({
-    name: '',
-    email: '',
-    password: '',
-    phone: '',
-  });
-  const [agreed, setAgreed] = useState(false);
-  const [loading, setLoading] = useState(false);
-  const router = useRouter();
+const exporterBenefits = [
+  '18 AI-powered trade tools',
+  'List products on marketplace',
+  'Get buyer leads from 50+ countries',
+  'Verified exporter badge',
+  'Trust score & reviews',
+  'Free to start',
+];
 
-  const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    setFormData({ ...formData, [e.target.name]: e.target.value });
-  };
+const buyerBenefits = [
+  'Browse verified Indian exporters',
+  'Post buying requirements',
+  'Send inquiries directly',
+  'AI-matched supplier suggestions',
+  'Compare suppliers & products',
+  'Completely free — forever',
+];
 
-  const handleSubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!agreed) {
-      toast.error('Please agree to the Terms & Privacy Policy');
-      return;
-    }
-    setLoading(true);
-
-    try {
-      const res = await fetch('/api/auth/register', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(formData),
-      });
-
-      const data = await res.json();
-
-      if (!res.ok) {
-        toast.error(data.error?.message || data.error || 'Registration failed');
-        setLoading(false);
-        return;
-      }
-
-      // Auto sign in
-      const result = await signIn('credentials', {
-        email: formData.email,
-        password: formData.password,
-        redirect: false,
-      });
-
-      if (result?.error) {
-        toast.error('Account created but sign-in failed. Please login.');
-        router.push('/login');
-      } else {
-        toast.success('Welcome to TradeAI India!');
-        router.push('/dashboard');
-      }
-    } catch {
-      toast.error('Something went wrong. Please try again.');
-    }
-
-    setLoading(false);
-  };
-
-  const freeBenefits = [
-    '8 AI-powered trade tools',
-    '10 tool queries per 15 days',
-    '10 TradeGuide conversations per 15 days',
-    'No credit card required',
-  ];
-
+export default function RegisterChoicePage() {
   return (
-    <div className="min-h-screen bg-navy flex items-center justify-center px-6 py-12">
+    <div className="min-h-screen bg-navy flex flex-col items-center justify-center px-6 py-12">
       <div className="absolute inset-0 pointer-events-none" style={{
         backgroundImage: 'linear-gradient(rgba(26,94,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(26,94,255,0.04) 1px, transparent 1px)',
         backgroundSize: '48px 48px',
       }} />
 
-      <div className="relative z-10 w-full max-w-md">
+      <div className="relative z-10 w-full max-w-4xl">
         <Link href="/" className="inline-flex items-center gap-2 text-gray-text hover:text-white-off text-sm mb-8 transition-colors">
           <ArrowLeft size={16} /> Back to home
         </Link>
 
-        <div className="bg-navy-light border border-white/8 rounded-2xl p-8">
-          <div className="mb-2">
+        <div className="text-center mb-10">
+          <div className="mb-4">
             <LogoFull />
           </div>
-          <p className="text-gray-text text-sm mb-6">Create your free account — start trading smarter in 30 seconds</p>
-
-          {/* Free tier benefits */}
-          <div className="bg-white/[0.03] border border-white/8 rounded-xl p-4 mb-6">
-            <p className="text-white-off text-xs font-semibold mb-2">FREE PLAN INCLUDES:</p>
-            <div className="space-y-1.5">
-              {freeBenefits.map(b => (
-                <div key={b} className="flex items-center gap-2 text-gray-text text-xs">
-                  <CheckCircle size={13} className="text-green-400 flex-shrink-0" />
-                  <span>{b}</span>
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <form onSubmit={handleSubmit} className="space-y-4">
-            <div>
-              <label className="text-white-off text-sm font-medium block mb-1.5">Full Name *</label>
-              <input
-                name="name"
-                type="text"
-                value={formData.name}
-                onChange={handleChange}
-                className="w-full bg-navy border border-white/10 rounded-xl px-4 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50"
-                placeholder="Rajesh Kumar"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="text-white-off text-sm font-medium block mb-1.5">Email *</label>
-              <input
-                name="email"
-                type="email"
-                value={formData.email}
-                onChange={handleChange}
-                className="w-full bg-navy border border-white/10 rounded-xl px-4 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50"
-                placeholder="you@company.com"
-                required
-              />
-            </div>
-
-            <div>
-              <label className="text-white-off text-sm font-medium block mb-1.5">Password *</label>
-              <input
-                name="password"
-                type="password"
-                value={formData.password}
-                onChange={handleChange}
-                className="w-full bg-navy border border-white/10 rounded-xl px-4 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50"
-                placeholder="Min 8 characters"
-                minLength={8}
-                required
-              />
-            </div>
-
-            <div>
-              <label className="text-white-off text-sm font-medium block mb-1.5">Mobile Number <span className="text-gray-text font-normal">(optional)</span></label>
-              <input
-                name="phone"
-                type="tel"
-                value={formData.phone}
-                onChange={handleChange}
-                className="w-full bg-navy border border-white/10 rounded-xl px-4 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50"
-                placeholder="+91 98765 43210"
-              />
-            </div>
-
-            {/* Terms checkbox */}
-            <label className="flex items-start gap-2.5 cursor-pointer">
-              <input
-                type="checkbox"
-                checked={agreed}
-                onChange={(e) => setAgreed(e.target.checked)}
-                className="mt-0.5 w-4 h-4 rounded border-white/20 bg-navy accent-saffron"
-              />
-              <span className="text-gray-text text-xs leading-relaxed">
-                I agree to the{' '}
-                <Link href="/terms" className="text-saffron hover:underline">Terms of Service</Link>
-                {' '}&{' '}
-                <Link href="/privacy" className="text-saffron hover:underline">Privacy Policy</Link>
-              </span>
-            </label>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full bg-saffron hover:bg-saffron-light text-white py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all disabled:opacity-50"
-            >
-              {loading ? (
-                <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-              ) : (
-                <>
-                  <UserPlus size={18} /> Create Free Account
-                </>
-              )}
-            </button>
-          </form>
-
-          <p className="text-gray-text text-sm text-center mt-6">
-            Already have an account?{' '}
-            <Link href="/login" className="text-saffron hover:text-saffron-light font-medium">
-              Sign In
-            </Link>
+          <h1 className="font-heading text-3xl md:text-4xl font-bold text-white-off mb-3">
+            Join TradeAI India
+          </h1>
+          <p className="text-gray-text text-lg">
+            Choose how you want to use the platform
           </p>
         </div>
+
+        <div className="grid md:grid-cols-2 gap-6">
+          {/* Indian Exporter Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.1 }}
+          >
+            <Link href="/register/exporter" className="block group">
+              <div className="bg-navy-light border border-white/8 rounded-2xl p-8 hover:border-saffron/30 transition-all hover:shadow-lg hover:shadow-saffron/5 h-full">
+                <div className="w-14 h-14 rounded-2xl bg-saffron/10 border border-saffron/20 flex items-center justify-center mb-5">
+                  <Package size={28} className="text-saffron" />
+                </div>
+
+                <h2 className="font-heading text-xl font-bold text-white-off mb-2 flex items-center gap-2">
+                  Indian Exporter / Seller
+                  <span className="text-[10px] font-bold bg-saffron/10 text-saffron px-2 py-0.5 rounded-full border border-saffron/20">POPULAR</span>
+                </h2>
+                <p className="text-gray-text text-sm mb-5">
+                  List products, get verified, access AI tools, and connect with global buyers.
+                </p>
+
+                <div className="space-y-2.5 mb-6">
+                  {exporterBenefits.map(b => (
+                    <div key={b} className="flex items-center gap-2.5 text-sm text-gray-text">
+                      <CheckCircle size={14} className="text-green-400 flex-shrink-0" />
+                      <span>{b}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="flex -space-x-2">
+                    {[Shield, BarChart3, Cpu].map((Icon, i) => (
+                      <div key={i} className="w-7 h-7 rounded-full bg-white/[0.05] border border-white/10 flex items-center justify-center">
+                        <Icon size={12} className="text-saffron" />
+                      </div>
+                    ))}
+                  </div>
+                  <span className="text-gray-text text-xs">GST & IEC verification available</span>
+                </div>
+
+                <div className="flex items-center justify-between pt-4 border-t border-white/8">
+                  <span className="text-white-off font-medium text-sm">Register as Exporter</span>
+                  <ArrowRight size={18} className="text-saffron group-hover:translate-x-1 transition-transform" />
+                </div>
+              </div>
+            </Link>
+          </motion.div>
+
+          {/* Global Buyer Card */}
+          <motion.div
+            initial={{ opacity: 0, y: 20 }}
+            animate={{ opacity: 1, y: 0 }}
+            transition={{ delay: 0.2 }}
+          >
+            <Link href="/register/buyer" className="block group">
+              <div className="bg-navy-light border border-white/8 rounded-2xl p-8 hover:border-blue-brand/30 transition-all hover:shadow-lg hover:shadow-blue-brand/5 h-full">
+                <div className="w-14 h-14 rounded-2xl bg-blue-brand/10 border border-blue-brand/20 flex items-center justify-center mb-5">
+                  <Globe size={28} className="text-blue-brand" />
+                </div>
+
+                <h2 className="font-heading text-xl font-bold text-white-off mb-2 flex items-center gap-2">
+                  Global Buyer
+                  <span className="text-[10px] font-bold bg-green-500/10 text-green-400 px-2 py-0.5 rounded-full border border-green-500/20">FREE</span>
+                </h2>
+                <p className="text-gray-text text-sm mb-5">
+                  Browse Indian exporters, post buying requirements, and send inquiries — all for free.
+                </p>
+
+                <div className="space-y-2.5 mb-6">
+                  {buyerBenefits.map(b => (
+                    <div key={b} className="flex items-center gap-2.5 text-sm text-gray-text">
+                      <CheckCircle size={14} className="text-blue-light flex-shrink-0" />
+                      <span>{b}</span>
+                    </div>
+                  ))}
+                </div>
+
+                <div className="flex items-center gap-3 mb-4">
+                  <div className="flex -space-x-2">
+                    {[Users, Store, Zap].map((Icon, i) => (
+                      <div key={i} className="w-7 h-7 rounded-full bg-white/[0.05] border border-white/10 flex items-center justify-center">
+                        <Icon size={12} className="text-blue-light" />
+                      </div>
+                    ))}
+                  </div>
+                  <span className="text-gray-text text-xs">No payment required</span>
+                </div>
+
+                <div className="flex items-center justify-between pt-4 border-t border-white/8">
+                  <span className="text-white-off font-medium text-sm">Register as Buyer</span>
+                  <ArrowRight size={18} className="text-blue-light group-hover:translate-x-1 transition-transform" />
+                </div>
+              </div>
+            </Link>
+          </motion.div>
+        </div>
+
+        <p className="text-gray-text text-sm text-center mt-8">
+          Already have an account?{' '}
+          <Link href="/login" className="text-saffron hover:text-saffron-light font-medium">
+            Sign In
+          </Link>
+        </p>
       </div>
     </div>
   );

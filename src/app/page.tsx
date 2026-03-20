@@ -111,9 +111,9 @@ export default function LandingPage() {
 
         <div className="hidden md:flex items-center gap-6">
           <a href="#tools" className="text-gray-text text-sm font-medium hover:text-white-off transition-colors">Tools</a>
-          <Link href="/blog" className="text-gray-text text-sm font-medium hover:text-white-off transition-colors">Blog</Link>
+          <Link href="/marketplace" className="text-gray-text text-sm font-medium hover:text-white-off transition-colors">Marketplace</Link>
+          <Link href="/register/buyer" className="text-saffron text-sm font-medium hover:text-saffron-light transition-colors">For Buyers</Link>
           <Link href="/pricing" className="text-gray-text text-sm font-medium hover:text-white-off transition-colors">Pricing</Link>
-          <Link href="/faq" className="text-gray-text text-sm font-medium hover:text-white-off transition-colors">FAQ</Link>
           <Link href="/login" className="text-gray-text text-sm font-medium hover:text-white-off transition-colors">Login</Link>
           <motion.div whileHover={{ scale: 1.03, y: -1 }} whileTap={{ scale: 0.97 }}>
             <Link href="/register" className="bg-saffron hover:bg-saffron-light text-white px-5 py-2 rounded-lg font-semibold text-sm transition-all btn-glow">
@@ -144,9 +144,9 @@ export default function LandingPage() {
               className="flex flex-col gap-6"
             >
               <a href="#tools" className="text-white-off text-lg" onClick={() => setMobileMenuOpen(false)}>Tools</a>
-              <Link href="/blog" className="text-white-off text-lg" onClick={() => setMobileMenuOpen(false)}>Blog</Link>
+              <Link href="/marketplace" className="text-white-off text-lg" onClick={() => setMobileMenuOpen(false)}>Marketplace</Link>
+              <Link href="/register/buyer" className="text-saffron text-lg font-medium" onClick={() => setMobileMenuOpen(false)}>For Buyers</Link>
               <Link href="/pricing" className="text-white-off text-lg" onClick={() => setMobileMenuOpen(false)}>Pricing</Link>
-              <Link href="/faq" className="text-white-off text-lg" onClick={() => setMobileMenuOpen(false)}>FAQ</Link>
               <Link href="/login" className="text-white-off text-lg" onClick={() => setMobileMenuOpen(false)}>Login</Link>
               <Link href="/register" className="bg-saffron text-white px-6 py-3 rounded-lg font-semibold text-center">
                 Start Free →

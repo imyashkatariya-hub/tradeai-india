@@ -192,6 +192,216 @@ const itemVariants = {
   },
 };
 
+// ========== BUYER DASHBOARD ==========
+function BuyerDashboard({ firstName }: { firstName: string }) {
+  const [requirements, setRequirements] = useState<Record<string, unknown>[]>([]);
+  const [inquiries, setInquiries] = useState<Record<string, unknown>[]>([]);
+  const [savedSuppliers, setSavedSuppliers] = useState<Record<string, unknown>[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    async function fetchData() {
+      try {
+        const [reqRes, inqRes] = await Promise.all([
+          fetch('/api/marketplace/requirements?mine=1'),
+          fetch('/api/marketplace/inquiries'),
+        ]);
+        if (reqRes.ok) {
+          const d = await reqRes.json();
+          setRequirements(d.requirements || []);
+        }
+        if (inqRes.ok) {
+          const d = await inqRes.json();
+          setInquiries(d.inquiries || []);
+        }
+      } catch {
+        // silently fail
+      }
+      setLoading(false);
+    }
+    fetchData();
+  }, []);
+
+  const stats = [
+    { label: 'Requirements Posted', value: requirements.length, icon: FileCheck, color: 'text-blue-light' },
+    { label: 'Inquiries Sent', value: inquiries.length, icon: MessageCircle, color: 'text-saffron' },
+    { label: 'Saved Suppliers', value: savedSuppliers.length, icon: Users, color: 'text-green-400' },
+    { label: 'Responses Received', value: inquiries.filter(i => i.status === 'RESPONDED').length, icon: ArrowUpRight, color: 'text-purple-400' },
+  ];
+
+  return (
+    <div className="max-w-7xl mx-auto space-y-8">
+      {/* Welcome Banner */}
+      <FadeIn>
+        <div className="glass-card rounded-2xl p-6 md:p-8 relative overflow-hidden">
+          <div className="absolute -top-20 -right-20 w-60 h-60 rounded-full blur-3xl pointer-events-none opacity-30"
+            style={{ background: 'radial-gradient(circle, rgba(26,94,255,0.2), transparent)' }} />
+          <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+            <div>
+              <h1 className="font-heading text-2xl md:text-3xl font-extrabold text-white-off">
+                Welcome back, {firstName}!
+              </h1>
+              <p className="text-gray-text text-sm mt-1">
+                Find verified Indian exporters and source products directly.
+              </p>
+            </div>
+            <div className="flex gap-3">
+              <Link href="/marketplace/post-requirement"
+                className="bg-saffron hover:bg-saffron-light text-white px-5 py-2.5 rounded-xl text-sm font-medium transition-colors flex items-center gap-2">
+                <FileCheck size={16} /> Post Requirement
+              </Link>
+              <Link href="/marketplace"
+                className="bg-white/[0.05] hover:bg-white/[0.08] border border-white/10 text-white-off px-5 py-2.5 rounded-xl text-sm font-medium transition-colors flex items-center gap-2">
+                <Search size={16} /> Browse Suppliers
+              </Link>
+            </div>
+          </div>
+        </div>
+      </FadeIn>
+
+      {/* Stats Grid */}
+      <motion.div variants={containerVariants} initial="hidden" animate="visible" className="grid grid-cols-2 md:grid-cols-4 gap-4">
+        {stats.map((stat) => {
+          const Icon = stat.icon;
+          return (
+            <motion.div key={stat.label} variants={itemVariants} className="glass-card rounded-xl p-5">
+              <div className="flex items-center gap-3 mb-3">
+                <div className={`w-10 h-10 rounded-xl bg-white/[0.05] flex items-center justify-center ${stat.color}`}>
+                  <Icon size={20} />
+                </div>
+              </div>
+              <p className="font-heading text-2xl font-bold text-white-off">{loading ? '—' : stat.value}</p>
+              <p className="text-gray-text text-xs mt-1">{stat.label}</p>
+            </motion.div>
+          );
+        })}
+      </motion.div>
+
+      {/* Two Column Layout */}
+      <div className="grid lg:grid-cols-2 gap-6">
+        {/* My Requirements */}
+        <FadeIn>
+          <div className="glass-card rounded-2xl p-6">
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="font-heading text-lg font-bold text-white-off">My Buying Requirements</h2>
+              <Link href="/marketplace/post-requirement" className="text-saffron text-xs font-medium hover:text-saffron-light">
+                + Post New
+              </Link>
+            </div>
+            {loading ? (
+              <div className="space-y-3">
+                {[1,2,3].map(i => <div key={i} className="h-16 bg-white/[0.03] rounded-xl animate-pulse" />)}
+              </div>
+            ) : requirements.length === 0 ? (
+              <div className="text-center py-8">
+                <FileCheck size={32} className="mx-auto text-gray-text/40 mb-3" />
+                <p className="text-gray-text text-sm mb-3">No requirements posted yet</p>
+                <Link href="/marketplace/post-requirement"
+                  className="text-saffron text-sm font-medium hover:text-saffron-light">
+                  Post your first requirement →
+                </Link>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {requirements.slice(0, 5).map((req) => (
+                  <div key={req.id as string} className="bg-white/[0.03] border border-white/8 rounded-xl p-4">
+                    <div className="flex items-center justify-between mb-1">
+                      <h3 className="text-white-off text-sm font-medium truncate">{req.product_name as string}</h3>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                        req.status === 'ACTIVE' ? 'bg-green-500/10 text-green-400 border border-green-500/20'
+                        : 'bg-gray-500/10 text-gray-400 border border-gray-500/20'
+                      }`}>{req.status as string}</span>
+                    </div>
+                    <p className="text-gray-text text-xs">
+                      {req.quantity as number} {req.unit as string} • ${req.target_price as number} {req.currency as string}
+                      {req.responses_count ? ` • ${req.responses_count} responses` : ''}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </FadeIn>
+
+        {/* My Inquiries */}
+        <FadeIn>
+          <div className="glass-card rounded-2xl p-6">
+            <div className="flex items-center justify-between mb-5">
+              <h2 className="font-heading text-lg font-bold text-white-off">My Inquiries</h2>
+              <Link href="/marketplace" className="text-saffron text-xs font-medium hover:text-saffron-light">
+                Find Suppliers →
+              </Link>
+            </div>
+            {loading ? (
+              <div className="space-y-3">
+                {[1,2,3].map(i => <div key={i} className="h-16 bg-white/[0.03] rounded-xl animate-pulse" />)}
+              </div>
+            ) : inquiries.length === 0 ? (
+              <div className="text-center py-8">
+                <MessageCircle size={32} className="mx-auto text-gray-text/40 mb-3" />
+                <p className="text-gray-text text-sm mb-3">No inquiries sent yet</p>
+                <Link href="/marketplace"
+                  className="text-saffron text-sm font-medium hover:text-saffron-light">
+                  Browse suppliers and send inquiries →
+                </Link>
+              </div>
+            ) : (
+              <div className="space-y-3">
+                {inquiries.slice(0, 5).map((inq) => (
+                  <div key={inq.id as string} className="bg-white/[0.03] border border-white/8 rounded-xl p-4">
+                    <div className="flex items-center justify-between mb-1">
+                      <h3 className="text-white-off text-sm font-medium truncate">
+                        {(inq.product_name as string) || (inq.subject as string) || 'Inquiry'}
+                      </h3>
+                      <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
+                        inq.status === 'RESPONDED' ? 'bg-green-500/10 text-green-400 border border-green-500/20'
+                        : inq.status === 'ACCEPTED' ? 'bg-blue-500/10 text-blue-400 border border-blue-500/20'
+                        : 'bg-saffron/10 text-saffron border border-saffron/20'
+                      }`}>{inq.status as string}</span>
+                    </div>
+                    <p className="text-gray-text text-xs">
+                      To: {inq.seller_company as string || inq.seller_name as string}
+                    </p>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </FadeIn>
+      </div>
+
+      {/* Quick Actions */}
+      <FadeIn>
+        <div className="glass-card rounded-2xl p-6">
+          <h2 className="font-heading text-lg font-bold text-white-off mb-5">Quick Actions</h2>
+          <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+            <Link href="/marketplace" className="bg-white/[0.03] border border-white/8 rounded-xl p-4 hover:bg-white/[0.06] transition-colors group">
+              <Search size={20} className="text-saffron mb-2" />
+              <h3 className="text-white-off text-sm font-medium mb-1">Search Suppliers</h3>
+              <p className="text-gray-text text-xs">Browse 10,000+ verified Indian exporters</p>
+            </Link>
+            <Link href="/marketplace/products" className="bg-white/[0.03] border border-white/8 rounded-xl p-4 hover:bg-white/[0.06] transition-colors group">
+              <Tag size={20} className="text-blue-light mb-2" />
+              <h3 className="text-white-off text-sm font-medium mb-1">Browse Products</h3>
+              <p className="text-gray-text text-xs">Explore 20,000+ products across categories</p>
+            </Link>
+            <Link href="/marketplace/post-requirement" className="bg-white/[0.03] border border-white/8 rounded-xl p-4 hover:bg-white/[0.06] transition-colors group">
+              <FileCheck size={20} className="text-green-400 mb-2" />
+              <h3 className="text-white-off text-sm font-medium mb-1">Post Requirement</h3>
+              <p className="text-gray-text text-xs">Let exporters come to you with offers</p>
+            </Link>
+            <Link href="/marketplace/buying-requirements" className="bg-white/[0.03] border border-white/8 rounded-xl p-4 hover:bg-white/[0.06] transition-colors group">
+              <BarChartIcon size={20} className="text-purple-400 mb-2" />
+              <h3 className="text-white-off text-sm font-medium mb-1">All Requirements</h3>
+              <p className="text-gray-text text-xs">View all active buying requirements</p>
+            </Link>
+          </div>
+        </div>
+      </FadeIn>
+    </div>
+  );
+}
+
 // ========== MAIN DASHBOARD PAGE ==========
 export default function DashboardPage() {
   const { data: session } = useSession();
@@ -226,6 +436,12 @@ export default function DashboardPage() {
 
   const userPlan = ((user?.subscriptionTier as string) || mockUser.plan).toUpperCase();
   const queriesRemaining = mockUser.queriesLimit - mockUser.queriesUsed;
+  const userType = (user?.userType as string) || 'indian_exporter';
+
+  // ========== BUYER DASHBOARD ==========
+  if (userType === 'global_buyer') {
+    return <BuyerDashboard firstName={firstName} />;
+  }
 
   return (
     <div className="max-w-7xl mx-auto space-y-8">

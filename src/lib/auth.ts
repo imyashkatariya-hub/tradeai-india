@@ -31,6 +31,7 @@ export const authOptions: NextAuthOptions = {
           email: user.email as string,
           company: user.company as string,
           role: user.role as string,
+          userType: (user.user_type as string) || 'indian_exporter',
           kycStatus: user.kyc_status as string,
           subscriptionTier: user.subscription_tier as string,
           queriesUsed: (user.queries_used as number) || 0,
@@ -59,6 +60,7 @@ export const authOptions: NextAuthOptions = {
         const u = user as unknown as Record<string, unknown>;
         token.company = u.company;
         token.role = u.role;
+        token.userType = u.userType || 'indian_exporter';
         token.kycStatus = u.kycStatus;
         token.subscriptionTier = u.subscriptionTier;
         token.queriesUsed = u.queriesUsed;
@@ -74,6 +76,7 @@ export const authOptions: NextAuthOptions = {
         if (dbUser) {
           token.company = dbUser.company;
           token.role = dbUser.role;
+          token.userType = dbUser.user_type || 'indian_exporter';
           token.kycStatus = dbUser.kyc_status;
           token.subscriptionTier = dbUser.subscription_tier;
           token.queriesUsed = dbUser.queries_used;
@@ -90,6 +93,7 @@ export const authOptions: NextAuthOptions = {
             token.id = emailUser.id;
             token.company = emailUser.company;
             token.role = emailUser.role;
+            token.userType = emailUser.user_type || 'indian_exporter';
             token.kycStatus = emailUser.kyc_status;
             token.subscriptionTier = emailUser.subscription_tier;
             token.queriesUsed = emailUser.queries_used;
@@ -105,6 +109,7 @@ export const authOptions: NextAuthOptions = {
         u.id = token.id;
         u.company = token.company;
         u.role = token.role;
+        u.userType = token.userType || 'indian_exporter';
         u.kycStatus = token.kycStatus;
         u.subscriptionTier = token.subscriptionTier;
         u.queriesUsed = token.queriesUsed;

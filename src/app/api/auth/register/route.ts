@@ -9,6 +9,15 @@ const RegisterSchema = z.object({
   password: z.string().min(8, 'Password must be at least 8 characters'),
   company: z.string().max(200, 'Company name too long').optional(),
   role: z.enum(['EXPORTER', 'IMPORTER', 'CHA', 'FREIGHT_FORWARDER', 'MANUFACTURER']).optional(),
+  // B2B Marketplace fields
+  userType: z.enum(['indian_exporter', 'global_buyer']).optional(),
+  country: z.string().max(100).optional(),
+  companyWebsite: z.string().max(500).optional(),
+  city: z.string().max(100).optional(),
+  state: z.string().max(100).optional(),
+  exportCategories: z.array(z.string()).optional(),
+  targetMarkets: z.array(z.string()).optional(),
+  languages: z.array(z.string()).optional(),
 });
 
 export async function POST(req: Request) {
@@ -39,7 +48,7 @@ export async function POST(req: Request) {
       }, { status: 422, headers: rateLimitHeaders(rl) });
     }
 
-    const { name, email, password, company, role } = parsed.data;
+    const { name, email, password, company, role, userType, country, companyWebsite, city, state, exportCategories, targetMarkets, languages } = parsed.data;
 
     const existing = getUserByEmail(email);
     if (existing) {
@@ -49,7 +58,20 @@ export async function POST(req: Request) {
       );
     }
 
-    const user = createUser(name, email, password, company, role);
+    // For global buyers, set role to IMPORTER and don't require GST/IEC
+    const finalRole = userType === 'global_buyer' ? 'IMPORTER' : (role || 'EXPORTER');
+
+    const user = createUser(name, email, password, company, finalRole, {
+      userType: userType || 'indian_exporter',
+      country: country || (userType === 'global_buyer' ? '' : 'India'),
+      companyWebsite,
+      city,
+      state,
+      exportCategories,
+      targetMarkets,
+      languages,
+    });
+
     return NextResponse.json({ success: true, user }, { status: 201, headers: rateLimitHeaders(rl) });
   } catch (error) {
     console.error('Registration error:', error);

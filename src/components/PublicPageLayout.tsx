@@ -87,9 +87,9 @@ export default function PublicPageLayout({
             </AnimatePresence>
           </div>
 
-          <Link href="/blog" className="text-gray-text text-sm font-medium hover:text-white-off transition-colors">Blog</Link>
+          <Link href="/marketplace" className="text-gray-text text-sm font-medium hover:text-white-off transition-colors">Marketplace</Link>
           <Link href="/pricing" className="text-gray-text text-sm font-medium hover:text-white-off transition-colors">Pricing</Link>
-          <Link href="/faq" className="text-gray-text text-sm font-medium hover:text-white-off transition-colors">FAQ</Link>
+          <Link href="/register/buyer" className="text-saffron text-sm font-medium hover:text-saffron-light transition-colors">For Buyers</Link>
           <Link href="/login" className="text-gray-text text-sm font-medium hover:text-white-off transition-colors">Login</Link>
           <Link href="/register" className="bg-saffron hover:bg-saffron-light text-white px-5 py-2 rounded-lg font-semibold text-sm transition-all btn-glow">
             Start Free →
@@ -119,10 +119,9 @@ export default function PublicPageLayout({
                 </Link>
               ))}
               <div className="h-px bg-white/10 my-2" />
-              <Link href="/blog" className="text-white-off text-lg" onClick={() => setMobileMenuOpen(false)}>Blog</Link>
+              <Link href="/marketplace" className="text-white-off text-lg" onClick={() => setMobileMenuOpen(false)}>Marketplace</Link>
               <Link href="/pricing" className="text-white-off text-lg" onClick={() => setMobileMenuOpen(false)}>Pricing</Link>
-              <Link href="/faq" className="text-white-off text-lg" onClick={() => setMobileMenuOpen(false)}>FAQ</Link>
-              <Link href="/glossary" className="text-white-off text-lg" onClick={() => setMobileMenuOpen(false)}>Glossary</Link>
+              <Link href="/register/buyer" className="text-saffron text-lg font-medium" onClick={() => setMobileMenuOpen(false)}>For Buyers</Link>
               <Link href="/about" className="text-white-off text-lg" onClick={() => setMobileMenuOpen(false)}>About</Link>
               <div className="h-px bg-white/10 my-2" />
               <Link href="/login" className="text-white-off text-lg" onClick={() => setMobileMenuOpen(false)}>Login</Link>

@@ -172,16 +172,16 @@ export function DemoBanner() {
           <div className="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
             <span className="text-sm text-white-off text-center flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-saffron flex-shrink-0" />
-              <span>Try Demo Mode: Use all 10 AI tools without signing up</span>
+              <span>NEW: B2B Marketplace — Connect with verified Indian exporters</span>
               <ArrowRight className="h-3.5 w-3.5 flex-shrink-0" />
             </span>
 
             <Link
-              href="/register"
+              href="/marketplace"
               className="inline-flex items-center gap-1.5 rounded-full bg-saffron/20 hover:bg-saffron/30 text-saffron text-xs font-semibold px-3.5 py-1 transition-colors"
             >
               <Sparkles className="h-3 w-3" />
-              Try Demo
+              Explore Marketplace
             </Link>
 
             <button

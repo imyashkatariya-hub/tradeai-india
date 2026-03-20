@@ -1145,11 +1145,11 @@ function DemoNavbar() {
 
   return (
     <nav className="fixed top-0 left-0 right-0 z-40 glass border-b border-white/8">
-      <div className="bg-saffron text-white text-center py-2 px-4">
-        <p className="text-xs md:text-sm font-medium flex items-center justify-center gap-2">
-          <Sparkles size={14} />
+      <div className="bg-gradient-to-r from-saffron/10 to-orange-500/10 border-b border-saffron/20 text-white text-center py-2.5 px-4">
+        <p className="text-xs md:text-sm font-medium flex items-center justify-center gap-2 text-white-off">
+          <Sparkles size={14} className="text-saffron" />
           <span>DEMO MODE — Explore all 18 TradeAI tools with sample data</span>
-          <Link href="/register" className="underline underline-offset-2 font-bold hover:text-white/90 ml-2 hidden sm:inline">Start Free Trial &rarr;</Link>
+          <Link href="/register" className="underline underline-offset-2 font-bold text-saffron hover:text-saffron-light ml-2 hidden sm:inline">Start Free Trial &rarr;</Link>
         </p>
       </div>
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between">
