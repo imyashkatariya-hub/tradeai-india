@@ -1,5 +1,4 @@
 import { NextResponse } from 'next/server';
-import { getUserByEmail, verifyPassword } from '@/lib/db';
 
 export async function GET() {
   const apiKey = process.env.ANTHROPIC_API_KEY;
@@ -8,10 +7,21 @@ export async function GET() {
   // Debug: check admin account status
   const adminEmail = process.env.ADMIN_EMAIL;
   const adminPassword = process.env.ADMIN_PASSWORD;
-  const adminUser = adminEmail ? getUserByEmail(adminEmail) : null;
-  const passwordMatch = adminUser && adminPassword
-    ? verifyPassword(adminPassword, adminUser.password as string)
-    : false;
+
+  let adminUserExists = false;
+  let passwordMatch = false;
+  let dbError = '';
+
+  try {
+    const { getUserByEmail, verifyPassword } = await import('@/lib/db');
+    const adminUser = adminEmail ? getUserByEmail(adminEmail) : null;
+    adminUserExists = !!adminUser;
+    passwordMatch = adminUser && adminPassword
+      ? verifyPassword(adminPassword, adminUser.password as string)
+      : false;
+  } catch (e: unknown) {
+    dbError = e instanceof Error ? e.message : String(e);
+  }
 
   return NextResponse.json({
     status: 'healthy',
@@ -23,9 +33,10 @@ export async function GET() {
     debug: {
       adminEmailEnvSet: !!adminEmail,
       adminPasswordEnvSet: !!adminPassword,
-      adminUserExists: !!adminUser,
+      adminUserExists,
       adminPasswordMatches: passwordMatch,
       adminEmail: adminEmail || 'NOT SET',
+      dbError: dbError || undefined,
     },
   });
 }
