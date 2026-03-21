@@ -5,12 +5,12 @@ WORKDIR /app
 
 COPY package.json package-lock.json ./
 ENV PLAYWRIGHT_SKIP_BROWSER_DOWNLOAD=1
-RUN npm ci
+RUN npm ci --include=dev --ignore-scripts
+RUN npm rebuild better-sqlite3
 
 COPY . .
 
 # Dummy env vars needed at build time for Next.js static generation
-# Real values are injected at runtime by Render
 ENV NEXT_TELEMETRY_DISABLED=1
 ENV NEXTAUTH_SECRET=build-time-placeholder
 ENV NEXTAUTH_URL=http://localhost:3000
@@ -30,7 +30,8 @@ RUN addgroup --system --gid 1001 nodejs && \
 COPY --from=builder /app/public ./public
 COPY --from=builder /app/.next/standalone ./
 COPY --from=builder /app/.next/static ./.next/static
-# Ensure DB directory is writable; DB will be created at runtime
+
+# Ensure DB directory is writable
 RUN mkdir -p /app/data && chown nextjs:nodejs /app/data
 
 USER nextjs
