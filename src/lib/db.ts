@@ -316,6 +316,26 @@ function initDb() {
 
   // Auto-seed demo accounts if database is empty (for fresh deployments)
   autoSeed();
+
+  // Ensure admin password matches ADMIN_PASSWORD env var on every startup
+  syncAdminPassword();
+}
+
+// ── Sync admin password from env on every startup ──
+function syncAdminPassword() {
+  const adminEmail = process.env.ADMIN_EMAIL;
+  const adminPassword = process.env.ADMIN_PASSWORD;
+  if (!adminEmail || !adminPassword) return;
+
+  const user = db.prepare('SELECT id, password FROM users WHERE email = ?').get(adminEmail) as { id: string; password: string } | undefined;
+  if (!user) return;
+
+  // Only update if password doesn't match
+  if (!bcrypt.compareSync(adminPassword, user.password)) {
+    const hashed = bcrypt.hashSync(adminPassword, 12);
+    db.prepare('UPDATE users SET password = ? WHERE email = ?').run(hashed, adminEmail);
+    console.log('[TradeAI] Admin password synced from ADMIN_PASSWORD env var.');
+  }
 }
 
 // ── Safe migration: add new columns to existing users table ──
