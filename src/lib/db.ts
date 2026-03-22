@@ -328,7 +328,15 @@ function syncAdminPassword() {
   if (!adminEmail || !adminPassword) return;
 
   const user = db.prepare('SELECT id, password FROM users WHERE email = ?').get(adminEmail) as { id: string; password: string } | undefined;
-  if (!user) return;
+
+  if (!user) {
+    // Admin doesn't exist (DB was wiped on redeploy) — create them
+    const masterId = crypto.randomUUID();
+    db.prepare(`INSERT INTO users (id, name, email, password, company, role, user_type, subscription_tier, query_limit, kyc_status, trust_score, is_verified, gst_verified, iec_verified, city, state, years_in_business, total_trades, bio, export_categories) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(masterId, process.env.ADMIN_NAME || 'Admin', adminEmail, bcrypt.hashSync(adminPassword, 12), process.env.ADMIN_COMPANY || 'TradeAI India', 'EXPORTER', 'indian_exporter', 'ENTERPRISE', 999999, 'ELITE', 95, 1, 1, 1, 'Mumbai', 'Maharashtra', 10, 250, 'Platform admin and verified exporter.', '["Technology","Software"]');
+    console.log('[TradeAI] Admin account auto-created from env vars.');
+    return;
+  }
 
   // Only update if password doesn't match
   if (!bcrypt.compareSync(adminPassword, user.password)) {
