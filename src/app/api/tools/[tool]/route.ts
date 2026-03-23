@@ -54,6 +54,10 @@ export async function POST(req: Request, { params }: { params: Promise<{ tool: s
     const email = user.email as string;
     const tier = (user.subscriptionTier as SubscriptionTier) || 'FREE';
 
+    // ── Admin fast-path: skip ALL quota/DB checks ──
+    const adminEmail = process.env.ADMIN_EMAIL;
+    const isAdminUser = userId === 'admin-master' || (adminEmail && email?.toLowerCase() === adminEmail.toLowerCase());
+
     // ── Rate limiting per user ──
     const rl = rateLimit(`tools:${userId}`, RATE_LIMITS.tools);
     if (!rl.success) {
@@ -63,8 +67,8 @@ export async function POST(req: Request, { params }: { params: Promise<{ tool: s
       );
     }
 
-    // ── Tier-based tool access check ──
-    if (!canAccessTool(tier, tool, email)) {
+    // ── Tier-based tool access check (admin bypasses) ──
+    if (!isAdminUser && !canAccessTool(tier, tool, email)) {
       return NextResponse.json({
         error: `Your ${tier} plan doesn't include this tool. Upgrade to access it.`,
         errorCode: 'TIER_RESTRICTED',
@@ -72,19 +76,36 @@ export async function POST(req: Request, { params }: { params: Promise<{ tool: s
       }, { status: 403 });
     }
 
-    // Check query limits (skip for unlimited/admin accounts)
-    const { used, limit, cycleResetDate } = getUserQueryCount(userId);
-    const isUnlimited = limit >= 999999;
-    if (!isUnlimited && used >= limit) {
-      const resetDate = new Date(cycleResetDate);
-      const daysLeft = Math.max(0, Math.ceil((resetDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24)));
-      return NextResponse.json({
-        error: `You've used all 10 free queries. Resets in ${daysLeft} days. Upgrade for unlimited access.`,
-        errorCode: 'LIMIT_REACHED',
-        used,
-        limit,
-        cycleResetDate,
-      }, { status: 429 });
+    // ── Query limit check (admin is always unlimited) ──
+    let used = 0;
+    let limit = 999999;
+    let cycleResetDate = new Date(Date.now() + 15 * 24 * 60 * 60 * 1000).toISOString();
+
+    if (!isAdminUser) {
+      try {
+        const counts = getUserQueryCount(userId);
+        used = counts.used;
+        limit = counts.limit;
+        cycleResetDate = counts.cycleResetDate;
+      } catch (dbErr) {
+        console.warn('[Tools] DB unavailable for quota check — allowing request:', dbErr);
+        // Fail open: allow the request but with defaults
+        used = 0;
+        limit = 10;
+      }
+
+      const isUnlimited = limit >= 999999;
+      if (!isUnlimited && used >= limit) {
+        const resetDate = new Date(cycleResetDate);
+        const daysLeft = Math.max(0, Math.ceil((resetDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24)));
+        return NextResponse.json({
+          error: `You've used all ${limit} free queries. Resets in ${daysLeft} days. Upgrade for unlimited access.`,
+          errorCode: 'LIMIT_REACHED',
+          used,
+          limit,
+          cycleResetDate,
+        }, { status: 429 });
+      }
     }
 
     let systemPrompt = getToolPrompt(tool);
@@ -138,9 +159,11 @@ export async function POST(req: Request, { params }: { params: Promise<{ tool: s
       }
     }
 
-    // Log and increment
-    incrementQueryCount(userId);
-    logQuery(userId, tool, userQuery, result);
+    // Log and increment (best-effort — never crash the response)
+    if (!isAdminUser) {
+      try { incrementQueryCount(userId); } catch (e) { console.warn('[Tools] incrementQueryCount failed:', e); }
+      try { logQuery(userId, tool, userQuery, result); } catch (e) { console.warn('[Tools] logQuery failed:', e); }
+    }
 
     return NextResponse.json({
       success: true,
@@ -151,7 +174,7 @@ export async function POST(req: Request, { params }: { params: Promise<{ tool: s
       disclaimer: isDemo
         ? '⚡ DEMO MODE — Showing sample data. AI service is currently unavailable. Results are illustrative examples, not real-time analysis. Verify with a licensed CHA.'
         : 'This is AI-generated analysis for reference purposes only. Verify critical decisions with a licensed Customs House Agent (CHA).',
-      usage: { used: used + 1, limit },
+      usage: isAdminUser ? { used: 0, limit: 999999 } : { used: used + 1, limit },
       demoMode: isDemo,
     });
   } catch (error) {

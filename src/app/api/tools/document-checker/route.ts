@@ -17,17 +17,29 @@ export async function POST(req: Request) {
     }
 
     const userId = (session.user as Record<string, unknown>).id as string;
+    const email = (session.user as Record<string, unknown>).email as string;
+    const adminEmail = process.env.ADMIN_EMAIL;
+    const isAdminUser = userId === 'admin-master' || (adminEmail && email?.toLowerCase() === adminEmail.toLowerCase());
 
-    // Check query limits (skip for unlimited/admin accounts)
-    const { used, limit } = getUserQueryCount(userId);
-    const isUnlimited = limit >= 999999;
-    if (!isUnlimited && used >= limit) {
-      return NextResponse.json({
-        error: 'Query limit reached. Upgrade your plan for more queries.',
-        errorCode: 'LIMIT_REACHED',
-        used,
-        limit,
-      }, { status: 429 });
+    // Check query limits (admin is always unlimited)
+    let used = 0;
+    let limit = 999999;
+    if (!isAdminUser) {
+      try {
+        const counts = getUserQueryCount(userId);
+        used = counts.used;
+        limit = counts.limit;
+      } catch { /* DB unavailable — allow request */ }
+
+      const isUnlimited = limit >= 999999;
+      if (!isUnlimited && used >= limit) {
+        return NextResponse.json({
+          error: 'Query limit reached. Upgrade your plan for more queries.',
+          errorCode: 'LIMIT_REACHED',
+          used,
+          limit,
+        }, { status: 429 });
+      }
     }
 
     const systemPrompt = TOOL_PROMPTS['document-checker'];
@@ -55,8 +67,10 @@ export async function POST(req: Request) {
         }
       }
 
-      incrementQueryCount(userId);
-      logQuery(userId, 'document-checker', userQuery, result);
+      if (!isAdminUser) {
+        try { incrementQueryCount(userId); } catch { /* ignore */ }
+        try { logQuery(userId, 'document-checker', userQuery, result); } catch { /* ignore */ }
+      }
 
       return NextResponse.json({
         success: true,
@@ -67,7 +81,7 @@ export async function POST(req: Request) {
         disclaimer: isDemo
           ? '⚡ DEMO MODE — Showing sample data. AI service is currently unavailable.'
           : 'This is AI-generated analysis for reference only. Verify with a licensed CHA before filing.',
-        usage: { used: used + 1, limit },
+        usage: isAdminUser ? { used: 0, limit: 999999 } : { used: used + 1, limit },
         demoMode: isDemo,
       });
     }
@@ -154,8 +168,10 @@ For each issue found, provide severity (🔴 Critical / 🟡 Warning / 🟢 Info
       }
     }
 
-    incrementQueryCount(userId);
-    logQuery(userId, 'document-checker-upload', `[File Upload] ${file.name} (${docType})`, result);
+    if (!isAdminUser) {
+      try { incrementQueryCount(userId); } catch { /* ignore */ }
+      try { logQuery(userId, 'document-checker-upload', `[File Upload] ${file.name} (${docType})`, result); } catch { /* ignore */ }
+    }
 
     return NextResponse.json({
       success: true,
@@ -166,7 +182,7 @@ For each issue found, provide severity (🔴 Critical / 🟡 Warning / 🟢 Info
       disclaimer: isDemo
         ? '⚡ DEMO MODE — Showing sample verification. AI service is currently unavailable.'
         : 'This is AI-generated document analysis for reference only. Always verify with a licensed CHA before submission.',
-      usage: { used: used + 1, limit },
+      usage: isAdminUser ? { used: 0, limit: 999999 } : { used: used + 1, limit },
       demoMode: isDemo,
       fileName: file.name,
       fileType: file.type,

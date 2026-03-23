@@ -44,25 +44,32 @@ export async function POST(req: Request) {
     }
 
     const userId = (session.user as Record<string, unknown>).id as string;
+    const email = (session.user as Record<string, unknown>).email as string;
+    const adminEmail = process.env.ADMIN_EMAIL;
+    const isAdminUser = userId === 'admin-master' || (adminEmail && email?.toLowerCase() === adminEmail.toLowerCase());
     const { message } = await req.json();
 
-    // Check bot query limits (separate from tool limits)
-    const { botUsed, botLimit, cycleResetDate } = getUserQueryCount(userId);
-    const isUnlimited = botLimit >= 999999;
-    if (!isUnlimited && botUsed >= botLimit) {
-      const resetDate = new Date(cycleResetDate);
-      const daysLeft = Math.max(0, Math.ceil((resetDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24)));
-      return new Response(JSON.stringify({
-        error: `You've used all 10 free TradeGuide conversations. Resets in ${daysLeft} days. Upgrade for unlimited access.`,
-        errorCode: 'BOT_LIMIT_REACHED',
-        botUsed,
-        botLimit,
-        cycleResetDate,
-      }), { status: 429, headers: { 'Content-Type': 'application/json' } });
+    // Check bot query limits (admin is always unlimited)
+    if (!isAdminUser) {
+      try {
+        const { botUsed, botLimit, cycleResetDate } = getUserQueryCount(userId);
+        const isUnlimited = botLimit >= 999999;
+        if (!isUnlimited && botUsed >= botLimit) {
+          const resetDate = new Date(cycleResetDate);
+          const daysLeft = Math.max(0, Math.ceil((resetDate.getTime() - Date.now()) / (1000 * 60 * 60 * 24)));
+          return new Response(JSON.stringify({
+            error: `You've used all 10 free TradeGuide conversations. Resets in ${daysLeft} days. Upgrade for unlimited access.`,
+            errorCode: 'BOT_LIMIT_REACHED',
+            botUsed,
+            botLimit,
+            cycleResetDate,
+          }), { status: 429, headers: { 'Content-Type': 'application/json' } });
+        }
+      } catch { /* DB unavailable — allow request */ }
     }
 
-    // Save user message
-    saveChatMessage(userId, 'user', message);
+    // Save user message (best-effort)
+    try { saveChatMessage(userId, 'user', message); } catch { /* ignore */ }
 
     const apiKey = process.env.ANTHROPIC_API_KEY;
     const aiReady = apiKey && apiKey !== 'your-anthropic-api-key-here' && await checkAIAvailable();
@@ -84,8 +91,8 @@ export async function POST(req: Request) {
             await new Promise(resolve => setTimeout(resolve, 15));
           }
 
-          saveChatMessage(userId, 'assistant', demoResponse);
-          incrementQueryCount(userId);
+          try { saveChatMessage(userId, 'assistant', demoResponse); } catch { /* ignore */ }
+          if (!isAdminUser) { try { incrementQueryCount(userId); } catch { /* ignore */ } }
 
           controller.enqueue(encoder.encode('data: [DONE]\n\n'));
           controller.close();
@@ -102,7 +109,8 @@ export async function POST(req: Request) {
     }
 
     // AI is available — use real streaming
-    const history = getChatHistory(userId, 20) as { role: string; content: string }[];
+    let history: { role: string; content: string }[] = [];
+    try { history = getChatHistory(userId, 20) as { role: string; content: string }[]; } catch { /* ignore */ }
     const messages = history.map(m => ({
       role: m.role as 'user' | 'assistant',
       content: m.content,
@@ -123,8 +131,8 @@ export async function POST(req: Request) {
       console.warn('AI stream init failed, using demo:', initError);
       aiAvailableCache = { available: false, checkedAt: Date.now() };
       const demoResponse = getDemoChatResponse(message);
-      saveChatMessage(userId, 'assistant', demoResponse);
-      incrementQueryCount(userId);
+      try { saveChatMessage(userId, 'assistant', demoResponse); } catch { /* ignore */ }
+      if (!isAdminUser) { try { incrementQueryCount(userId); } catch { /* ignore */ } }
 
       const encoder = new TextEncoder();
       const readable = new ReadableStream({
@@ -157,8 +165,8 @@ export async function POST(req: Request) {
           }
 
           if (fullResponse) {
-            saveChatMessage(userId, 'assistant', fullResponse);
-            incrementQueryCount(userId, 'bot');
+            try { saveChatMessage(userId, 'assistant', fullResponse); } catch { /* ignore */ }
+            if (!isAdminUser) { try { incrementQueryCount(userId, 'bot'); } catch { /* ignore */ } }
           }
 
           controller.enqueue(encoder.encode('data: [DONE]\n\n'));
@@ -175,7 +183,7 @@ export async function POST(req: Request) {
             controller.enqueue(encoder.encode(`data: ${JSON.stringify({ text: '\n\n---\n*AI disconnected. Showing demo response.*\n\n' + demoResponse, demoMode: true })}\n\n`));
           }
 
-          saveChatMessage(userId, 'assistant', fullResponse || demoResponse);
+              try { saveChatMessage(userId, 'assistant', fullResponse || demoResponse); } catch { /* ignore */ }
           controller.enqueue(encoder.encode('data: [DONE]\n\n'));
           controller.close();
         }
@@ -206,10 +214,16 @@ export async function GET() {
     }
 
     const userId = (session.user as Record<string, unknown>).id as string;
-    const history = getChatHistory(userId);
-    return new Response(JSON.stringify({ messages: history }), {
-      headers: { 'Content-Type': 'application/json' },
-    });
+    try {
+      const history = getChatHistory(userId);
+      return new Response(JSON.stringify({ messages: history }), {
+        headers: { 'Content-Type': 'application/json' },
+      });
+    } catch {
+      return new Response(JSON.stringify({ messages: [] }), {
+        headers: { 'Content-Type': 'application/json' },
+      });
+    }
   } catch {
     return new Response(JSON.stringify({ error: 'Failed to fetch history' }), { status: 500 });
   }
