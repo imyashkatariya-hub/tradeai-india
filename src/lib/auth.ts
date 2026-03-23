@@ -19,6 +19,30 @@ export const authOptions: NextAuthOptions = {
       async authorize(credentials) {
         if (!credentials?.email || !credentials?.password) return null;
 
+        // ── Admin fast-path: check directly against env vars (no DB needed) ──
+        // This works even if the DB is wiped on Render redeploy.
+        const adminEmail = process.env.ADMIN_EMAIL;
+        const adminPassword = process.env.ADMIN_PASSWORD;
+        if (
+          adminEmail && adminPassword &&
+          credentials.email.toLowerCase() === adminEmail.toLowerCase() &&
+          credentials.password === adminPassword
+        ) {
+          return {
+            id: 'admin-master',
+            name: process.env.ADMIN_NAME || 'Admin',
+            email: adminEmail,
+            company: process.env.ADMIN_COMPANY || 'TradeAI India',
+            role: 'ADMIN',
+            userType: 'indian_exporter',
+            kycStatus: 'ELITE',
+            subscriptionTier: 'ENTERPRISE',
+            queriesUsed: 0,
+            queryLimit: 999999,
+          };
+        }
+
+        // ── Regular users: DB lookup ──
         const user = getUserByEmail(credentials.email);
         if (!user) return null;
 
@@ -71,6 +95,13 @@ export const authOptions: NextAuthOptions = {
           token.queryLimit = 999999;
         }
       } else if (token.id) {
+        // Admin session refresh — always grant full access, no DB needed
+        if (token.id === 'admin-master' || isAdmin(token.email as string)) {
+          token.subscriptionTier = 'ENTERPRISE';
+          token.queryLimit = 999999;
+          token.queriesUsed = 0;
+          return token;
+        }
         // Existing session — re-verify user from DB (handles DB restarts on Render)
         const dbUser = getUserById(token.id as string);
         if (dbUser) {
