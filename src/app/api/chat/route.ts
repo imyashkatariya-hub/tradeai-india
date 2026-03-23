@@ -5,36 +5,7 @@ import { saveChatMessage, getChatHistory, incrementQueryCount, getUserQueryCount
 import { getDemoChatResponse } from '@/lib/demo-responses';
 import Anthropic from '@anthropic-ai/sdk';
 
-// Check if AI service is available
-async function isAIAvailable(): Promise<boolean> {
-  const apiKey = process.env.ANTHROPIC_API_KEY;
-  if (!apiKey || apiKey === 'your-anthropic-api-key-here') return false;
-
-  try {
-    const anthropic = new Anthropic({ apiKey });
-    await anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
-      max_tokens: 5,
-      messages: [{ role: 'user', content: 'hi' }],
-    });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-// Cache AI availability for 5 minutes to avoid repeated checks
-let aiAvailableCache: { available: boolean; checkedAt: number } | null = null;
-
-async function checkAIAvailable(): Promise<boolean> {
-  const now = Date.now();
-  if (aiAvailableCache && (now - aiAvailableCache.checkedAt) < 5 * 60 * 1000) {
-    return aiAvailableCache.available;
-  }
-  const available = await isAIAvailable();
-  aiAvailableCache = { available, checkedAt: now };
-  return available;
-}
+const MODEL = 'claude-opus-4-5';
 
 export async function POST(req: Request) {
   try {
@@ -72,88 +43,40 @@ export async function POST(req: Request) {
     try { saveChatMessage(userId, 'user', message); } catch { /* ignore */ }
 
     const apiKey = process.env.ANTHROPIC_API_KEY;
-    const aiReady = apiKey && apiKey !== 'your-anthropic-api-key-here' && await checkAIAvailable();
 
-    // If AI is not available, use demo mode
-    if (!aiReady) {
-      const demoResponse = getDemoChatResponse(message);
-      const encoder = new TextEncoder();
-
-      // Simulate streaming by sending chunks
-      const words = demoResponse.split(' ');
-      const readable = new ReadableStream({
-        async start(controller) {
-          // Send in small chunks to simulate streaming
-          for (let i = 0; i < words.length; i += 3) {
-            const chunk = words.slice(i, i + 3).join(' ') + ' ';
-            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ text: chunk, demoMode: true })}\n\n`));
-            // Small delay for streaming effect
-            await new Promise(resolve => setTimeout(resolve, 15));
-          }
-
-          try { saveChatMessage(userId, 'assistant', demoResponse); } catch { /* ignore */ }
-          if (!isAdminUser) { try { incrementQueryCount(userId); } catch { /* ignore */ } }
-
-          controller.enqueue(encoder.encode('data: [DONE]\n\n'));
-          controller.close();
-        },
-      });
-
-      return new Response(readable, {
-        headers: {
-          'Content-Type': 'text/event-stream',
-          'Cache-Control': 'no-cache',
-          Connection: 'keep-alive',
-        },
-      });
+    // No preflight check — just try Claude directly, fall back to demo if it fails
+    if (!apiKey || apiKey === 'your-anthropic-api-key-here') {
+      return sendDemoResponse(userId, message, isAdminUser as boolean);
     }
 
-    // AI is available — use real streaming
+    // Fetch chat history for multi-turn conversation
     let history: { role: string; content: string }[] = [];
     try { history = getChatHistory(userId, 20) as { role: string; content: string }[]; } catch { /* ignore */ }
-    const messages = history.map(m => ({
-      role: m.role as 'user' | 'assistant',
-      content: m.content,
-    }));
 
-    const anthropic = new Anthropic({ apiKey });
+    // Build messages array — ensure proper user/assistant alternation
+    const messages: { role: 'user' | 'assistant'; content: string }[] = history
+      .filter(m => m.role === 'user' || m.role === 'assistant')
+      .map(m => ({ role: m.role as 'user' | 'assistant', content: m.content }));
 
-    let stream;
-    try {
-      stream = anthropic.messages.stream({
-        model: 'claude-sonnet-4-20250514',
-        max_tokens: 4096,
-        system: TOOL_PROMPTS['tradeguide'],
-        messages,
-      });
-    } catch (initError) {
-      // Fallback to demo if stream init fails
-      console.warn('AI stream init failed, using demo:', initError);
-      aiAvailableCache = { available: false, checkedAt: Date.now() };
-      const demoResponse = getDemoChatResponse(message);
-      try { saveChatMessage(userId, 'assistant', demoResponse); } catch { /* ignore */ }
-      if (!isAdminUser) { try { incrementQueryCount(userId); } catch { /* ignore */ } }
-
-      const encoder = new TextEncoder();
-      const readable = new ReadableStream({
-        start(controller) {
-          controller.enqueue(encoder.encode(`data: ${JSON.stringify({ text: demoResponse, demoMode: true })}\n\n`));
-          controller.enqueue(encoder.encode('data: [DONE]\n\n'));
-          controller.close();
-        },
-      });
-
-      return new Response(readable, {
-        headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' },
-      });
+    // If last message is not from user, add current message
+    if (messages.length === 0 || messages[messages.length - 1].role !== 'user') {
+      messages.push({ role: 'user', content: message });
     }
 
+    const anthropic = new Anthropic({ apiKey });
     const encoder = new TextEncoder();
     let fullResponse = '';
 
     const readable = new ReadableStream({
       async start(controller) {
         try {
+          const stream = anthropic.messages.stream({
+            model: MODEL,
+            max_tokens: 4096,
+            system: TOOL_PROMPTS['tradeguide'],
+            messages,
+          });
+
           for await (const event of stream) {
             if (event.type === 'content_block_delta') {
               const delta = event.delta;
@@ -172,18 +95,14 @@ export async function POST(req: Request) {
           controller.enqueue(encoder.encode('data: [DONE]\n\n'));
           controller.close();
         } catch (streamError) {
-          console.error('Chat stream error:', streamError);
-          // Fallback to demo on stream error
-          aiAvailableCache = { available: false, checkedAt: Date.now() };
-          const demoResponse = getDemoChatResponse(message);
+          console.error('[Chat] Stream error:', streamError);
 
+          // Fall back to demo on any AI error
+          const demoResponse = getDemoChatResponse(message);
           if (!fullResponse) {
             controller.enqueue(encoder.encode(`data: ${JSON.stringify({ text: demoResponse, demoMode: true })}\n\n`));
-          } else {
-            controller.enqueue(encoder.encode(`data: ${JSON.stringify({ text: '\n\n---\n*AI disconnected. Showing demo response.*\n\n' + demoResponse, demoMode: true })}\n\n`));
           }
-
-              try { saveChatMessage(userId, 'assistant', fullResponse || demoResponse); } catch { /* ignore */ }
+          try { saveChatMessage(userId, 'assistant', fullResponse || demoResponse); } catch { /* ignore */ }
           controller.enqueue(encoder.encode('data: [DONE]\n\n'));
           controller.close();
         }
@@ -198,12 +117,36 @@ export async function POST(req: Request) {
       },
     });
   } catch (error) {
-    console.error('Chat error:', error);
+    console.error('[Chat] Error:', error);
     return new Response(JSON.stringify({ error: 'Something went wrong. Please try again.' }), {
       status: 500,
-      headers: { 'Content-Type': 'application/json' }
+      headers: { 'Content-Type': 'application/json' },
     });
   }
+}
+
+function sendDemoResponse(userId: string, message: string, isAdminUser: boolean) {
+  const demoResponse = getDemoChatResponse(message);
+  const encoder = new TextEncoder();
+  const words = demoResponse.split(' ');
+
+  const readable = new ReadableStream({
+    async start(controller) {
+      for (let i = 0; i < words.length; i += 3) {
+        const chunk = words.slice(i, i + 3).join(' ') + ' ';
+        controller.enqueue(encoder.encode(`data: ${JSON.stringify({ text: chunk, demoMode: true })}\n\n`));
+        await new Promise(resolve => setTimeout(resolve, 15));
+      }
+      try { saveChatMessage(userId, 'assistant', demoResponse); } catch { /* ignore */ }
+      if (!isAdminUser) { try { incrementQueryCount(userId); } catch { /* ignore */ } }
+      controller.enqueue(encoder.encode('data: [DONE]\n\n'));
+      controller.close();
+    },
+  });
+
+  return new Response(readable, {
+    headers: { 'Content-Type': 'text/event-stream', 'Cache-Control': 'no-cache', Connection: 'keep-alive' },
+  });
 }
 
 export async function GET() {
@@ -212,7 +155,6 @@ export async function GET() {
     if (!session?.user) {
       return new Response('Unauthorized', { status: 401 });
     }
-
     const userId = (session.user as Record<string, unknown>).id as string;
     try {
       const history = getChatHistory(userId);

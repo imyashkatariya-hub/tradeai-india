@@ -57,7 +57,7 @@ function handleAnthropicError(error: unknown): never {
 export async function queryTool(toolName: string, systemPrompt: string, userQuery: string) {
   try {
     const response = await anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-opus-4-5',
       max_tokens: 4096,
       system: systemPrompt,
       messages: [{ role: 'user', content: userQuery }],
@@ -78,7 +78,7 @@ export async function queryToolWithContext(
 ) {
   try {
     const response = await anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-opus-4-5',
       max_tokens: 4096,
       system: systemPrompt,
       messages,
@@ -115,7 +115,7 @@ export async function queryToolWithImage(
     ];
 
     const response = await anthropic.messages.create({
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-opus-4-5',
       max_tokens: 4096,
       system: systemPrompt,
       messages: [{ role: 'user', content }],
@@ -135,7 +135,7 @@ export async function streamChat(
 ) {
   try {
     const stream = anthropic.messages.stream({
-      model: 'claude-sonnet-4-20250514',
+      model: 'claude-opus-4-5',
       max_tokens: 4096,
       system: systemPrompt,
       messages,
