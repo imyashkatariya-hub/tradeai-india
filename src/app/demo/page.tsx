@@ -13,8 +13,32 @@ import {
   Scale, Truck, Box, BookOpen, CreditCard, Brain,
   Landmark, ClipboardCheck, Network, Cpu, ScrollText,
 } from 'lucide-react';
+import Image from 'next/image';
 import { LogoFull } from '@/components/Logo';
 import ChatWidget from '@/components/ChatWidget';
+
+/* ─────────── 3D Icon Map ─────────── */
+
+const demo3dIcons: Record<string, string> = {
+  'hs-code': '/icons/3d/hscode-search.png',
+  'duty-calculator': '/icons/3d/duty-calculator.png',
+  'document-checker': '/icons/3d/document-folder.png',
+  'landed-cost': '/icons/3d/exchange-rate.png',
+  'fta-finder': '/icons/3d/fta-globe.png',
+  'sanctions-checker': '/icons/3d/compliance-shield.png',
+  'freight-predictor': '/icons/3d/globe-network.png',
+  'packaging-compliance': '/icons/3d/market-products.png',
+  'trade-intelligence': '/icons/3d/data-chart.png',
+  'buyer-finder': '/icons/3d/buyer-card.png',
+  'document-generator': '/icons/3d/doc-generator.png',
+  'trade-finance': '/icons/3d/pricing-coins.png',
+  'customs-assistant': '/icons/3d/shield-check.png',
+  'compliance-dashboard': '/icons/3d/compliance-monitor.png',
+  'smart-doc-processor': '/icons/3d/ai-scan.png',
+  'icegate-dgft': '/icons/3d/iec-card.png',
+  'supply-chain': '/icons/3d/supply-map.png',
+  'trade-intelligence-pro': '/icons/3d/growth-chart.png',
+};
 
 /* ─────────── Helpers ─────────── */
 
@@ -26,6 +50,7 @@ function sleep(ms: number) {
 
 function DemoCard({
   icon: Icon,
+  toolId,
   title,
   tag,
   tagColor = 'badge-saffron',
@@ -34,6 +59,7 @@ function DemoCard({
   delay = 0,
 }: {
   icon: React.ComponentType<{ size?: number; className?: string }>;
+  toolId?: string;
   title: string;
   tag: string;
   tagColor?: string;
@@ -41,25 +67,30 @@ function DemoCard({
   children: React.ReactNode;
   delay?: number;
 }) {
+  const icon3d = toolId ? demo3dIcons[toolId] : null;
   return (
     <motion.div
       initial={{ opacity: 0, y: 30 }}
       whileInView={{ opacity: 1, y: 0 }}
       viewport={{ once: true, margin: '-40px' }}
       transition={{ duration: 0.6, delay, ease: [0.22, 0.61, 0.36, 1] }}
-      className="glass-card rounded-2xl overflow-hidden"
+      className="bg-white border border-border-light rounded-2xl shadow-sm overflow-hidden"
     >
-      <div className="flex items-center justify-between px-5 py-4 border-b border-white/8 bg-white/[0.02]">
+      <div className="flex items-center justify-between px-5 py-4 border-b border-border-light bg-gray-50">
         <div className="flex items-center gap-3">
-          <span className="w-9 h-9 rounded-lg bg-saffron/10 flex items-center justify-center">
-            <Icon size={18} className="text-saffron" />
-          </span>
-          <h3 className="font-heading font-bold text-white-off text-base">{title}</h3>
+          {icon3d ? (
+            <Image src={icon3d} alt={title} width={36} height={36} className="object-contain icon-3d" />
+          ) : (
+            <span className="w-9 h-9 rounded-lg bg-saffron/10 flex items-center justify-center">
+              <Icon size={18} className="text-saffron" />
+            </span>
+          )}
+          <h3 className="font-heading font-bold text-text-primary text-base">{title}</h3>
         </div>
         <span className={`badge ${tagColor} text-[10px]`}>{tag}</span>
       </div>
       <div className="p-5">{children}</div>
-      <div className="px-5 py-3 border-t border-white/8 bg-white/[0.02]">
+      <div className="px-5 py-3 border-t border-border-light bg-gray-50">
         <Link
           href="/register"
           className="text-saffron text-sm font-medium hover:text-saffron-light transition-colors flex items-center gap-1 group"
@@ -89,7 +120,7 @@ function LoadingDots() {
 
 function ProgressBar({ value, color = 'bg-saffron' }: { value: number; color?: string }) {
   return (
-    <div className="h-2 rounded-full bg-white/5 overflow-hidden">
+    <div className="h-2 rounded-full bg-gray-50 overflow-hidden">
       <motion.div
         className={`h-full rounded-full ${color}`}
         initial={{ width: 0 }}
@@ -126,7 +157,7 @@ function HSCodeDemo() {
   }, [query]);
 
   return (
-    <DemoCard icon={Search} title="HS Code Classifier" tag="FREE" toolPath="/tools/hs-code">
+    <DemoCard icon={Search} toolId="hs-code" title="HS Code Classifier" tag="FREE" toolPath="/tools/hs-code">
       <div className="flex gap-2 mb-4">
         <input
           type="text"
@@ -134,7 +165,7 @@ function HSCodeDemo() {
           onChange={(e) => setQuery(e.target.value)}
           onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
           placeholder="Try: Cotton T-Shirt"
-          className="flex-1 bg-white/5 border border-white/10 rounded-xl px-4 py-2.5 text-sm text-white-off placeholder:text-gray-text/60 focus:outline-none focus:border-saffron/40 input-glow transition-all"
+          className="flex-1 bg-gray-50 border border-border-light rounded-xl px-4 py-2.5 text-sm text-text-primary placeholder:text-text-secondary/60 focus:outline-none focus:border-saffron/40 input-glow transition-all"
         />
         <button
           onClick={handleSearch}
@@ -149,19 +180,19 @@ function HSCodeDemo() {
         {searching && (
           <motion.div key="loading" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }} className="text-center py-8">
             <Loader2 size={28} className="text-saffron animate-spin mx-auto mb-3" />
-            <p className="text-gray-text text-sm">Searching ITC-HS database <LoadingDots /></p>
+            <p className="text-text-secondary text-sm">Searching ITC-HS database <LoadingDots /></p>
           </motion.div>
         )}
         {results && !searching && (
           <motion.div key="results" initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="space-y-2.5">
-            <p className="text-xs text-gray-text mb-2">Found {results.length} results for &quot;{query}&quot;</p>
+            <p className="text-xs text-text-secondary mb-2">Found {results.length} results for &quot;{query}&quot;</p>
             {results.map((r, i) => (
               <motion.div
                 key={r.code}
                 initial={{ opacity: 0, x: -10 }}
                 animate={{ opacity: 1, x: 0 }}
                 transition={{ delay: i * 0.12 }}
-                className="bg-white/[0.03] border border-white/8 rounded-xl p-3.5 hover:border-saffron/20 transition-colors"
+                className="bg-gray-50 border border-border-light rounded-xl p-3.5 hover:border-saffron/20 transition-colors"
               >
                 <div className="flex items-start justify-between gap-2 mb-1.5">
                   <code className="text-saffron font-mono font-medium text-sm">{r.code}</code>
@@ -169,8 +200,8 @@ function HSCodeDemo() {
                     {r.match}% match
                   </span>
                 </div>
-                <p className="text-white-off text-sm leading-relaxed">{r.desc}</p>
-                <div className="flex gap-4 mt-2 text-xs text-gray-text">
+                <p className="text-text-primary text-sm leading-relaxed">{r.desc}</p>
+                <div className="flex gap-4 mt-2 text-xs text-text-secondary">
                   <span>BCD: {r.duty}</span>
                   <span>IGST: {r.igst}</span>
                 </div>
@@ -179,7 +210,7 @@ function HSCodeDemo() {
           </motion.div>
         )}
         {!searching && !results && (
-          <motion.p key="hint" className="text-gray-text text-sm text-center py-6">
+          <motion.p key="hint" className="text-text-secondary text-sm text-center py-6">
             Enter a product name or description to classify its HS code
           </motion.p>
         )}
@@ -213,23 +244,23 @@ function DutyCalculatorDemo() {
   ];
 
   return (
-    <DemoCard icon={Calculator} title="Customs Duty Calculator" tag="FREE" toolPath="/tools/duty-calculator">
+    <DemoCard icon={Calculator} toolId="duty-calculator" title="Customs Duty Calculator" tag="FREE" toolPath="/tools/duty-calculator">
       <div className="grid grid-cols-2 gap-3 mb-4">
         <div>
-          <label className="text-xs text-gray-text mb-1 block">HS Code</label>
-          <input defaultValue="6109.10.00" readOnly className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white-off font-mono" />
+          <label className="text-xs text-text-secondary mb-1 block">HS Code</label>
+          <input defaultValue="6109.10.00" readOnly className="w-full bg-gray-50 border border-border-light rounded-lg px-3 py-2 text-sm text-text-primary font-mono" />
         </div>
         <div>
-          <label className="text-xs text-gray-text mb-1 block">Origin Country</label>
-          <input defaultValue="USA" readOnly className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white-off" />
+          <label className="text-xs text-text-secondary mb-1 block">Origin Country</label>
+          <input defaultValue="USA" readOnly className="w-full bg-gray-50 border border-border-light rounded-lg px-3 py-2 text-sm text-text-primary" />
         </div>
         <div>
-          <label className="text-xs text-gray-text mb-1 block">CIF Value (USD)</label>
-          <input defaultValue="$10,000" readOnly className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white-off" />
+          <label className="text-xs text-text-secondary mb-1 block">CIF Value (USD)</label>
+          <input defaultValue="$10,000" readOnly className="w-full bg-gray-50 border border-border-light rounded-lg px-3 py-2 text-sm text-text-primary" />
         </div>
         <div>
-          <label className="text-xs text-gray-text mb-1 block">Exchange Rate</label>
-          <input defaultValue="₹85.50" readOnly className="w-full bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white-off" />
+          <label className="text-xs text-text-secondary mb-1 block">Exchange Rate</label>
+          <input defaultValue="₹85.50" readOnly className="w-full bg-gray-50 border border-border-light rounded-lg px-3 py-2 text-sm text-text-primary" />
         </div>
       </div>
 
@@ -248,21 +279,21 @@ function DutyCalculatorDemo() {
           <motion.div initial={{ opacity: 0, height: 0 }} animate={{ opacity: 1, height: 'auto' }} className="space-y-2">
             {breakdown.map((item, i) => (
               <motion.div key={item.label} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.08 }}
-                className="flex items-start justify-between py-2 border-b border-white/5 last:border-0">
+                className="flex items-start justify-between py-2 border-b border-border-light last:border-0">
                 <div>
-                  <p className="text-sm text-white-off">{item.label}</p>
-                  {item.sub && <p className="text-xs text-gray-text mt-0.5">{item.sub}</p>}
+                  <p className="text-sm text-text-primary">{item.label}</p>
+                  {item.sub && <p className="text-xs text-text-secondary mt-0.5">{item.sub}</p>}
                 </div>
-                <span className={`text-sm font-mono font-medium ${item.color || 'text-white-off'} whitespace-nowrap ml-4`}>{item.value}</span>
+                <span className={`text-sm font-mono font-medium ${item.color || 'text-text-primary'} whitespace-nowrap ml-4`}>{item.value}</span>
               </motion.div>
             ))}
             <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.5 }}
               className="mt-3 p-4 rounded-xl bg-saffron/10 border border-saffron/20">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-heading font-bold text-white-off">Total Landed Cost</span>
+                <span className="text-sm font-heading font-bold text-text-primary">Total Landed Cost</span>
                 <span className="text-xl font-heading font-bold text-saffron">₹10,62,936</span>
               </div>
-              <p className="text-xs text-gray-text mt-1">Effective duty rate: 24.3% on CIF value</p>
+              <p className="text-xs text-text-secondary mt-1">Effective duty rate: 24.3% on CIF value</p>
             </motion.div>
           </motion.div>
         )}
@@ -299,21 +330,21 @@ function DocumentCheckerDemo() {
   };
 
   return (
-    <DemoCard icon={FileSearch} title="Document Checker" tag="FREE" toolPath="/tools/document-checker">
+    <DemoCard icon={FileSearch} toolId="document-checker" title="Document Checker" tag="FREE" toolPath="/tools/document-checker">
       {!analyzed && !analyzing && (
         <div onClick={analyze}
-          className="border-2 border-dashed border-white/10 rounded-xl p-8 text-center hover:border-saffron/30 transition-colors cursor-pointer group mb-4">
-          <Upload size={28} className="text-gray-text mx-auto mb-3 group-hover:text-saffron transition-colors" />
-          <p className="text-sm text-white-off mb-1">Click to upload a trade document</p>
-          <p className="text-xs text-gray-text">PDF, JPG, PNG — Max 10MB</p>
+          className="border-2 border-dashed border-border-light rounded-xl p-8 text-center hover:border-saffron/30 transition-colors cursor-pointer group mb-4">
+          <Upload size={28} className="text-text-secondary mx-auto mb-3 group-hover:text-saffron transition-colors" />
+          <p className="text-sm text-text-primary mb-1">Click to upload a trade document</p>
+          <p className="text-xs text-text-secondary">PDF, JPG, PNG — Max 10MB</p>
           <p className="text-[10px] text-saffron mt-3 opacity-0 group-hover:opacity-100 transition-opacity">Click to see demo analysis</p>
         </div>
       )}
       {analyzing && (
         <div className="text-center py-8">
           <Loader2 size={28} className="text-saffron animate-spin mx-auto mb-3" />
-          <p className="text-sm text-white-off mb-1">Analyzing document…</p>
-          <p className="text-xs text-gray-text">AI is extracting and validating fields</p>
+          <p className="text-sm text-text-primary mb-1">Analyzing document…</p>
+          <p className="text-xs text-text-secondary">AI is extracting and validating fields</p>
         </div>
       )}
       <AnimatePresence>
@@ -321,15 +352,15 @@ function DocumentCheckerDemo() {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }}>
             <div className="flex items-center gap-2 mb-3">
               <FileCheck size={14} className="text-saffron" />
-              <span className="text-xs text-gray-text">Sample_Invoice_March2026.pdf — Analysis Complete</span>
+              <span className="text-xs text-text-secondary">Sample_Invoice_March2026.pdf — Analysis Complete</span>
             </div>
             <div className="space-y-1.5">
               {results.map((r, i) => (
                 <motion.div key={r.field} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.06 }}
-                  className="flex items-center justify-between py-1.5 border-b border-white/5 last:border-0">
-                  <span className="text-xs text-gray-text">{r.field}</span>
+                  className="flex items-center justify-between py-1.5 border-b border-border-light last:border-0">
+                  <span className="text-xs text-text-secondary">{r.field}</span>
                   <div className="flex items-center gap-2">
-                    <span className={`text-xs font-medium ${r.status === 'error' ? 'text-red-400' : r.status === 'warning' ? 'text-gold' : 'text-white-off'}`}>{r.value}</span>
+                    <span className={`text-xs font-medium ${r.status === 'error' ? 'text-red-400' : r.status === 'warning' ? 'text-gold' : 'text-text-primary'}`}>{r.value}</span>
                     {r.status === 'valid' && <CheckCircle2 size={12} className="text-green-light" />}
                     {r.status === 'error' && <XCircle size={12} className="text-red-400" />}
                     {r.status === 'warning' && <AlertTriangle size={12} className="text-gold" />}
@@ -339,7 +370,7 @@ function DocumentCheckerDemo() {
             </div>
             <div className="mt-3 p-3 rounded-lg bg-red-400/5 border border-red-400/15 text-xs">
               <p className="text-red-400 font-medium mb-1">1 Issue Found</p>
-              <p className="text-gray-text">Country of Origin is missing. This field is mandatory for customs clearance under Section 18 of the Customs Act.</p>
+              <p className="text-text-secondary">Country of Origin is missing. This field is mandatory for customs clearance under Section 18 of the Customs Act.</p>
             </div>
           </motion.div>
         )}
@@ -376,10 +407,10 @@ function LandedCostDemo() {
   ];
 
   return (
-    <DemoCard icon={IndianRupee} title="Landed Cost Calculator" tag="FREE" toolPath="/tools/landed-cost" delay={0.1}>
-      <div className="bg-white/[0.03] rounded-xl p-3 mb-4 border border-white/8">
-        <p className="text-xs text-gray-text mb-1">Calculating for:</p>
-        <p className="text-sm text-white-off font-medium">Cotton T-Shirts, 2,400 kg — USA to Mumbai</p>
+    <DemoCard icon={IndianRupee} toolId="landed-cost" title="Landed Cost Calculator" tag="FREE" toolPath="/tools/landed-cost" delay={0.1}>
+      <div className="bg-gray-50 rounded-xl p-3 mb-4 border border-border-light">
+        <p className="text-xs text-text-secondary mb-1">Calculating for:</p>
+        <p className="text-sm text-text-primary font-medium">Cotton T-Shirts, 2,400 kg — USA to Mumbai</p>
       </div>
 
       <button onClick={run} disabled={loading}
@@ -392,21 +423,21 @@ function LandedCostDemo() {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-1.5">
             {costs.map((c, i) => (
               <motion.div key={c.label} initial={{ opacity: 0, x: -8 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.06 }}
-                className="flex items-center justify-between py-1.5 border-b border-white/5 last:border-0 text-xs">
-                <span className="text-gray-text">{c.label}</span>
+                className="flex items-center justify-between py-1.5 border-b border-border-light last:border-0 text-xs">
+                <span className="text-text-secondary">{c.label}</span>
                 <div className="flex items-center gap-2">
-                  <span className="text-white-off font-mono font-medium">{c.value}</span>
-                  <span className="text-gray-text text-[10px] w-10 text-right">{c.pct}</span>
+                  <span className="text-text-primary font-mono font-medium">{c.value}</span>
+                  <span className="text-text-secondary text-[10px] w-10 text-right">{c.pct}</span>
                 </div>
               </motion.div>
             ))}
             <motion.div initial={{ opacity: 0, scale: 0.95 }} animate={{ opacity: 1, scale: 1 }} transition={{ delay: 0.5 }}
               className="mt-3 p-4 rounded-xl bg-saffron/10 border border-saffron/20">
               <div className="flex items-center justify-between">
-                <span className="text-sm font-heading font-bold text-white-off">Total Landed Cost</span>
+                <span className="text-sm font-heading font-bold text-text-primary">Total Landed Cost</span>
                 <span className="text-xl font-heading font-bold text-saffron">₹55,96,436</span>
               </div>
-              <p className="text-xs text-gray-text mt-1">Per unit cost: ₹2,332/kg | Markup over FOB: 30.9%</p>
+              <p className="text-xs text-text-secondary mt-1">Per unit cost: ₹2,332/kg | Markup over FOB: 30.9%</p>
             </motion.div>
           </motion.div>
         )}
@@ -441,10 +472,10 @@ function SanctionsCheckerDemo() {
   ];
 
   return (
-    <DemoCard icon={ShieldCheck} title="Sanctions Checker" tag="FREE" toolPath="/tools/sanctions-checker" delay={0.2}>
-      <div className="bg-white/[0.03] rounded-xl p-3 mb-4 border border-white/8">
-        <p className="text-xs text-gray-text mb-1">Screening entity:</p>
-        <p className="text-sm text-white-off font-medium">Al Fahim Trading LLC — Dubai, UAE</p>
+    <DemoCard icon={ShieldCheck} toolId="sanctions-checker" title="Sanctions Checker" tag="FREE" toolPath="/tools/sanctions-checker" delay={0.2}>
+      <div className="bg-gray-50 rounded-xl p-3 mb-4 border border-border-light">
+        <p className="text-xs text-text-secondary mb-1">Screening entity:</p>
+        <p className="text-sm text-text-primary font-medium">Al Fahim Trading LLC — Dubai, UAE</p>
       </div>
 
       <button onClick={run} disabled={checking}
@@ -457,11 +488,11 @@ function SanctionsCheckerDemo() {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-1.5">
             {lists.map((l, i) => (
               <motion.div key={l.name} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.07 }}
-                className="flex items-start gap-2.5 py-2 border-b border-white/5 last:border-0">
+                className="flex items-start gap-2.5 py-2 border-b border-border-light last:border-0">
                 {l.status === 'clear' ? <CheckCircle2 size={16} className="text-green-light mt-0.5 flex-shrink-0" /> : <AlertTriangle size={16} className="text-gold mt-0.5 flex-shrink-0" />}
                 <div>
-                  <p className="text-sm text-white-off">{l.name}</p>
-                  <p className="text-xs text-gray-text mt-0.5">{l.detail}</p>
+                  <p className="text-sm text-text-primary">{l.name}</p>
+                  <p className="text-xs text-text-secondary mt-0.5">{l.detail}</p>
                 </div>
               </motion.div>
             ))}
@@ -488,26 +519,26 @@ function FreightPredictorDemo() {
   ];
 
   return (
-    <DemoCard icon={Truck} title="Freight Rate Predictor" tag="FREE" toolPath="/tools/freight-predictor">
-      <div className="mb-3 flex items-center gap-2 text-xs text-gray-text">
-        <span>Predicted rates for <span className="text-white-off font-medium">March 2026</span></span>
+    <DemoCard icon={Truck} toolId="freight-predictor" title="Freight Rate Predictor" tag="FREE" toolPath="/tools/freight-predictor">
+      <div className="mb-3 flex items-center gap-2 text-xs text-text-secondary">
+        <span>Predicted rates for <span className="text-text-primary font-medium">March 2026</span></span>
       </div>
       <div className="space-y-2.5">
         {routes.map((r, i) => (
           <motion.div key={r.from + r.to} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-            className="bg-white/[0.03] rounded-xl p-3.5 border border-white/8">
+            className="bg-gray-50 rounded-xl p-3.5 border border-border-light">
             <div className="flex items-center justify-between mb-2">
               <div className="text-xs">
-                <span className="text-white-off font-medium">{r.from}</span>
-                <span className="text-gray-text mx-2">→</span>
-                <span className="text-white-off font-medium">{r.to}</span>
+                <span className="text-text-primary font-medium">{r.from}</span>
+                <span className="text-text-secondary mx-2">→</span>
+                <span className="text-text-primary font-medium">{r.to}</span>
               </div>
-              <span className="text-[10px] text-gray-text">{r.transit}</span>
+              <span className="text-[10px] text-text-secondary">{r.transit}</span>
             </div>
             <div className="flex gap-4 text-xs">
-              <span className="text-gray-text">20ft: <span className="text-saffron font-mono font-medium">{r.fcl20}</span></span>
-              <span className="text-gray-text">40ft: <span className="text-saffron font-mono font-medium">{r.fcl40}</span></span>
-              <span className={`ml-auto ${r.trend === 'up' ? 'text-red-400' : r.trend === 'down' ? 'text-green-light' : 'text-gray-text'}`}>
+              <span className="text-text-secondary">20ft: <span className="text-saffron font-mono font-medium">{r.fcl20}</span></span>
+              <span className="text-text-secondary">40ft: <span className="text-saffron font-mono font-medium">{r.fcl40}</span></span>
+              <span className={`ml-auto ${r.trend === 'up' ? 'text-red-400' : r.trend === 'down' ? 'text-green-light' : 'text-text-secondary'}`}>
                 {r.trend === 'up' ? '↑ Rising' : r.trend === 'down' ? '↓ Falling' : '→ Stable'}
               </span>
             </div>
@@ -524,10 +555,10 @@ function FreightPredictorDemo() {
 
 function PackagingComplianceDemo() {
   return (
-    <DemoCard icon={Box} title="Packaging Compliance" tag="FREE" toolPath="/tools/packaging-compliance" delay={0.1}>
-      <div className="bg-white/[0.03] rounded-xl p-3 mb-4 border border-white/8">
-        <p className="text-xs text-gray-text mb-1">Export destination:</p>
-        <p className="text-sm text-white-off font-medium">Cotton T-Shirts → European Union (Germany)</p>
+    <DemoCard icon={Box} toolId="packaging-compliance" title="Packaging Compliance" tag="FREE" toolPath="/tools/packaging-compliance" delay={0.1}>
+      <div className="bg-gray-50 rounded-xl p-3 mb-4 border border-border-light">
+        <p className="text-xs text-text-secondary mb-1">Export destination:</p>
+        <p className="text-sm text-text-primary font-medium">Cotton T-Shirts → European Union (Germany)</p>
       </div>
 
       {[
@@ -539,13 +570,13 @@ function PackagingComplianceDemo() {
         { rule: 'Plastic Packaging Levy', status: 'warn', note: 'Polybags must contain ≥30% recycled content or face €0.80/kg levy' },
       ].map((item, i) => (
         <motion.div key={item.rule} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: i * 0.07 }}
-          className="flex items-start gap-2.5 py-2 border-b border-white/5 last:border-0">
+          className="flex items-start gap-2.5 py-2 border-b border-border-light last:border-0">
           {item.status === 'pass' && <CheckCircle2 size={16} className="text-green-light mt-0.5 flex-shrink-0" />}
           {item.status === 'warn' && <AlertTriangle size={16} className="text-gold mt-0.5 flex-shrink-0" />}
-          {item.status === 'na' && <span className="text-[10px] text-gray-text mt-1 flex-shrink-0 w-4 text-center">N/A</span>}
+          {item.status === 'na' && <span className="text-[10px] text-text-secondary mt-1 flex-shrink-0 w-4 text-center">N/A</span>}
           <div>
-            <p className="text-sm text-white-off">{item.rule}</p>
-            <p className="text-xs text-gray-text mt-0.5">{item.note}</p>
+            <p className="text-sm text-text-primary">{item.rule}</p>
+            <p className="text-xs text-text-secondary mt-0.5">{item.note}</p>
           </div>
         </motion.div>
       ))}
@@ -564,11 +595,11 @@ function TradeIntelDemo() {
   const maxVal = 100;
 
   return (
-    <DemoCard icon={BarChart3} title="Trade Intelligence" tag="FREE" toolPath="/tools/trade-intelligence" delay={0.2}>
+    <DemoCard icon={BarChart3} toolId="trade-intelligence" title="Trade Intelligence" tag="FREE" toolPath="/tools/trade-intelligence" delay={0.2}>
       <div className="mb-4">
         <div className="flex items-center justify-between mb-1">
-          <p className="text-sm font-medium text-white-off">Cotton Textiles — India Trade Volume</p>
-          <span className="text-xs text-gray-text">Last 6 months</span>
+          <p className="text-sm font-medium text-text-primary">Cotton Textiles — India Trade Volume</p>
+          <span className="text-xs text-text-secondary">Last 6 months</span>
         </div>
         <div className="flex gap-3 text-xs mb-3">
           <span className="flex items-center gap-1.5"><span className="w-2.5 h-2.5 rounded-sm bg-saffron" /> Imports (₹Cr)</span>
@@ -585,7 +616,7 @@ function TradeIntelDemo() {
               <motion.div className="flex-1 bg-blue-light/80 rounded-t-sm" initial={{ height: 0 }} whileInView={{ height: `${(exportData[i] / maxVal) * 100}%` }}
                 viewport={{ once: true }} transition={{ duration: 0.8, delay: i * 0.08 + 0.05 }} />
             </div>
-            <span className="text-[10px] text-gray-text">{m}</span>
+            <span className="text-[10px] text-text-secondary">{m}</span>
           </div>
         ))}
       </div>
@@ -596,10 +627,10 @@ function TradeIntelDemo() {
           { label: 'Top Partner', value: 'Bangladesh', icon: Globe2, change: '31% share', positive: true },
           { label: 'Avg Unit Price', value: '₹285/kg', icon: IndianRupee, change: '-2.1%', positive: false },
         ].map((s) => (
-          <div key={s.label} className="bg-white/[0.03] rounded-lg p-2.5 text-center">
+          <div key={s.label} className="bg-gray-50 rounded-lg p-2.5 text-center">
             <s.icon size={14} className="text-saffron mx-auto mb-1" />
-            <p className="text-xs font-bold text-white-off">{s.value}</p>
-            <p className="text-[10px] text-gray-text">{s.label}</p>
+            <p className="text-xs font-bold text-text-primary">{s.value}</p>
+            <p className="text-[10px] text-text-secondary">{s.label}</p>
             <span className={`text-[10px] ${s.positive ? 'text-green-light' : 'text-red-400'}`}>{s.change}</span>
           </div>
         ))}
@@ -637,10 +668,10 @@ function ComplianceDemo() {
   };
 
   return (
-    <DemoCard icon={ClipboardCheck} title="Compliance Dashboard" tag="PRO" tagColor="badge-purple" toolPath="/tools/compliance-dashboard">
-      <div className="bg-white/[0.03] rounded-xl p-3 mb-4 border border-white/8">
-        <p className="text-xs text-gray-text mb-1">Checking compliance for:</p>
-        <p className="text-sm text-white-off font-medium">Cotton T-Shirts (HS 6109.10) — Import from USA to India</p>
+    <DemoCard icon={ClipboardCheck} toolId="compliance-dashboard" title="Compliance Dashboard" tag="PRO" tagColor="badge-purple" toolPath="/tools/compliance-dashboard">
+      <div className="bg-gray-50 rounded-xl p-3 mb-4 border border-border-light">
+        <p className="text-xs text-text-secondary mb-1">Checking compliance for:</p>
+        <p className="text-sm text-text-primary font-medium">Cotton T-Shirts (HS 6109.10) — Import from USA to India</p>
       </div>
 
       <button onClick={run} disabled={checking}
@@ -653,13 +684,13 @@ function ComplianceDemo() {
           <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="space-y-1.5">
             {results.map((c, i) => (
               <motion.div key={c.name} initial={{ opacity: 0, x: -10 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.07 }}
-                className="flex items-start gap-2.5 py-2 border-b border-white/5 last:border-0">
+                className="flex items-start gap-2.5 py-2 border-b border-border-light last:border-0">
                 {c.status === 'pass' && <CheckCircle2 size={16} className="text-green-light mt-0.5 flex-shrink-0" />}
                 {c.status === 'warn' && <AlertTriangle size={16} className="text-gold mt-0.5 flex-shrink-0" />}
                 {c.status === 'fail' && <XCircle size={16} className="text-red-400 mt-0.5 flex-shrink-0" />}
                 <div>
-                  <p className="text-sm text-white-off">{c.name}</p>
-                  <p className="text-xs text-gray-text mt-0.5">{c.detail}</p>
+                  <p className="text-sm text-text-primary">{c.name}</p>
+                  <p className="text-xs text-text-secondary mt-0.5">{c.detail}</p>
                 </div>
               </motion.div>
             ))}
@@ -681,39 +712,39 @@ function ComplianceDemo() {
 
 function FTADemo() {
   return (
-    <DemoCard icon={Globe2} title="FTA / PTA Benefit Finder" tag="STARTER" tagColor="badge-blue" toolPath="/tools/fta-finder" delay={0.1}>
+    <DemoCard icon={Globe2} toolId="fta-finder" title="FTA / PTA Benefit Finder" tag="STARTER" tagColor="badge-blue" toolPath="/tools/fta-finder" delay={0.1}>
       <div className="mb-4 p-3 rounded-xl bg-green-light/5 border border-green-light/15">
         <div className="flex items-center gap-2 mb-2">
           <Award size={16} className="text-green-light" />
           <span className="text-sm font-heading font-bold text-green-light">India-UAE CEPA Active</span>
         </div>
-        <p className="text-xs text-gray-text">Comprehensive Economic Partnership Agreement — Effective 01 May 2022</p>
+        <p className="text-xs text-text-secondary">Comprehensive Economic Partnership Agreement — Effective 01 May 2022</p>
       </div>
 
-      <p className="text-xs text-gray-text mb-3 font-medium uppercase tracking-wide">Duty Comparison — HS 6109.10</p>
+      <p className="text-xs text-text-secondary mb-3 font-medium uppercase tracking-wide">Duty Comparison — HS 6109.10</p>
 
       <div className="grid grid-cols-2 gap-3 mb-4">
-        <div className="bg-white/[0.03] rounded-xl p-3 border border-white/8 text-center">
-          <p className="text-[10px] text-gray-text uppercase tracking-wide mb-1">Without FTA</p>
+        <div className="bg-gray-50 rounded-xl p-3 border border-border-light text-center">
+          <p className="text-[10px] text-text-secondary uppercase tracking-wide mb-1">Without FTA</p>
           <p className="text-2xl font-heading font-bold text-red-400">10%</p>
-          <p className="text-xs text-gray-text mt-1">Standard BCD Rate</p>
-          <p className="text-xs text-gray-text">Duty: ₹85,500</p>
+          <p className="text-xs text-text-secondary mt-1">Standard BCD Rate</p>
+          <p className="text-xs text-text-secondary">Duty: ₹85,500</p>
         </div>
         <div className="bg-green-light/5 rounded-xl p-3 border border-green-light/20 text-center relative overflow-hidden">
-          <div className="absolute top-0 right-0 bg-green-light text-navy text-[8px] font-bold px-2 py-0.5 rounded-bl-lg">SAVE</div>
-          <p className="text-[10px] text-gray-text uppercase tracking-wide mb-1">With FTA</p>
+          <div className="absolute top-0 right-0 bg-green-light text-text-primary text-[8px] font-bold px-2 py-0.5 rounded-bl-lg">SAVE</div>
+          <p className="text-[10px] text-text-secondary uppercase tracking-wide mb-1">With FTA</p>
           <p className="text-2xl font-heading font-bold text-green-light">0%</p>
-          <p className="text-xs text-gray-text mt-1">CEPA Preferential Rate</p>
+          <p className="text-xs text-text-secondary mt-1">CEPA Preferential Rate</p>
           <p className="text-xs text-green-light font-medium">You save: ₹85,500</p>
         </div>
       </div>
 
-      <div className="bg-white/[0.03] rounded-lg p-3 space-y-2 text-xs">
-        <p className="text-gray-text font-medium">Requirements for FTA benefit:</p>
+      <div className="bg-gray-50 rounded-lg p-3 space-y-2 text-xs">
+        <p className="text-text-secondary font-medium">Requirements for FTA benefit:</p>
         {['Certificate of Origin (Form CEPA)', 'Minimum 35% value addition in UAE', 'Direct consignment rule compliance'].map((r, i) => (
           <div key={i} className="flex items-center gap-2">
             <Check size={12} className="text-green-light flex-shrink-0" />
-            <span className="text-white-off">{r}</span>
+            <span className="text-text-primary">{r}</span>
           </div>
         ))}
       </div>
@@ -734,30 +765,30 @@ function BuyerFinderDemo() {
   ];
 
   return (
-    <DemoCard icon={Network} title="Buyer/Supplier Finder" tag="STARTER" tagColor="badge-blue" toolPath="/tools/buyer-finder" delay={0.2}>
-      <div className="mb-3 flex items-center gap-2 text-xs text-gray-text">
+    <DemoCard icon={Network} toolId="buyer-finder" title="Buyer/Supplier Finder" tag="STARTER" tagColor="badge-blue" toolPath="/tools/buyer-finder" delay={0.2}>
+      <div className="mb-3 flex items-center gap-2 text-xs text-text-secondary">
         <Search size={12} />
-        <span>Results for: <span className="text-white-off font-medium">Cotton Textiles — Buyers & Suppliers</span></span>
+        <span>Results for: <span className="text-text-primary font-medium">Cotton Textiles — Buyers & Suppliers</span></span>
       </div>
       <div className="space-y-2.5">
         {buyers.map((b, i) => (
           <motion.div key={b.name} initial={{ opacity: 0, y: 10 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-            className="bg-white/[0.03] rounded-xl p-3.5 border border-white/8 hover:border-saffron/20 transition-colors">
+            className="bg-gray-50 rounded-xl p-3.5 border border-border-light hover:border-saffron/20 transition-colors">
             <div className="flex items-start justify-between mb-1.5">
               <div>
                 <div className="flex items-center gap-2">
-                  <p className="text-sm font-medium text-white-off">{b.name}</p>
+                  <p className="text-sm font-medium text-text-primary">{b.name}</p>
                   {b.verified && <span className="text-[9px] px-1.5 py-0.5 bg-blue-light/10 text-blue-light rounded-full flex items-center gap-0.5"><Check size={8} /> Verified</span>}
                 </div>
-                <p className="text-xs text-gray-text flex items-center gap-1 mt-0.5"><MapPin size={10} /> {b.location}</p>
+                <p className="text-xs text-text-secondary flex items-center gap-1 mt-0.5"><MapPin size={10} /> {b.location}</p>
               </div>
               <span className={`text-[10px] px-2 py-0.5 rounded-full font-medium ${b.type === 'Buyer' ? 'bg-saffron/10 text-saffron' : 'bg-blue-light/10 text-blue-light'}`}>{b.type}</span>
             </div>
-            <div className="flex items-center justify-between text-xs text-gray-text">
-              <span>Volume: <span className="text-white-off font-medium">{b.volume}</span></span>
+            <div className="flex items-center justify-between text-xs text-text-secondary">
+              <span>Volume: <span className="text-text-primary font-medium">{b.volume}</span></span>
               <div className="flex items-center gap-1">
                 <Star size={10} className="text-gold fill-gold" />
-                <span className="text-white-off">{b.rating}</span>
+                <span className="text-text-primary">{b.rating}</span>
               </div>
             </div>
           </motion.div>
@@ -796,7 +827,7 @@ function DocGeneratorDemo() {
   ];
 
   return (
-    <DemoCard icon={FileText} title="Document Generator" tag="STARTER" tagColor="badge-blue" toolPath="/tools/document-generator">
+    <DemoCard icon={FileText} toolId="document-generator" title="Document Generator" tag="STARTER" tagColor="badge-blue" toolPath="/tools/document-generator">
       <div className="mb-4 flex gap-2 flex-wrap">
         {['Shipping Bill', 'Commercial Invoice', 'Packing List'].map((doc) => (
           <span key={doc} className="text-xs px-3 py-1.5 rounded-full bg-blue-light/10 text-blue-light border border-blue-light/20">{doc}</span>
@@ -810,20 +841,20 @@ function DocGeneratorDemo() {
 
       <AnimatePresence>
         {generated && (
-          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-white/[0.03] rounded-xl border border-white/10 overflow-hidden">
-            <div className="px-4 py-3 bg-white/[0.04] border-b border-white/8 flex items-center justify-between">
+          <motion.div initial={{ opacity: 0 }} animate={{ opacity: 1 }} className="bg-gray-50 rounded-xl border border-border-light overflow-hidden">
+            <div className="px-4 py-3 bg-gray-50 border-b border-border-light flex items-center justify-between">
               <div className="flex items-center gap-2">
                 <FileCheck size={14} className="text-saffron" />
-                <span className="text-xs font-heading font-bold text-white-off">SHIPPING BILL PREVIEW</span>
+                <span className="text-xs font-heading font-bold text-text-primary">SHIPPING BILL PREVIEW</span>
               </div>
               <span className="text-[10px] px-2 py-0.5 bg-green-light/10 text-green-light rounded-full">Generated</span>
             </div>
             <div className="p-3 space-y-1.5">
               {fields.map((f, i) => (
                 <motion.div key={f.label} initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: i * 0.06 }}
-                  className="flex justify-between text-xs py-1 border-b border-white/5 last:border-0">
-                  <span className="text-gray-text">{f.label}</span>
-                  <span className="text-white-off font-medium text-right ml-2">{f.value}</span>
+                  className="flex justify-between text-xs py-1 border-b border-border-light last:border-0">
+                  <span className="text-text-secondary">{f.label}</span>
+                  <span className="text-text-primary font-medium text-right ml-2">{f.value}</span>
                 </motion.div>
               ))}
             </div>
@@ -840,10 +871,10 @@ function DocGeneratorDemo() {
 
 function TradeFinanceDemo() {
   return (
-    <DemoCard icon={CreditCard} title="Trade Finance Assistant" tag="STARTER" tagColor="badge-blue" toolPath="/tools/trade-finance" delay={0.1}>
-      <div className="bg-white/[0.03] rounded-xl p-3 mb-4 border border-white/8">
-        <p className="text-xs text-gray-text mb-1">Recommended payment terms for:</p>
-        <p className="text-sm text-white-off font-medium">New buyer in UAE — $50,000 shipment</p>
+    <DemoCard icon={CreditCard} toolId="trade-finance" title="Trade Finance Assistant" tag="STARTER" tagColor="badge-blue" toolPath="/tools/trade-finance" delay={0.1}>
+      <div className="bg-gray-50 rounded-xl p-3 mb-4 border border-border-light">
+        <p className="text-xs text-text-secondary mb-1">Recommended payment terms for:</p>
+        <p className="text-sm text-text-primary font-medium">New buyer in UAE — $50,000 shipment</p>
       </div>
 
       <div className="space-y-2.5 mb-4">
@@ -853,13 +884,13 @@ function TradeFinanceDemo() {
           { method: 'Open Account (Net 60)', risk: 'High', cost: 'Minimal fees', recommended: false, detail: 'Not recommended for new buyers — no payment guarantee' },
         ].map((m, i) => (
           <motion.div key={m.method} initial={{ opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-            className={`rounded-xl p-3.5 border ${m.recommended ? 'bg-green-light/5 border-green-light/20' : 'bg-white/[0.03] border-white/8'}`}>
+            className={`rounded-xl p-3.5 border ${m.recommended ? 'bg-green-light/5 border-green-light/20' : 'bg-gray-50 border-border-light'}`}>
             <div className="flex items-center justify-between mb-1">
-              <span className="text-sm font-medium text-white-off">{m.method}</span>
+              <span className="text-sm font-medium text-text-primary">{m.method}</span>
               {m.recommended && <span className="text-[9px] px-2 py-0.5 bg-green-light/10 text-green-light rounded-full font-medium">RECOMMENDED</span>}
             </div>
-            <p className="text-xs text-gray-text mb-1.5">{m.detail}</p>
-            <div className="flex gap-4 text-[10px] text-gray-text">
+            <p className="text-xs text-text-secondary mb-1.5">{m.detail}</p>
+            <div className="flex gap-4 text-[10px] text-text-secondary">
               <span>Risk: <span className={m.risk === 'Low' ? 'text-green-light' : m.risk === 'Medium' ? 'text-gold' : 'text-red-400'}>{m.risk}</span></span>
               <span>Cost: {m.cost}</span>
             </div>
@@ -876,10 +907,10 @@ function TradeFinanceDemo() {
 
 function CustomsAssistantDemo() {
   return (
-    <DemoCard icon={ScrollText} title="Customs Declaration Assistant" tag="STARTER" tagColor="badge-blue" toolPath="/tools/customs-assistant" delay={0.2}>
+    <DemoCard icon={ScrollText} toolId="customs-assistant" title="Customs Declaration Assistant" tag="STARTER" tagColor="badge-blue" toolPath="/tools/customs-assistant" delay={0.2}>
       <div className="mb-4">
         <div className="flex items-center justify-between mb-2">
-          <span className="text-sm font-medium text-white-off">Declaration Readiness Score</span>
+          <span className="text-sm font-medium text-text-primary">Declaration Readiness Score</span>
           <span className="text-lg font-heading font-bold text-saffron">78%</span>
         </div>
         <ProgressBar value={78} />
@@ -894,13 +925,13 @@ function CustomsAssistantDemo() {
           { step: 'Customs Filing (ICEGATE)', status: 'locked', detail: 'Complete above steps first' },
         ].map((s, i) => (
           <motion.div key={s.step} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }}
-            className="flex items-start gap-3 py-2 border-b border-white/5 last:border-0">
+            className="flex items-start gap-3 py-2 border-b border-border-light last:border-0">
             {s.status === 'done' && <CheckCircle2 size={16} className="text-green-light mt-0.5 flex-shrink-0" />}
             {s.status === 'pending' && <AlertTriangle size={16} className="text-gold mt-0.5 flex-shrink-0" />}
-            {s.status === 'locked' && <Lock size={16} className="text-gray-text/40 mt-0.5 flex-shrink-0" />}
+            {s.status === 'locked' && <Lock size={16} className="text-text-secondary/40 mt-0.5 flex-shrink-0" />}
             <div>
-              <p className={`text-sm ${s.status === 'locked' ? 'text-gray-text/50' : 'text-white-off'}`}>{s.step}</p>
-              <p className="text-xs text-gray-text mt-0.5">{s.detail}</p>
+              <p className={`text-sm ${s.status === 'locked' ? 'text-text-secondary/50' : 'text-text-primary'}`}>{s.step}</p>
+              <p className="text-xs text-text-secondary mt-0.5">{s.detail}</p>
             </div>
           </motion.div>
         ))}
@@ -915,11 +946,11 @@ function CustomsAssistantDemo() {
 
 function SmartDocDemo() {
   return (
-    <DemoCard icon={Cpu} title="Smart Document Processor" tag="PRO" tagColor="badge-purple" toolPath="/tools/smart-doc-processor">
-      <div className="bg-white/[0.03] rounded-xl p-3 mb-4 border border-white/8">
+    <DemoCard icon={Cpu} toolId="smart-doc-processor" title="Smart Document Processor" tag="PRO" tagColor="badge-purple" toolPath="/tools/smart-doc-processor">
+      <div className="bg-gray-50 rounded-xl p-3 mb-4 border border-border-light">
         <div className="flex items-center gap-2 mb-2">
           <Brain size={14} className="text-saffron" />
-          <span className="text-xs text-gray-text">AI-powered extraction from 3 uploaded documents</span>
+          <span className="text-xs text-text-secondary">AI-powered extraction from 3 uploaded documents</span>
         </div>
       </div>
 
@@ -930,14 +961,14 @@ function SmartDocDemo() {
           { doc: 'Packing List #PL-0392', fields: 8, confidence: 99, issues: 0 },
         ].map((d, i) => (
           <motion.div key={d.doc} initial={{ opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-            className="bg-white/[0.03] rounded-lg p-3 border border-white/8">
+            className="bg-gray-50 rounded-lg p-3 border border-border-light">
             <div className="flex items-center justify-between mb-2">
-              <span className="text-xs text-white-off font-medium">{d.doc}</span>
+              <span className="text-xs text-text-primary font-medium">{d.doc}</span>
               <span className={`text-[10px] px-2 py-0.5 rounded-full ${d.issues === 0 ? 'bg-green-light/10 text-green-light' : 'bg-gold/10 text-gold'}`}>
                 {d.issues === 0 ? 'All Clear' : `${d.issues} Issue`}
               </span>
             </div>
-            <div className="flex gap-4 text-[10px] text-gray-text">
+            <div className="flex gap-4 text-[10px] text-text-secondary">
               <span>{d.fields} fields extracted</span>
               <span>Confidence: <span className="text-green-light">{d.confidence}%</span></span>
             </div>
@@ -947,7 +978,7 @@ function SmartDocDemo() {
 
       <div className="mt-4 p-3 rounded-lg bg-saffron/5 border border-saffron/15 text-xs">
         <p className="text-saffron font-medium mb-1">Cross-Validation Result</p>
-        <p className="text-gray-text">Invoice value matches B/L declared value. Packing list weight within 2% of B/L weight. 1 discrepancy: consignee name spelling differs between Invoice and B/L.</p>
+        <p className="text-text-secondary">Invoice value matches B/L declared value. Packing list weight within 2% of B/L weight. 1 discrepancy: consignee name spelling differs between Invoice and B/L.</p>
       </div>
     </DemoCard>
   );
@@ -959,21 +990,21 @@ function SmartDocDemo() {
 
 function ICEGATEDemo() {
   return (
-    <DemoCard icon={Landmark} title="ICEGATE & DGFT Hub" tag="PRO" tagColor="badge-purple" toolPath="/tools/icegate-dgft" delay={0.1}>
+    <DemoCard icon={Landmark} toolId="icegate-dgft" title="ICEGATE & DGFT Hub" tag="PRO" tagColor="badge-purple" toolPath="/tools/icegate-dgft" delay={0.1}>
       <div className="grid grid-cols-2 gap-3 mb-4">
-        <div className="bg-white/[0.03] rounded-xl p-3 border border-white/8 text-center">
-          <p className="text-[10px] text-gray-text uppercase tracking-wide mb-1">IEC Status</p>
+        <div className="bg-gray-50 rounded-xl p-3 border border-border-light text-center">
+          <p className="text-[10px] text-text-secondary uppercase tracking-wide mb-1">IEC Status</p>
           <p className="text-sm font-bold text-green-light">Active</p>
-          <p className="text-[10px] text-gray-text mt-0.5">AABCT1234F</p>
+          <p className="text-[10px] text-text-secondary mt-0.5">AABCT1234F</p>
         </div>
-        <div className="bg-white/[0.03] rounded-xl p-3 border border-white/8 text-center">
-          <p className="text-[10px] text-gray-text uppercase tracking-wide mb-1">Duty Drawback</p>
+        <div className="bg-gray-50 rounded-xl p-3 border border-border-light text-center">
+          <p className="text-[10px] text-text-secondary uppercase tracking-wide mb-1">Duty Drawback</p>
           <p className="text-sm font-bold text-saffron">₹3.2L</p>
-          <p className="text-[10px] text-gray-text mt-0.5">Pending claims</p>
+          <p className="text-[10px] text-text-secondary mt-0.5">Pending claims</p>
         </div>
       </div>
 
-      <p className="text-xs text-gray-text font-medium mb-2">Recent Shipping Bills</p>
+      <p className="text-xs text-text-secondary font-medium mb-2">Recent Shipping Bills</p>
       <div className="space-y-1.5">
         {[
           { sb: 'SB/2026/MUM/0038741', date: '15 Mar 2026', value: '₹42.7L', status: 'LEO Granted' },
@@ -981,14 +1012,14 @@ function ICEGATEDemo() {
           { sb: 'SB/2026/MUM/0036541', date: '22 Feb 2026', value: '₹55.1L', status: 'Drawback Credited' },
         ].map((s, i) => (
           <motion.div key={s.sb} initial={{ opacity: 0 }} whileInView={{ opacity: 1 }} viewport={{ once: true }} transition={{ delay: i * 0.08 }}
-            className="flex items-center justify-between py-2 border-b border-white/5 last:border-0 text-xs">
+            className="flex items-center justify-between py-2 border-b border-border-light last:border-0 text-xs">
             <div>
-              <code className="text-white-off font-mono text-[11px]">{s.sb}</code>
-              <p className="text-gray-text mt-0.5">{s.date}</p>
+              <code className="text-text-primary font-mono text-[11px]">{s.sb}</code>
+              <p className="text-text-secondary mt-0.5">{s.date}</p>
             </div>
             <div className="text-right">
-              <p className="text-white-off font-medium">{s.value}</p>
-              <p className={`text-[10px] ${s.status.includes('Grant') ? 'text-blue-light' : s.status.includes('Credit') ? 'text-green-light' : 'text-gray-text'}`}>{s.status}</p>
+              <p className="text-text-primary font-medium">{s.value}</p>
+              <p className={`text-[10px] ${s.status.includes('Grant') ? 'text-blue-light' : s.status.includes('Credit') ? 'text-green-light' : 'text-text-secondary'}`}>{s.status}</p>
             </div>
           </motion.div>
         ))}
@@ -1003,8 +1034,8 @@ function ICEGATEDemo() {
 
 function SupplyChainDemo() {
   return (
-    <DemoCard icon={Network} title="Supply Chain Optimizer" tag="PRO" tagColor="badge-purple" toolPath="/tools/supply-chain" delay={0.2}>
-      <p className="text-xs text-gray-text mb-3">Route comparison: Mumbai → Dubai</p>
+    <DemoCard icon={Network} toolId="supply-chain" title="Supply Chain Optimizer" tag="PRO" tagColor="badge-purple" toolPath="/tools/supply-chain" delay={0.2}>
+      <p className="text-xs text-text-secondary mb-3">Route comparison: Mumbai → Dubai</p>
       <div className="space-y-2.5">
         {[
           { route: 'JNPT → Jebel Ali (Direct)', line: 'MSC', cost: '$1,450', transit: '5 days', reliability: 94, recommended: true },
@@ -1012,12 +1043,12 @@ function SupplyChainDemo() {
           { route: 'Mumbai Port → Jebel Ali', line: 'Hapag-Lloyd', cost: '$1,520', transit: '6 days', reliability: 88, recommended: false },
         ].map((r, i) => (
           <motion.div key={r.route} initial={{ opacity: 0, y: 8 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-            className={`rounded-xl p-3 border ${r.recommended ? 'bg-green-light/5 border-green-light/20' : 'bg-white/[0.03] border-white/8'}`}>
+            className={`rounded-xl p-3 border ${r.recommended ? 'bg-green-light/5 border-green-light/20' : 'bg-gray-50 border-border-light'}`}>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-sm text-white-off font-medium">{r.route}</span>
+              <span className="text-sm text-text-primary font-medium">{r.route}</span>
               {r.recommended && <span className="text-[9px] px-2 py-0.5 bg-green-light/10 text-green-light rounded-full font-medium">BEST</span>}
             </div>
-            <div className="flex gap-4 text-[10px] text-gray-text">
+            <div className="flex gap-4 text-[10px] text-text-secondary">
               <span>Line: {r.line}</span>
               <span>Cost: <span className="text-saffron font-medium">{r.cost}</span></span>
               <span>Transit: {r.transit}</span>
@@ -1047,34 +1078,34 @@ function PricingSection() {
       <div className="max-w-6xl mx-auto">
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
           <span className="badge badge-saffron mb-4 inline-block">PRICING</span>
-          <h2 className="font-heading text-3xl md:text-4xl font-bold text-white-off mb-3">Simple, Transparent Pricing</h2>
-          <p className="text-gray-text max-w-xl mx-auto">Start free. Upgrade when you&apos;re ready. No hidden fees. Cancel anytime.</p>
+          <h2 className="font-heading text-3xl md:text-4xl font-bold text-text-primary mb-3">Simple, Transparent Pricing</h2>
+          <p className="text-text-secondary max-w-xl mx-auto">Start free. Upgrade when you&apos;re ready. No hidden fees. Cancel anytime.</p>
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
           {plans.map((plan, i) => (
             <motion.div key={plan.name} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.1 }}
-              className={`rounded-2xl p-5 border ${plan.popular ? 'bg-saffron/10 border-saffron/30 shadow-lg shadow-saffron/10 relative' : 'glass-card'}`}>
+              className={`rounded-2xl p-5 border ${plan.popular ? 'bg-saffron/10 border-saffron/30 shadow-lg shadow-saffron/10 relative' : 'bg-white border border-border-light rounded-2xl shadow-sm'}`}>
               {plan.popular && (
                 <div className="absolute -top-3 left-1/2 -translate-x-1/2">
                   <span className="text-[10px] font-bold bg-saffron text-white px-3 py-1 rounded-full uppercase tracking-wider">Most Popular</span>
                 </div>
               )}
-              <h3 className="font-heading font-bold text-white-off text-lg">{plan.name}</h3>
+              <h3 className="font-heading font-bold text-text-primary text-lg">{plan.name}</h3>
               <div className="flex items-baseline gap-1 mt-2 mb-1">
-                <span className={`text-3xl font-heading font-bold ${plan.popular ? 'text-saffron' : 'text-white-off'}`}>{plan.price}</span>
-                {plan.period && <span className="text-gray-text text-sm">{plan.period}</span>}
+                <span className={`text-3xl font-heading font-bold ${plan.popular ? 'text-saffron' : 'text-text-primary'}`}>{plan.price}</span>
+                {plan.period && <span className="text-text-secondary text-sm">{plan.period}</span>}
               </div>
-              <p className="text-xs text-gray-text mb-4">{plan.desc}</p>
+              <p className="text-xs text-text-secondary mb-4">{plan.desc}</p>
               <ul className="space-y-2 mb-5">
                 {plan.features.map((f) => (
-                  <li key={f} className="flex items-start gap-2 text-sm text-white-off">
+                  <li key={f} className="flex items-start gap-2 text-sm text-text-primary">
                     <CheckCircle2 size={14} className={`mt-0.5 flex-shrink-0 ${plan.popular ? 'text-saffron' : 'text-green-light'}`} />
                     {f}
                   </li>
                 ))}
               </ul>
-              <Link href="/register" className={`block text-center py-2.5 rounded-xl text-sm font-medium transition-colors ${plan.popular ? 'bg-saffron hover:bg-saffron-light text-white btn-glow' : 'bg-white/5 hover:bg-white/10 text-white-off border border-white/10'}`}>
+              <Link href="/register" className={`block text-center py-2.5 rounded-xl text-sm font-medium transition-colors ${plan.popular ? 'bg-saffron hover:bg-saffron-light text-white btn-glow' : 'bg-gray-50 hover:bg-gray-100 text-text-primary border border-border-light'}`}>
                 {plan.cta}
               </Link>
             </motion.div>
@@ -1100,32 +1131,32 @@ function TestimonialsSection() {
   ];
 
   return (
-    <section className="py-20 px-6 bg-white/[0.01]">
+    <section className="py-20 px-6 bg-gray-50">
       <div className="max-w-6xl mx-auto">
         <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-12">
           <span className="badge badge-blue mb-4 inline-block">TESTIMONIALS</span>
-          <h2 className="font-heading text-3xl md:text-4xl font-bold text-white-off mb-3">Trusted by Indian Traders</h2>
-          <p className="text-gray-text">See what businesses across India are saying</p>
+          <h2 className="font-heading text-3xl md:text-4xl font-bold text-text-primary mb-3">Trusted by Indian Traders</h2>
+          <p className="text-text-secondary">See what businesses across India are saying</p>
         </motion.div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           {testimonials.map((t, i) => (
             <motion.div key={t.name} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: i * 0.12 }}
-              className="glass-card rounded-2xl p-6">
+              className="bg-white border border-border-light rounded-2xl shadow-sm rounded-2xl p-6">
               <div className="flex gap-0.5 mb-4">
                 {Array.from({ length: t.rating }).map((_, j) => (
                   <Star key={j} size={14} className="text-gold fill-gold" />
                 ))}
               </div>
-              <p className="text-sm text-white-off leading-relaxed mb-5">&quot;{t.text}&quot;</p>
+              <p className="text-sm text-text-primary leading-relaxed mb-5">&quot;{t.text}&quot;</p>
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 rounded-full bg-saffron/10 flex items-center justify-center text-saffron font-heading font-bold text-sm">
                   {t.name.split(' ').map((n) => n[0]).join('')}
                 </div>
                 <div>
-                  <p className="text-sm font-medium text-white-off">{t.name}</p>
-                  <p className="text-xs text-gray-text">{t.role}</p>
-                  <p className="text-[10px] text-gray-text flex items-center gap-1 mt-0.5"><MapPin size={8} /> {t.location}</p>
+                  <p className="text-sm font-medium text-text-primary">{t.name}</p>
+                  <p className="text-xs text-text-secondary">{t.role}</p>
+                  <p className="text-[10px] text-text-secondary flex items-center gap-1 mt-0.5"><MapPin size={8} /> {t.location}</p>
                 </div>
               </div>
             </motion.div>
@@ -1144,34 +1175,42 @@ function DemoNavbar() {
   const [menuOpen, setMenuOpen] = useState(false);
 
   return (
-    <nav className="fixed top-0 left-0 right-0 z-40 glass border-b border-white/8">
-      <div className="bg-gradient-to-r from-saffron/10 to-orange-500/10 border-b border-saffron/20 text-white text-center py-2.5 px-4">
-        <p className="text-xs md:text-sm font-medium flex items-center justify-center gap-2 text-white-off">
-          <Sparkles size={14} className="text-saffron" />
-          <span>DEMO MODE — Explore all 18 TradeAI tools with sample data</span>
-          <Link href="/register" className="underline underline-offset-2 font-bold text-saffron hover:text-saffron-light ml-2 hidden sm:inline">Start Free Trial &rarr;</Link>
-        </p>
+    <nav className="fixed top-0 left-0 right-0 z-40 bg-white/80 backdrop-blur-md border-b border-border-light">
+      <div className="bg-gradient-to-r from-saffron/10 to-orange-500/10 border-b border-saffron/20">
+        <div className="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
+          <span className="text-sm text-text-primary text-center flex items-center gap-1.5">
+            <Sparkles className="h-3.5 w-3.5 text-saffron flex-shrink-0" />
+            <span>You are on the Demo Page — No login required. Explore all tools below.</span>
+          </span>
+          <Link
+            href="/register"
+            className="inline-flex items-center gap-1.5 rounded-full bg-saffron/20 hover:bg-saffron/30 text-saffron text-xs font-semibold px-3.5 py-1 transition-colors"
+          >
+            <Sparkles className="h-3 w-3" />
+            Sign Up Free &rarr;
+          </Link>
+        </div>
       </div>
       <div className="max-w-7xl mx-auto px-4 md:px-6 py-3 flex items-center justify-between">
         <Link href="/"><LogoFull size="small" /></Link>
         <div className="hidden md:flex items-center gap-6">
-          <Link href="/pricing" className="text-sm text-gray-text hover:text-white-off transition-colors">Pricing</Link>
-          <Link href="/about" className="text-sm text-gray-text hover:text-white-off transition-colors">About</Link>
-          <Link href="/login" className="text-sm text-gray-text hover:text-white-off transition-colors">Sign In</Link>
+          <Link href="/pricing" className="text-sm text-text-secondary hover:text-teal transition-colors">Pricing</Link>
+          <Link href="/about" className="text-sm text-text-secondary hover:text-teal transition-colors">About</Link>
+          <Link href="/login" className="text-sm text-text-secondary hover:text-teal transition-colors">Sign In</Link>
           <Link href="/register" className="px-5 py-2 bg-saffron hover:bg-saffron-light text-white rounded-xl text-sm font-medium transition-colors btn-glow">Start Free Trial</Link>
         </div>
-        <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden text-white-off p-1 cursor-pointer">
+        <button onClick={() => setMenuOpen(!menuOpen)} className="md:hidden text-text-primary p-1 cursor-pointer">
           {menuOpen ? <X size={22} /> : <Menu size={22} />}
         </button>
       </div>
       <AnimatePresence>
         {menuOpen && (
           <motion.div initial={{ height: 0, opacity: 0 }} animate={{ height: 'auto', opacity: 1 }} exit={{ height: 0, opacity: 0 }}
-            className="md:hidden border-t border-white/8 bg-navy overflow-hidden">
+            className="md:hidden border-t border-border-light bg-white overflow-hidden">
             <div className="px-4 py-4 flex flex-col gap-3">
-              <Link href="/pricing" className="text-sm text-gray-text hover:text-white-off py-2">Pricing</Link>
-              <Link href="/about" className="text-sm text-gray-text hover:text-white-off py-2">About</Link>
-              <Link href="/login" className="text-sm text-gray-text hover:text-white-off py-2">Sign In</Link>
+              <Link href="/pricing" className="text-sm text-text-secondary hover:text-teal py-2">Pricing</Link>
+              <Link href="/about" className="text-sm text-text-secondary hover:text-teal py-2">About</Link>
+              <Link href="/login" className="text-sm text-text-secondary hover:text-teal py-2">Sign In</Link>
               <Link href="/register" className="block text-center py-2.5 bg-saffron hover:bg-saffron-light text-white rounded-xl text-sm font-medium">Start Free Trial</Link>
             </div>
           </motion.div>
@@ -1187,15 +1226,15 @@ function DemoNavbar() {
 
 export default function DemoPage() {
   return (
-    <div className="min-h-screen bg-navy text-white-off">
+    <div className="min-h-screen bg-content-bg text-text-primary">
       <div className="fixed inset-0 -z-10">
         <div className="absolute inset-0" style={{
-          backgroundImage: 'linear-gradient(rgba(255,255,255,0.015) 1px, transparent 1px), linear-gradient(90deg, rgba(255,255,255,0.015) 1px, transparent 1px)',
+          backgroundImage: 'linear-gradient(rgba(0,0,0,0.02) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.02) 1px, transparent 1px)',
           backgroundSize: '60px 60px',
         }} />
-        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full opacity-10"
+        <div className="absolute top-0 left-1/2 -translate-x-1/2 w-[800px] h-[800px] rounded-full opacity-5"
           style={{ background: 'radial-gradient(circle, #FF6F00 0%, transparent 70%)' }} />
-        <div className="absolute bottom-1/3 right-0 w-[600px] h-[600px] rounded-full opacity-5"
+        <div className="absolute bottom-1/3 right-0 w-[600px] h-[600px] rounded-full opacity-3"
           style={{ background: 'radial-gradient(circle, #1a5eff 0%, transparent 70%)' }} />
       </div>
 
@@ -1215,11 +1254,11 @@ export default function DemoPage() {
             <span className="text-gradient-blue">Indian Trade</span>
           </motion.h1>
           <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.2 }}
-            className="text-lg md:text-xl text-gray-text max-w-2xl mx-auto mb-4">
+            className="text-lg md:text-xl text-text-secondary max-w-2xl mx-auto mb-4">
             HS codes, duty calculations, compliance, trade finance, and more — preview our top tools with real Indian trade data. No credit card needed.
           </motion.p>
           <motion.p initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.3 }}
-            className="text-base text-gray-text mb-8">
+            className="text-base text-text-secondary mb-8">
             व्यापार को आसान बनाएं — AI की ताकत से
           </motion.p>
           <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.6, delay: 0.4 }}
@@ -1227,7 +1266,7 @@ export default function DemoPage() {
             <a href="#free-tools" className="px-6 py-3 bg-saffron hover:bg-saffron-light text-white rounded-xl text-base font-medium transition-colors btn-glow inline-flex items-center justify-center gap-2">
               <Zap size={18} /> Try Tools Below
             </a>
-            <Link href="/register" className="px-6 py-3 bg-white/5 hover:bg-white/10 border border-white/10 text-white-off rounded-xl text-base font-medium transition-colors inline-flex items-center justify-center gap-2">
+            <Link href="/register" className="px-6 py-3 bg-gray-50 hover:bg-gray-100 border border-border-light text-text-primary rounded-xl text-base font-medium transition-colors inline-flex items-center justify-center gap-2">
               Start Free Trial <ArrowRight size={16} />
             </Link>
           </motion.div>
@@ -1237,7 +1276,7 @@ export default function DemoPage() {
       {/* TRUST BAR */}
       <section className="pb-12 px-6">
         <div className="max-w-4xl mx-auto">
-          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs text-gray-text">
+          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-xs text-text-secondary">
             {[
               { icon: ShieldCheck, text: 'DGFT Registered' },
               { icon: Lock, text: 'Bank-Grade Encryption' },
@@ -1253,13 +1292,13 @@ export default function DemoPage() {
         </div>
       </section>
 
-      {/* ═══ TOOL DEMOS (5 highlights) ═══ */}
+      {/* ═══ INTERACTIVE TOOL DEMOS (5 tools) ═══ */}
       <section id="free-tools" className="pb-16 px-6">
         <div className="max-w-6xl mx-auto">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-10">
-            <span className="badge badge-saffron mb-4 inline-block">TOOL PREVIEWS</span>
-            <h2 className="font-heading text-3xl md:text-4xl font-bold text-white-off mb-3">Try Our Top Tools — Live</h2>
-            <p className="text-gray-text max-w-xl mx-auto">Here are 5 of our 18 AI tools. Interactive demos with realistic Indian trade data.</p>
+            <span className="badge badge-saffron mb-4 inline-block">LIVE DEMOS</span>
+            <h2 className="font-heading text-3xl md:text-4xl font-bold text-text-primary mb-3">Try Our Top Tools — Live</h2>
+            <p className="text-text-secondary max-w-xl mx-auto">Interactive demos with realistic Indian trade data — no login required.</p>
           </motion.div>
 
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
@@ -1267,35 +1306,67 @@ export default function DemoPage() {
             <DutyCalculatorDemo />
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6 mb-6">
-            <TradeIntelDemo />
             <DocumentCheckerDemo />
+            <LandedCostDemo />
           </div>
           <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
             <FTADemo />
+          </div>
+        </div>
+      </section>
 
-            {/* See All Tools card */}
-            <motion.div
-              initial={{ opacity: 0, y: 30 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true, margin: '-40px' }}
-              transition={{ duration: 0.6, delay: 0.1, ease: [0.22, 0.61, 0.36, 1] }}
-              className="glass-card rounded-2xl overflow-hidden flex flex-col items-center justify-center p-8 md:p-10 text-center"
-            >
-              <div className="w-14 h-14 rounded-2xl bg-saffron/10 flex items-center justify-center mb-5">
-                <Zap size={28} className="text-saffron" />
-              </div>
-              <h3 className="font-heading text-xl font-bold text-white-off mb-2">+13 More Tools</h3>
-              <p className="text-sm text-gray-text mb-6 max-w-xs">
-                Landed Cost Calculator, Sanctions Checker, Freight Predictor, Document Generator, Trade Finance, Compliance Dashboard, and more.
-              </p>
-              <Link
-                href="/register"
-                className="px-6 py-3 bg-saffron hover:bg-saffron-light text-white rounded-xl text-sm font-semibold transition-colors btn-glow inline-flex items-center gap-2"
+      {/* ═══ LOCKED TOOLS ═══ */}
+      <section className="pb-16 px-6">
+        <div className="max-w-6xl mx-auto">
+          <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} className="text-center mb-10">
+            <span className="badge badge-blue mb-4 inline-block">MORE TOOLS</span>
+            <h2 className="font-heading text-3xl md:text-4xl font-bold text-text-primary mb-3">13 More AI Tools Available</h2>
+            <p className="text-text-secondary max-w-xl mx-auto">Sign up free to unlock all tools with full functionality.</p>
+          </motion.div>
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {[
+              { toolId: 'sanctions-checker', title: 'Sanctions Checker', desc: 'Screen against OFAC, UN, EU & India MEA lists', tag: 'FREE' },
+              { toolId: 'freight-predictor', title: 'Freight Rate Predictor', desc: 'Live rates + 30-day trend forecast', tag: 'FREE' },
+              { toolId: 'packaging-compliance', title: 'Packaging Compliance', desc: 'Destination-specific labeling & packaging rules', tag: 'FREE' },
+              { toolId: 'trade-intelligence', title: 'Trade Intelligence', desc: 'Market trends, volumes & competitor analysis', tag: 'FREE' },
+              { toolId: 'buyer-finder', title: 'Buyer/Supplier Finder', desc: 'Find verified buyers in 200+ countries', tag: 'STARTER', tagColor: 'badge-blue' },
+              { toolId: 'document-generator', title: 'Document Generator', desc: 'Generate Shipping Bill, Invoice, Packing List', tag: 'STARTER', tagColor: 'badge-blue' },
+              { toolId: 'trade-finance', title: 'Trade Finance Assistant', desc: 'LC, DP, DA — payment method guidance', tag: 'STARTER', tagColor: 'badge-blue' },
+              { toolId: 'customs-assistant', title: 'Customs Declaration', desc: 'Step-by-step HS + FTA + compliance checks', tag: 'STARTER', tagColor: 'badge-blue' },
+              { toolId: 'compliance-dashboard', title: 'Compliance Dashboard', desc: 'Health scores, deadlines & regulatory impact', tag: 'PRO', tagColor: 'badge-purple' },
+              { toolId: 'smart-doc-processor', title: 'Smart Doc Processor', desc: 'AI extraction + cross-validation of trade docs', tag: 'PRO', tagColor: 'badge-purple' },
+              { toolId: 'icegate-dgft', title: 'ICEGATE & DGFT Hub', desc: 'Shipping bill tracking, IEC dashboard', tag: 'PRO', tagColor: 'badge-purple' },
+              { toolId: 'supply-chain', title: 'Supply Chain Optimizer', desc: 'Port comparison, route optimization', tag: 'PRO', tagColor: 'badge-purple' },
+              { toolId: 'trade-intelligence-pro', title: 'Trade Intelligence Pro', desc: 'Real-time trade flows, price benchmarking', tag: 'PRO', tagColor: 'badge-purple' },
+            ].map((tool, i) => (
+              <motion.div
+                key={tool.title}
+                initial={{ opacity: 0, y: 20 }}
+                whileInView={{ opacity: 1, y: 0 }}
+                viewport={{ once: true }}
+                transition={{ delay: i * 0.05 }}
+                className="dash-card rounded-2xl p-5 relative overflow-hidden group cursor-pointer"
               >
-                Unlock All 18 Tools <ArrowRight size={16} />
-              </Link>
-              <p className="text-xs text-gray-text mt-3">Free plan includes 10 queries — no credit card needed</p>
-            </motion.div>
+                <div className="absolute inset-0 bg-white/70 backdrop-blur-[2px] z-10 flex flex-col items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity">
+                  <Lock size={22} className="text-saffron mb-2" />
+                  <Link href="/register" className="px-5 py-2.5 bg-saffron hover:bg-saffron-light text-white rounded-xl text-sm font-medium transition-colors btn-glow">
+                    Sign Up to Unlock
+                  </Link>
+                </div>
+                <div className="flex items-start gap-4">
+                  <Image src={demo3dIcons[tool.toolId] || '/icons/3d/hscode-search.png'} alt={tool.title} width={48} height={48} className="object-contain icon-3d flex-shrink-0" />
+                  <div className="flex-1 min-w-0">
+                    <div className="flex items-center gap-2 mb-1">
+                      <h3 className="font-heading font-bold text-text-primary text-base">{tool.title}</h3>
+                      <span className={`badge ${tool.tagColor || 'badge-saffron'} text-[9px]`}>{tool.tag}</span>
+                    </div>
+                    <p className="text-sm text-text-secondary leading-relaxed">{tool.desc}</p>
+                  </div>
+                  <Lock size={16} className="text-text-secondary/30 mt-1 flex-shrink-0" />
+                </div>
+              </motion.div>
+            ))}
           </div>
         </div>
       </section>
@@ -1305,14 +1376,14 @@ export default function DemoPage() {
         <div className="max-w-3xl mx-auto text-center">
           <motion.div initial={{ opacity: 0, scale: 0.96 }} whileInView={{ opacity: 1, scale: 1 }} viewport={{ once: true }}
             className="p-8 md:p-12 rounded-2xl bg-gradient-to-br from-saffron/10 via-transparent to-blue-light/5 border border-saffron/20">
-            <h2 className="font-heading text-2xl md:text-3xl font-bold text-white-off mb-3">Liked what you see?</h2>
-            <p className="text-gray-text mb-6 max-w-lg mx-auto">
+            <h2 className="font-heading text-2xl md:text-3xl font-bold text-text-primary mb-3">Liked what you see?</h2>
+            <p className="text-text-secondary mb-6 max-w-lg mx-auto">
               Get full access to all 18 tools with real-time data, unlimited queries, and AI-powered insights. Start with 10 free queries — no credit card needed.
             </p>
             <Link href="/register" className="inline-flex items-center gap-2 px-8 py-3.5 bg-saffron hover:bg-saffron-light text-white rounded-xl text-base font-semibold transition-colors btn-glow">
               Start Your Free Trial <ArrowRight size={18} />
             </Link>
-            <p className="text-xs text-gray-text mt-4">Free forever plan available. No credit card required.</p>
+            <p className="text-xs text-text-secondary mt-4">Free forever plan available. No credit card required.</p>
           </motion.div>
         </div>
       </section>
@@ -1324,20 +1395,20 @@ export default function DemoPage() {
       <section className="py-20 px-6">
         <div className="max-w-3xl mx-auto text-center">
           <motion.div initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
-            <h2 className="font-heading text-3xl md:text-5xl font-extrabold text-white-off mb-4">Start Your Free Trial Today</h2>
-            <p className="text-lg text-gray-text mb-3 max-w-lg mx-auto">
+            <h2 className="font-heading text-3xl md:text-5xl font-extrabold text-text-primary mb-4">Start Your Free Trial Today</h2>
+            <p className="text-lg text-text-secondary mb-3 max-w-lg mx-auto">
               Join 2,500+ Indian traders who are saving time, cutting costs, and growing their business with AI.
             </p>
-            <p className="text-base text-gray-text mb-8">आज ही शुरू करें — भारत का #1 AI Trade Platform</p>
+            <p className="text-base text-text-secondary mb-8">आज ही शुरू करें — भारत का #1 AI Trade Platform</p>
             <div className="flex flex-col sm:flex-row gap-3 justify-center mb-6">
               <Link href="/register" className="px-8 py-3.5 bg-saffron hover:bg-saffron-light text-white rounded-xl text-base font-semibold transition-colors btn-glow inline-flex items-center justify-center gap-2">
                 Create Free Account <ArrowRight size={18} />
               </Link>
-              <Link href="/contact" className="px-8 py-3.5 bg-white/5 hover:bg-white/10 border border-white/10 text-white-off rounded-xl text-base font-medium transition-colors inline-flex items-center justify-center gap-2">
+              <Link href="/contact" className="px-8 py-3.5 bg-gray-50 hover:bg-gray-100 border border-border-light text-text-primary rounded-xl text-base font-medium transition-colors inline-flex items-center justify-center gap-2">
                 <Phone size={16} /> Talk to Sales
               </Link>
             </div>
-            <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-gray-text">
+            <div className="flex flex-wrap justify-center gap-x-6 gap-y-2 text-xs text-text-secondary">
               <span className="flex items-center gap-1.5"><Check size={12} className="text-green-light" /> Free forever plan</span>
               <span className="flex items-center gap-1.5"><Check size={12} className="text-green-light" /> No credit card required</span>
               <span className="flex items-center gap-1.5"><Check size={12} className="text-green-light" /> Setup in 30 seconds</span>
@@ -1348,18 +1419,18 @@ export default function DemoPage() {
       </section>
 
       {/* FOOTER */}
-      <footer className="border-t border-white/8 py-8 px-6">
+      <footer className="border-t border-border-light py-8 px-6">
         <div className="max-w-6xl mx-auto flex flex-col md:flex-row items-center justify-between gap-4">
           <div className="flex items-center gap-3">
             <LogoFull size="small" />
-            <span className="text-xs text-gray-text">India&apos;s AI-Powered Trade Platform</span>
+            <span className="text-xs text-text-secondary">India&apos;s AI-Powered Trade Platform</span>
           </div>
-          <div className="flex gap-6 text-xs text-gray-text">
-            <Link href="/privacy" className="hover:text-white-off transition-colors">Privacy</Link>
-            <Link href="/terms" className="hover:text-white-off transition-colors">Terms</Link>
-            <Link href="/contact" className="hover:text-white-off transition-colors">Contact</Link>
+          <div className="flex gap-6 text-xs text-text-secondary">
+            <Link href="/privacy" className="hover:text-teal transition-colors">Privacy</Link>
+            <Link href="/terms" className="hover:text-teal transition-colors">Terms</Link>
+            <Link href="/contact" className="hover:text-teal transition-colors">Contact</Link>
           </div>
-          <p className="text-xs text-gray-text">&copy; 2026 TradeAI India. All rights reserved.</p>
+          <p className="text-xs text-text-secondary">&copy; 2026 TradeAI India. All rights reserved.</p>
         </div>
       </footer>
 

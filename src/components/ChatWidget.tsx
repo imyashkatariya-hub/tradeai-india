@@ -3,8 +3,9 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { usePathname } from 'next/navigation';
 import Link from 'next/link';
+import Image from 'next/image';
 import { motion, AnimatePresence, type Variants } from 'framer-motion';
-import { MessageCircle, X, Bot, Mail, HelpCircle, Clock } from 'lucide-react';
+import { MessageCircle, X, Mail, Clock } from 'lucide-react';
 
 const WHATSAPP_NUMBER = process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '919000000000';
 const WHATSAPP_URL =
@@ -318,7 +319,7 @@ export default function ChatWidget() {
             role="dialog"
             aria-label="TradeAI Support"
             className={[
-              'fixed z-50 bg-navy-light border border-white/10 overflow-hidden',
+              'fixed z-50 bg-white border border-border-light overflow-hidden',
               // Desktop: positioned above FAB
               'md:bottom-[92px] md:right-6 md:w-[340px] md:rounded-2xl',
               // Mobile: bottom sheet style
@@ -330,14 +331,14 @@ export default function ChatWidget() {
             }}
           >
             {/* --- Header --- */}
-            <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/8 bg-[#0F172A]">
-              <span className="font-heading font-bold text-white-off text-sm flex items-center gap-2">
+            <div className="flex items-center justify-between px-5 py-3.5 border-b border-border-light bg-white">
+              <span className="font-heading font-bold text-text-primary text-sm flex items-center gap-2">
                 <MessageCircle size={16} className="text-saffron" />
                 TradeAI Support
               </span>
               <button
                 onClick={() => setIsOpen(false)}
-                className="text-gray-text hover:text-white-off p-1 rounded-lg hover:bg-white/5 transition-colors"
+                className="text-text-secondary hover:text-teal p-1 rounded-lg hover:bg-gray-100 transition-colors"
                 aria-label="Close chat popup"
               >
                 <X size={16} />
@@ -348,13 +349,13 @@ export default function ChatWidget() {
             <div className="px-5 py-5">
               {/* Greeting */}
               <div className="mb-5">
-                <p className="text-white-off text-lg font-heading font-bold leading-snug">
+                <p className="text-text-primary text-lg font-heading font-bold leading-snug">
                   Namaste! <span aria-hidden="true">&#x1F64F;</span>
                 </p>
-                <p className="text-gray-text text-sm mt-1">
+                <p className="text-text-secondary text-sm mt-1">
                   How can we help you today?
                 </p>
-                <p className="text-gray-text text-sm mt-0.5">
+                <p className="text-text-secondary text-sm mt-0.5">
                   &#x0939;&#x092E; &#x0906;&#x092A;&#x0915;&#x0940; &#x0915;&#x0948;&#x0938;&#x0947; &#x092E;&#x0926;&#x0926; &#x0915;&#x0930; &#x0938;&#x0915;&#x0924;&#x0947; &#x0939;&#x0948;&#x0902;?
                 </p>
               </div>
@@ -377,13 +378,13 @@ export default function ChatWidget() {
                         <Link
                           href="/tradeguide"
                           onClick={() => setIsOpen(false)}
-                          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-white/8 bg-white/[0.03] hover:bg-white/[0.07] hover:border-saffron/30 text-white-off text-sm font-medium transition-all group"
+                          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-border-light bg-gray-50 hover:bg-gray-100 hover:border-saffron/30 text-text-primary text-sm font-medium transition-all group"
                         >
                           <span
                             className="flex-shrink-0 w-8 h-8 rounded-lg bg-saffron/10 flex items-center justify-center group-hover:bg-saffron/20 transition-colors"
                             aria-hidden="true"
                           >
-                            <Bot size={16} className="text-saffron" />
+                            <Image src="/icons/3d/chat-bot.png" alt="Bot" width={24} height={24} className="object-contain" />
                           </span>
                           <span>{option.emoji} {option.label}</span>
                         </Link>
@@ -400,13 +401,13 @@ export default function ChatWidget() {
                         <Link
                           href="/faq"
                           onClick={() => setIsOpen(false)}
-                          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-white/8 bg-white/[0.03] hover:bg-white/[0.07] hover:border-saffron/30 text-white-off text-sm font-medium transition-all group"
+                          className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-border-light bg-gray-50 hover:bg-gray-100 hover:border-saffron/30 text-text-primary text-sm font-medium transition-all group"
                         >
                           <span
                             className="flex-shrink-0 w-8 h-8 rounded-lg bg-saffron/10 flex items-center justify-center group-hover:bg-saffron/20 transition-colors"
                             aria-hidden="true"
                           >
-                            <HelpCircle size={16} className="text-saffron" />
+                            <Image src="/icons/3d/chat-help.png" alt="Help" width={20} height={20} className="object-contain" />
                           </span>
                           <span>{option.emoji} {option.label}</span>
                         </Link>
@@ -424,7 +425,7 @@ export default function ChatWidget() {
                     >
                       <button
                         onClick={() => handleOptionClick(option.action)}
-                        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-white/8 bg-white/[0.03] hover:bg-white/[0.07] hover:border-saffron/30 text-white-off text-sm font-medium transition-all cursor-pointer group text-left"
+                        className="w-full flex items-center gap-3 px-4 py-3 rounded-xl border border-border-light bg-gray-50 hover:bg-gray-100 hover:border-saffron/30 text-text-primary text-sm font-medium transition-all cursor-pointer group text-left"
                       >
                         <span
                           className="flex-shrink-0 w-8 h-8 rounded-lg bg-saffron/10 flex items-center justify-center group-hover:bg-saffron/20 transition-colors"
@@ -441,13 +442,13 @@ export default function ChatWidget() {
             </div>
 
             {/* --- Footer --- */}
-            <div className="px-5 py-3 border-t border-white/8 bg-white/[0.02]">
-              <div className="flex items-center gap-4 text-gray-text text-xs">
+            <div className="px-5 py-3 border-t border-border-light bg-gray-50">
+              <div className="flex items-center gap-4 text-text-secondary text-xs">
                 <span className="flex items-center gap-1">
                   <Clock size={12} className="text-saffron/70" />
                   Mon-Sat, 9AM-6PM IST
                 </span>
-                <span className="text-white/20">|</span>
+                <span className="text-border-light">|</span>
                 <span>Avg response: &lt;30 minutes</span>
               </div>
             </div>

@@ -25,12 +25,12 @@ export default function BlogPostClient({ slug }: { slug: string }) {
       <div className="max-w-4xl mx-auto px-6 pb-20">
         {/* Breadcrumbs */}
         <FadeIn>
-          <nav className="flex items-center gap-2 text-sm text-gray-text mb-8">
-            <Link href="/" className="hover:text-white-off transition-colors">Home</Link>
+          <nav className="flex items-center gap-2 text-sm text-text-secondary mb-8">
+            <Link href="/" className="hover:text-teal transition-colors">Home</Link>
             <span>/</span>
-            <Link href="/blog" className="hover:text-white-off transition-colors">Blog</Link>
+            <Link href="/blog" className="hover:text-teal transition-colors">Blog</Link>
             <span>/</span>
-            <span className="text-white-off truncate">{post.title}</span>
+            <span className="text-text-primary truncate">{post.title}</span>
           </nav>
         </FadeIn>
 
@@ -41,10 +41,10 @@ export default function BlogPostClient({ slug }: { slug: string }) {
               <Tag size={10} />
               {post.category}
             </span>
-            <h1 className="font-heading text-3xl md:text-4xl lg:text-5xl font-extrabold text-white-off leading-tight mb-5">
+            <h1 className="font-heading text-3xl md:text-4xl lg:text-5xl font-extrabold text-text-primary leading-tight mb-5">
               {post.title}
             </h1>
-            <div className="flex flex-wrap items-center gap-4 text-sm text-gray-text">
+            <div className="flex flex-wrap items-center gap-4 text-sm text-text-secondary">
               <span className="flex items-center gap-1.5">
                 <User size={14} />
                 {post.author}
@@ -70,21 +70,21 @@ export default function BlogPostClient({ slug }: { slug: string }) {
 
         {/* Share + Author */}
         <ScrollReveal>
-          <div className="flex flex-col md:flex-row items-start gap-6 mb-16 pt-8 border-t border-white/8">
+          <div className="flex flex-col md:flex-row items-start gap-6 mb-16 pt-8 border-t border-border-light">
             {/* Author */}
             <div className="flex items-center gap-4 flex-1">
               <div className="w-12 h-12 rounded-full bg-gradient-to-br from-saffron to-saffron-light flex items-center justify-center text-white font-bold text-lg">
                 {post.author.split(' ').map(n => n[0]).join('')}
               </div>
               <div>
-                <p className="text-white-off font-semibold text-sm">{post.author}</p>
-                <p className="text-gray-text text-xs">{post.authorRole}</p>
+                <p className="text-text-primary font-semibold text-sm">{post.author}</p>
+                <p className="text-text-secondary text-xs">{post.authorRole}</p>
               </div>
             </div>
             {/* Share */}
             <button
               onClick={handleCopyLink}
-              className="flex items-center gap-2 bg-white/5 hover:bg-white/10 border border-white/10 text-gray-text hover:text-white-off px-4 py-2 rounded-lg text-sm transition-all"
+              className="flex items-center gap-2 bg-gray-50 hover:bg-gray-100 border border-border-light text-text-secondary hover:text-teal px-4 py-2 rounded-lg text-sm transition-all"
             >
               <Share2 size={14} /> Copy Link
             </button>
@@ -93,9 +93,9 @@ export default function BlogPostClient({ slug }: { slug: string }) {
 
         {/* CTA */}
         <ScrollReveal>
-          <div className="glass-card rounded-2xl p-8 text-center mb-16 gradient-border border-0">
-            <h3 className="font-heading text-xl font-bold text-white-off mb-2">Try TradeAI Free</h3>
-            <p className="text-gray-text text-sm mb-6">10 AI queries per month. No credit card required.</p>
+          <div className="dash-card rounded-2xl p-8 text-center mb-16">
+            <h3 className="font-heading text-xl font-bold text-text-primary mb-2">Try TradeAI Free</h3>
+            <p className="text-text-secondary text-sm mb-6">10 AI queries per month. No credit card required.</p>
             <Link href="/register" className="inline-flex items-center gap-2 bg-saffron hover:bg-saffron-light text-white px-6 py-3 rounded-xl font-semibold transition-all btn-glow">
               Start Free <ArrowRight size={16} />
             </Link>
@@ -105,15 +105,15 @@ export default function BlogPostClient({ slug }: { slug: string }) {
         {/* Related Posts */}
         {relatedPosts.length > 0 && (
           <ScrollReveal>
-            <h3 className="font-heading text-2xl font-bold text-white-off mb-6">Related Articles</h3>
+            <h3 className="font-heading text-2xl font-bold text-text-primary mb-6">Related Articles</h3>
             <div className="grid md:grid-cols-2 gap-5">
               {relatedPosts.map((rp) => rp && (
                 <Link key={rp.slug} href={rp.content ? `/blog/${rp.slug}` : '/blog'} className="no-underline">
                   <HoverScale>
-                    <div className="glass-card rounded-xl p-5 h-full">
+                    <div className="dash-card rounded-xl p-5 h-full">
                       <span className={`badge badge-${rp.categoryColor} mb-3`}>{rp.category}</span>
-                      <h4 className="font-heading font-bold text-white-off text-sm mb-2 line-clamp-2">{rp.title}</h4>
-                      <p className="text-gray-text text-xs line-clamp-2">{rp.excerpt}</p>
+                      <h4 className="font-heading font-bold text-text-primary text-sm mb-2 line-clamp-2">{rp.title}</h4>
+                      <p className="text-text-secondary text-xs line-clamp-2">{rp.excerpt}</p>
                     </div>
                   </HoverScale>
                 </Link>

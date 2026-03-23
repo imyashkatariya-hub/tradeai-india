@@ -1,7 +1,7 @@
 'use client';
 
 import ToolPage from '@/components/tools/ToolPage';
-import { Landmark } from 'lucide-react';
+import Image from 'next/image';
 
 export default function TradeFinancePage() {
   return (
@@ -9,7 +9,7 @@ export default function TradeFinancePage() {
       toolId="trade-finance"
       title="Trade Finance Assistant"
       description="Get expert guidance on trade finance options including Letters of Credit, documentary collections, and payment terms. Optimize your deal structure for safety and cost efficiency."
-      icon={<Landmark size={22} className="text-white" />}
+      icon={<Image src="/icons/3d/pricing-coins.png" alt="Trade Finance" width={56} height={56} className="object-contain" />}
       fields={[
         {
           name: 'dealType',

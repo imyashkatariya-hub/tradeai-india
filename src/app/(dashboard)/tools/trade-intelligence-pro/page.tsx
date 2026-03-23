@@ -1,7 +1,7 @@
 'use client';
 
 import ToolPage from '@/components/tools/ToolPage';
-import { BarChart3 } from 'lucide-react';
+import Image from 'next/image';
 
 export default function TradeIntelligenceProPage() {
   return (
@@ -9,7 +9,7 @@ export default function TradeIntelligenceProPage() {
       toolId="trade-intelligence-pro"
       title="Trade Intelligence Pro"
       description="Real-time trade flow analysis, competitor tracking, market opportunity finder & price benchmarking for expert traders"
-      icon={<BarChart3 size={22} className="text-white" />}
+      icon={<Image src="/icons/3d/growth-chart.png" alt="Trade Intel Pro" width={44} height={44} className="object-contain" />}
       fields={[
         {
           name: 'analysis_type',

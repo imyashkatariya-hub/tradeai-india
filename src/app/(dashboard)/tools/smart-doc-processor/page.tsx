@@ -1,7 +1,7 @@
 'use client';
 
 import ToolPage from '@/components/tools/ToolPage';
-import { FileSearch } from 'lucide-react';
+import Image from 'next/image';
 
 export default function SmartDocProcessorPage() {
   return (
@@ -9,7 +9,7 @@ export default function SmartDocProcessorPage() {
       toolId="smart-doc-processor"
       title="Smart Document Processor"
       description="AI-powered document extraction & cross-validation engine — upload invoices, B/Ls, packing lists and catch errors before customs"
-      icon={<FileSearch size={22} className="text-white" />}
+      icon={<Image src="/icons/3d/ai-scan.png" alt="Smart Doc" width={44} height={44} className="object-contain" />}
       fields={[
         {
           name: 'processing_mode',

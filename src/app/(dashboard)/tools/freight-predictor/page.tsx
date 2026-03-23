@@ -1,7 +1,7 @@
 'use client';
 
 import ToolPage from '@/components/tools/ToolPage';
-import { Ship } from 'lucide-react';
+import Image from 'next/image';
 
 export default function FreightPredictorPage() {
   return (
@@ -9,7 +9,7 @@ export default function FreightPredictorPage() {
       toolId="freight-predictor"
       title="Freight Rate Predictor"
       description="Predict current and future freight rates for shipping routes worldwide. Get estimates for different container types and optimize your logistics costs."
-      icon={<Ship size={22} className="text-white" />}
+      icon={<Image src="/icons/3d/globe-network.png" alt="Freight Predictor" width={44} height={44} className="object-contain" />}
       fields={[
         {
           name: 'originPort',

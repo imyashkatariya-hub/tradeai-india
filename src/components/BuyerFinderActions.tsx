@@ -66,10 +66,10 @@ export default function BuyerFinderActions({ result, formData }: BuyerFinderActi
       <div className="bg-gradient-to-r from-blue-brand/10 to-saffron/10 border border-blue-brand/20 rounded-xl p-4">
         <div className="flex items-center gap-2 mb-3">
           <Users size={16} className="text-blue-light" />
-          <h3 className="text-white-off text-sm font-bold">Connect with Buyers</h3>
+          <h3 className="text-text-primary text-sm font-bold">Connect with Buyers</h3>
         </div>
 
-        <p className="text-gray-text text-xs mb-3">
+        <p className="text-text-secondary text-xs mb-3">
           Found {buyers.length || 'potential'} buyer profiles. Here&apos;s how to connect:
         </p>
 
@@ -77,7 +77,7 @@ export default function BuyerFinderActions({ result, formData }: BuyerFinderActi
         {buyers.length > 0 && (
           <div className="flex flex-wrap gap-1.5 mb-3">
             {buyers.map((buyer, i) => (
-              <span key={i} className="text-[10px] px-2 py-1 bg-white/5 border border-white/10 rounded-full text-white-off flex items-center gap-1">
+              <span key={i} className="text-[10px] px-2 py-1 bg-gray-50 border border-border-light rounded-full text-text-primary flex items-center gap-1">
                 <Shield size={9} className="text-green-light" />
                 {buyer}
               </span>
@@ -111,8 +111,8 @@ export default function BuyerFinderActions({ result, formData }: BuyerFinderActi
                 <Store size={14} className="text-saffron" />
               </div>
               <div className="flex-1 text-left">
-                <p className="text-white-off text-xs font-semibold">Post on Marketplace</p>
-                <p className="text-gray-text text-[10px]">Let verified buyers find & message you directly</p>
+                <p className="text-text-primary text-xs font-semibold">Post on Marketplace</p>
+                <p className="text-text-secondary text-[10px]">Let verified buyers find & message you directly</p>
               </div>
               {posting ? (
                 <div className="w-4 h-4 border-2 border-saffron/30 border-t-saffron rounded-full animate-spin" />
@@ -126,32 +126,32 @@ export default function BuyerFinderActions({ result, formData }: BuyerFinderActi
           {draftEmail && (
             <button
               onClick={copyEmail}
-              className="w-full flex items-center gap-2.5 bg-white/[0.03] hover:bg-white/[0.06] border border-white/8 rounded-lg px-3 py-2.5 transition-all"
+              className="w-full flex items-center gap-2.5 bg-gray-50 hover:bg-gray-100 border border-border-light rounded-lg px-3 py-2.5 transition-all"
             >
-              <div className="w-7 h-7 rounded-lg bg-white/5 flex items-center justify-center flex-shrink-0">
+              <div className="w-7 h-7 rounded-lg bg-gray-50 flex items-center justify-center flex-shrink-0">
                 <Copy size={14} className="text-blue-light" />
               </div>
               <div className="flex-1 text-left">
-                <p className="text-white-off text-xs font-semibold">Copy Email Template</p>
-                <p className="text-gray-text text-[10px]">Use the AI-generated intro email above</p>
+                <p className="text-text-primary text-xs font-semibold">Copy Email Template</p>
+                <p className="text-text-secondary text-[10px]">Use the AI-generated intro email above</p>
               </div>
-              <Send size={14} className="text-gray-text" />
+              <Send size={14} className="text-text-secondary" />
             </button>
           )}
 
           {/* Browse Marketplace */}
           <Link
             href="/marketplace"
-            className="w-full flex items-center gap-2.5 bg-white/[0.03] hover:bg-white/[0.06] border border-white/8 rounded-lg px-3 py-2.5 transition-all"
+            className="w-full flex items-center gap-2.5 bg-gray-50 hover:bg-gray-100 border border-border-light rounded-lg px-3 py-2.5 transition-all"
           >
-            <div className="w-7 h-7 rounded-lg bg-white/5 flex items-center justify-center flex-shrink-0">
+            <div className="w-7 h-7 rounded-lg bg-gray-50 flex items-center justify-center flex-shrink-0">
               <MessageCircle size={14} className="text-green-light" />
             </div>
             <div className="flex-1 text-left">
-              <p className="text-white-off text-xs font-semibold">Browse Marketplace</p>
-              <p className="text-gray-text text-[10px]">Chat directly with verified buyers & sellers</p>
+              <p className="text-text-primary text-xs font-semibold">Browse Marketplace</p>
+              <p className="text-text-secondary text-[10px]">Chat directly with verified buyers & sellers</p>
             </div>
-            <ArrowRight size={14} className="text-gray-text" />
+            <ArrowRight size={14} className="text-text-secondary" />
           </Link>
         </div>
       </div>

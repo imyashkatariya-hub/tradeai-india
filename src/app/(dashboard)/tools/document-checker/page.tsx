@@ -2,6 +2,7 @@
 
 import { useState, useRef, useCallback } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
+import Image from 'next/image';
 import {
   FileCheck, Upload, Send, AlertTriangle, CheckCircle, Clock, Database,
   RefreshCw, Copy, Download, X, File, FileText, Image as ImageIcon,
@@ -109,7 +110,7 @@ export default function DocumentCheckerPage() {
   const getFileIcon = (type: string) => {
     if (type === 'application/pdf') return <FileText size={20} className="text-red-400" />;
     if (type.startsWith('image/')) return <ImageIcon size={20} className="text-blue-light" />;
-    return <File size={20} className="text-gray-text" />;
+    return <File size={20} className="text-text-secondary" />;
   };
 
   const handleSubmit = async () => {
@@ -189,13 +190,13 @@ export default function DocumentCheckerPage() {
         <motion.div
           whileHover={{ scale: 1.1, rotate: 3 }}
           transition={{ type: 'spring', stiffness: 400, damping: 17 }}
-          className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-brand to-blue-light flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-brand/20"
+          className="w-12 h-12 flex items-center justify-center flex-shrink-0"
         >
-          <FileCheck size={22} className="text-white" />
+          <Image src="/icons/3d/document-folder.png" alt="Document Checker" width={44} height={44} className="object-contain" />
         </motion.div>
         <div>
-          <h1 className="font-heading text-2xl font-bold text-white-off">Document Checker</h1>
-          <p className="text-gray-text text-sm mt-1">
+          <h1 className="font-heading text-2xl font-bold text-text-primary">Document Checker</h1>
+          <p className="text-text-secondary text-sm mt-1">
             Upload your trade documents or paste text to get instant AI verification. Finds errors, missing fields, and compliance issues.
           </p>
         </div>
@@ -207,18 +208,18 @@ export default function DocumentCheckerPage() {
           initial={{ opacity: 0, x: -16 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.1 }}
-          className="glass-card rounded-2xl p-6"
+          className="dash-card rounded-2xl p-6"
         >
-          <h2 className="font-heading font-semibold text-lg text-white-off mb-4">Input</h2>
+          <h2 className="font-heading font-semibold text-lg text-text-primary mb-4">Input</h2>
 
           <div className="space-y-4">
             {/* Document Type */}
             <div>
-              <label className="text-white-off text-sm font-medium block mb-1.5">Document Type</label>
+              <label className="text-text-primary text-sm font-medium block mb-1.5">Document Type</label>
               <select
                 value={docType}
                 onChange={(e) => setDocType(e.target.value)}
-                className="w-full bg-navy/80 border border-white/10 rounded-xl px-4 py-3 text-white-off focus:outline-none focus:border-blue-brand/50 input-glow transition-all"
+                className="w-full bg-white border border-border-light rounded-xl px-4 py-3 text-text-primary focus:outline-none focus:border-blue-brand/50 input-glow transition-all"
               >
                 {DOC_TYPES.map(opt => (
                   <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -228,8 +229,8 @@ export default function DocumentCheckerPage() {
 
             {/* File Upload Zone */}
             <div>
-              <label className="text-white-off text-sm font-medium block mb-1.5">
-                Upload Document <span className="text-gray-text font-normal">(optional)</span>
+              <label className="text-text-primary text-sm font-medium block mb-1.5">
+                Upload Document <span className="text-text-secondary font-normal">(optional)</span>
               </label>
 
               {file ? (
@@ -237,15 +238,15 @@ export default function DocumentCheckerPage() {
                 <motion.div
                   initial={{ opacity: 0, scale: 0.95 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="bg-navy/60 border border-green-light/20 rounded-xl p-4 flex items-center gap-3"
+                  className="bg-gray-50 border border-green-light/20 rounded-xl p-4 flex items-center gap-3"
                 >
-                  <div className="w-10 h-10 rounded-lg bg-white/5 flex items-center justify-center flex-shrink-0">
+                  <div className="w-10 h-10 rounded-lg bg-gray-50 flex items-center justify-center flex-shrink-0">
                     {getFileIcon(file.type)}
                   </div>
                   <div className="flex-1 min-w-0">
-                    <p className="text-white-off text-sm font-medium truncate">{file.name}</p>
+                    <p className="text-text-primary text-sm font-medium truncate">{file.name}</p>
                     <div className="flex items-center gap-2 mt-0.5">
-                      <span className="text-gray-text text-xs">{formatFileSize(file.size)}</span>
+                      <span className="text-text-secondary text-xs">{formatFileSize(file.size)}</span>
                       <span className="text-[10px] px-1.5 py-0.5 rounded-full bg-green-brand/10 text-green-light font-medium">
                         {file.type.split('/')[1]?.toUpperCase()}
                       </span>
@@ -253,7 +254,7 @@ export default function DocumentCheckerPage() {
                   </div>
                   <button
                     onClick={removeFile}
-                    className="p-1.5 rounded-lg text-gray-text hover:text-red-400 hover:bg-red-400/10 transition-colors"
+                    className="p-1.5 rounded-lg text-text-secondary hover:text-red-400 hover:bg-red-400/10 transition-colors"
                   >
                     <X size={16} />
                   </button>
@@ -269,7 +270,7 @@ export default function DocumentCheckerPage() {
                   className={`relative border-2 border-dashed rounded-xl p-6 text-center cursor-pointer transition-all ${
                     dragActive
                       ? 'border-saffron bg-saffron/5'
-                      : 'border-white/10 hover:border-white/20 hover:bg-white/[0.02]'
+                      : 'border-border-light hover:border-gray-300 hover:bg-gray-50'
                   }`}
                 >
                   <input
@@ -284,14 +285,14 @@ export default function DocumentCheckerPage() {
                     className="flex flex-col items-center"
                   >
                     <div className={`w-12 h-12 rounded-xl flex items-center justify-center mb-3 ${
-                      dragActive ? 'bg-saffron/10' : 'bg-white/5'
+                      dragActive ? 'bg-saffron/10' : 'bg-gray-50'
                     }`}>
-                      <Upload size={22} className={dragActive ? 'text-saffron' : 'text-gray-text'} />
+                      <Upload size={22} className={dragActive ? 'text-saffron' : 'text-text-secondary'} />
                     </div>
-                    <p className="text-white-off text-sm font-medium">
+                    <p className="text-text-primary text-sm font-medium">
                       {dragActive ? 'Drop your document here' : 'Drag & drop or click to upload'}
                     </p>
-                    <p className="text-gray-text/50 text-xs mt-1">
+                    <p className="text-text-secondary/50 text-xs mt-1">
                       PDF, JPEG, PNG, WebP — Max 10MB
                     </p>
                   </motion.div>
@@ -301,25 +302,25 @@ export default function DocumentCheckerPage() {
 
             {/* OR divider */}
             <div className="flex items-center gap-3">
-              <div className="flex-1 h-px bg-white/8" />
-              <span className="text-gray-text/50 text-xs font-medium">OR paste text</span>
-              <div className="flex-1 h-px bg-white/8" />
+              <div className="flex-1 h-px bg-gray-200" />
+              <span className="text-text-secondary/50 text-xs font-medium">OR paste text</span>
+              <div className="flex-1 h-px bg-gray-200" />
             </div>
 
             {/* Text Content */}
             <div>
-              <label className="text-white-off text-sm font-medium block mb-1.5">
-                Document Content <span className="text-gray-text font-normal">(paste text)</span>
+              <label className="text-text-primary text-sm font-medium block mb-1.5">
+                Document Content <span className="text-text-secondary font-normal">(paste text)</span>
               </label>
               <textarea
                 value={textContent}
                 onChange={(e) => setTextContent(e.target.value)}
-                className="w-full bg-navy/80 border border-white/10 rounded-xl px-4 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50 input-glow min-h-[100px] resize-y transition-all text-sm"
+                className="w-full bg-white border border-border-light rounded-xl px-4 py-3 text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-blue-brand/50 input-glow min-h-[100px] resize-y transition-all text-sm"
                 placeholder="Paste your invoice, packing list, or B/L content here..."
                 disabled={!!file}
               />
               {file && (
-                <p className="text-gray-text/50 text-[10px] mt-1">Text input disabled — using uploaded file</p>
+                <p className="text-text-secondary/50 text-[10px] mt-1">Text input disabled — using uploaded file</p>
               )}
             </div>
 
@@ -345,8 +346,8 @@ export default function DocumentCheckerPage() {
           </div>
 
           {/* Examples */}
-          <div className="mt-6 pt-4 border-t border-white/8">
-            <p className="text-gray-text text-xs font-medium mb-2">Try these examples:</p>
+          <div className="mt-6 pt-4 border-t border-border-light">
+            <p className="text-text-secondary text-xs font-medium mb-2">Try these examples:</p>
             <div className="flex flex-wrap gap-2">
               {['Check my commercial invoice for cotton textiles', 'Verify packing list consistency'].map((ex) => (
                 <motion.button
@@ -354,7 +355,7 @@ export default function DocumentCheckerPage() {
                   whileHover={{ scale: 1.03 }}
                   whileTap={{ scale: 0.97 }}
                   onClick={() => { setFile(null); setTextContent(ex); }}
-                  className="text-xs bg-white/5 text-gray-text hover:text-white-off hover:bg-white/10 px-3 py-1.5 rounded-lg border border-white/8 transition-colors"
+                  className="text-xs bg-gray-50 text-text-secondary hover:text-teal hover:bg-gray-100 px-3 py-1.5 rounded-lg border border-border-light transition-colors"
                 >
                   {ex}
                 </motion.button>
@@ -368,10 +369,10 @@ export default function DocumentCheckerPage() {
           initial={{ opacity: 0, x: 16 }}
           animate={{ opacity: 1, x: 0 }}
           transition={{ delay: 0.2 }}
-          className="glass-card rounded-2xl p-6"
+          className="dash-card rounded-2xl p-6"
         >
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-heading font-semibold text-lg text-white-off">Verification Results</h2>
+            <h2 className="font-heading font-semibold text-lg text-text-primary">Verification Results</h2>
             <AnimatePresence>
               {result && (
                 <motion.div
@@ -379,7 +380,7 @@ export default function DocumentCheckerPage() {
                   animate={{ opacity: 1, scale: 1 }}
                   className="flex gap-1.5"
                 >
-                  <button onClick={copyResult} className="text-gray-text hover:text-white-off p-1.5 rounded-lg hover:bg-white/5 transition-colors" title="Copy">
+                  <button onClick={copyResult} className="text-text-secondary hover:text-teal p-1.5 rounded-lg hover:bg-gray-50 transition-colors" title="Copy">
                     <Copy size={16} />
                   </button>
                 </motion.div>
@@ -413,7 +414,7 @@ export default function DocumentCheckerPage() {
                     {errorInfo.canRetry && (
                       <button
                         onClick={handleSubmit}
-                        className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white-off border border-white/10 transition-colors"
+                        className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-gray-50 hover:bg-gray-100 text-text-primary border border-border-light transition-colors"
                       >
                         <RefreshCw size={12} /> Try Again
                       </button>
@@ -434,12 +435,12 @@ export default function DocumentCheckerPage() {
                 <motion.div
                   animate={{ y: [0, -6, 0] }}
                   transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                  className="w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center mb-4"
+                  className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mb-4"
                 >
-                  <FileCheck size={28} className="text-gray-text/40" />
+                  <FileCheck size={28} className="text-text-secondary/40" />
                 </motion.div>
-                <p className="text-gray-text text-sm">Upload a document or paste text</p>
-                <p className="text-gray-text/50 text-xs mt-1">AI will verify it for errors & compliance</p>
+                <p className="text-text-secondary text-sm">Upload a document or paste text</p>
+                <p className="text-text-secondary/50 text-xs mt-1">AI will verify it for errors & compliance</p>
               </motion.div>
             )}
 
@@ -455,10 +456,10 @@ export default function DocumentCheckerPage() {
                   <div className="w-12 h-12 border-2 border-saffron/20 rounded-full" />
                   <div className="absolute inset-0 w-12 h-12 border-2 border-transparent border-t-saffron rounded-full animate-spin" />
                 </div>
-                <p className="text-white-off text-sm font-medium">
+                <p className="text-text-primary text-sm font-medium">
                   {file ? 'AI is scanning your document...' : 'AI is analyzing your text...'}
                 </p>
-                <p className="text-gray-text/50 text-xs mt-1">
+                <p className="text-text-secondary/50 text-xs mt-1">
                   {file ? 'Reading and verifying all fields' : 'This usually takes 10-30 seconds'}
                 </p>
                 <div className="w-full mt-6 space-y-2">
@@ -486,16 +487,16 @@ export default function DocumentCheckerPage() {
                   >
                     <Zap size={16} className="text-amber-400 flex-shrink-0" />
                     <div>
-                      <p className="text-amber-300 text-xs font-semibold">DEMO MODE</p>
-                      <p className="text-amber-300/70 text-xs">Showing sample verification. AI service is unavailable.</p>
+                      <p className="text-amber-700 text-xs font-semibold">DEMO MODE</p>
+                      <p className="text-amber-700/70 text-xs">Showing sample verification. AI service is unavailable.</p>
                     </div>
                   </motion.div>
                 )}
 
                 {/* File info badge */}
                 {result.fileName && (
-                  <div className="flex items-center gap-2 text-xs text-gray-text">
-                    <FileText size={12} /> Analyzed: <span className="text-white-off font-medium">{result.fileName}</span>
+                  <div className="flex items-center gap-2 text-xs text-text-secondary">
+                    <FileText size={12} /> Analyzed: <span className="text-text-primary font-medium">{result.fileName}</span>
                   </div>
                 )}
 
@@ -507,14 +508,14 @@ export default function DocumentCheckerPage() {
                   <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-blue-brand/10 text-blue-light border border-blue-light/20">
                     <Database size={12} /> {result.source}
                   </span>
-                  <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-white/5 text-gray-text border border-white/10">
+                  <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-gray-50 text-text-secondary border border-border-light">
                     <Clock size={12} /> {new Date(result.timestamp).toLocaleString('en-IN')}
                   </span>
                 </div>
 
                 {/* Usage bar */}
                 <div className="flex items-center gap-3">
-                  <div className="flex-1 h-1.5 bg-white/5 rounded-full overflow-hidden">
+                  <div className="flex-1 h-1.5 bg-gray-50 rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${(result.usage.used / result.usage.limit) * 100}%` }}
@@ -522,36 +523,36 @@ export default function DocumentCheckerPage() {
                       className="h-full bg-gradient-to-r from-saffron to-saffron-light rounded-full"
                     />
                   </div>
-                  <span className="text-xs text-gray-text whitespace-nowrap">{result.usage.used} / {result.usage.limit}</span>
+                  <span className="text-xs text-text-secondary whitespace-nowrap">{result.usage.used} / {result.usage.limit}</span>
                 </div>
 
                 {/* Result content */}
-                <div className="bg-navy/50 rounded-xl p-4 border border-white/5">
-                  <div className="prose-chat text-white-off text-sm leading-relaxed space-y-3">
+                <div className="bg-gray-50 rounded-xl p-4 border border-border-light">
+                  <div className="prose-chat text-text-primary text-sm leading-relaxed space-y-3">
                     <ReactMarkdown
                       remarkPlugins={[remarkGfm]}
                       components={{
-                        h1: ({ children }) => <h1 className="text-lg font-extrabold text-white-off mt-5 mb-2 pb-1 border-b border-white/10">{children}</h1>,
-                        h2: ({ children }) => <h2 className="text-base font-bold text-white-off mt-5 mb-2 pb-1 border-b border-white/10">{children}</h2>,
+                        h1: ({ children }) => <h1 className="text-lg font-extrabold text-text-primary mt-5 mb-2 pb-1 border-b border-border-light">{children}</h1>,
+                        h2: ({ children }) => <h2 className="text-base font-bold text-text-primary mt-5 mb-2 pb-1 border-b border-border-light">{children}</h2>,
                         h3: ({ children }) => <h3 className="text-sm font-semibold text-saffron mt-4 mb-1.5">{children}</h3>,
-                        p: ({ children }) => <p className="mb-2 leading-relaxed text-gray-text">{children}</p>,
-                        strong: ({ children }) => <strong className="text-white-off font-semibold">{children}</strong>,
+                        p: ({ children }) => <p className="mb-2 leading-relaxed text-text-secondary">{children}</p>,
+                        strong: ({ children }) => <strong className="text-text-primary font-semibold">{children}</strong>,
                         ul: ({ children }) => <ul className="list-disc ml-5 mb-3 space-y-1.5">{children}</ul>,
                         ol: ({ children }) => <ol className="list-decimal ml-5 mb-3 space-y-1.5">{children}</ol>,
-                        li: ({ children }) => <li className="text-sm text-gray-text leading-relaxed pl-1">{children}</li>,
+                        li: ({ children }) => <li className="text-sm text-text-secondary leading-relaxed pl-1">{children}</li>,
                         a: ({ href, children }) => <a href={href} className="text-blue-light underline hover:text-blue-300" target="_blank" rel="noopener noreferrer">{children}</a>,
-                        code: ({ children }) => <code className="bg-white/10 px-1.5 py-0.5 rounded text-xs text-saffron font-mono">{children}</code>,
+                        code: ({ children }) => <code className="bg-gray-100 px-1.5 py-0.5 rounded text-xs text-saffron font-mono">{children}</code>,
                         table: ({ children }) => (
-                          <div className="overflow-x-auto my-4 rounded-xl border border-white/10 bg-white/[0.02]">
+                          <div className="overflow-x-auto my-4 rounded-xl border border-border-light bg-gray-50/50">
                             <table className="w-full text-xs border-collapse min-w-[400px]">{children}</table>
                           </div>
                         ),
-                        thead: ({ children }) => <thead className="bg-white/8 border-b border-white/10">{children}</thead>,
-                        tbody: ({ children }) => <tbody className="divide-y divide-white/5">{children}</tbody>,
-                        tr: ({ children }) => <tr className="hover:bg-white/[0.03] transition-colors">{children}</tr>,
-                        th: ({ children }) => <th className="text-left px-3 py-2.5 text-white-off font-semibold text-xs uppercase tracking-wider whitespace-nowrap">{children}</th>,
-                        td: ({ children }) => <td className="px-3 py-2.5 text-gray-text text-xs leading-relaxed">{children}</td>,
-                        hr: () => <hr className="border-white/10 my-4" />,
+                        thead: ({ children }) => <thead className="bg-gray-200 border-b border-border-light">{children}</thead>,
+                        tbody: ({ children }) => <tbody className="divide-y divide-gray-100">{children}</tbody>,
+                        tr: ({ children }) => <tr className="hover:bg-gray-50 transition-colors">{children}</tr>,
+                        th: ({ children }) => <th className="text-left px-3 py-2.5 text-text-primary font-semibold text-xs uppercase tracking-wider whitespace-nowrap">{children}</th>,
+                        td: ({ children }) => <td className="px-3 py-2.5 text-text-secondary text-xs leading-relaxed">{children}</td>,
+                        hr: () => <hr className="border-border-light my-4" />,
                       }}
                     >
                       {result.result}

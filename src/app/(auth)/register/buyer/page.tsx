@@ -5,6 +5,7 @@ import Link from 'next/link';
 import { useState } from 'react';
 import { motion } from 'framer-motion';
 import { UserPlus, ArrowLeft, CheckCircle, Globe, Shield, Cpu, Search, MessageSquare } from 'lucide-react';
+import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
 
@@ -123,13 +124,13 @@ export default function BuyerRegisterPage() {
   };
 
   const inputClass =
-    'w-full bg-navy border border-white/10 rounded-xl px-4 py-3 text-white-off placeholder:text-gray-text/50 focus:border-saffron/50 focus:outline-none transition-colors';
+    'w-full bg-gray-50 border border-border-light rounded-xl px-4 py-3 text-text-primary placeholder:text-text-secondary/50 focus:border-saffron/50 focus:outline-none transition-colors';
   const selectClass =
-    'w-full bg-navy border border-white/10 rounded-xl px-4 py-3 text-white-off focus:border-saffron/50 focus:outline-none transition-colors appearance-none cursor-pointer';
-  const labelClass = 'text-white-off text-sm font-medium block mb-1.5';
+    'w-full bg-gray-50 border border-border-light rounded-xl px-4 py-3 text-text-primary focus:border-saffron/50 focus:outline-none transition-colors appearance-none cursor-pointer';
+  const labelClass = 'text-text-primary text-sm font-medium block mb-1.5';
 
   return (
-    <div className="min-h-screen bg-navy px-6 py-12">
+    <div className="min-h-screen bg-content-bg px-6 py-12">
       <div className="absolute inset-0 pointer-events-none" style={{
         backgroundImage: 'linear-gradient(rgba(26,94,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(26,94,255,0.04) 1px, transparent 1px)',
         backgroundSize: '48px 48px',
@@ -138,7 +139,7 @@ export default function BuyerRegisterPage() {
       <div className="relative z-10 max-w-5xl mx-auto">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-gray-text hover:text-white-off text-sm mb-8 transition-colors"
+          className="inline-flex items-center gap-2 text-text-secondary hover:text-teal text-sm mb-8 transition-colors"
         >
           <ArrowLeft size={16} /> Back to home
         </Link>
@@ -150,16 +151,14 @@ export default function BuyerRegisterPage() {
             animate={{ opacity: 1, y: 0 }}
             className="lg:col-span-3"
           >
-            <div className="bg-navy-light border border-white/8 rounded-2xl p-8">
+            <div className="bg-white border border-border-light rounded-2xl p-8 shadow-sm">
               <div className="flex items-center gap-3 mb-2">
-                <div className="w-10 h-10 rounded-xl bg-saffron/10 flex items-center justify-center">
-                  <UserPlus size={20} className="text-saffron" />
-                </div>
-                <h1 className="text-2xl font-heading font-bold text-white-off">
+                <Image src="/icons/3d/auth-buyer.png" alt="Buyer" width={48} height={48} className="object-contain" />
+                <h1 className="text-2xl font-heading font-bold text-text-primary">
                   Register as a Global Buyer
                 </h1>
               </div>
-              <p className="text-gray-text text-sm mb-8">
+              <p className="text-text-secondary text-sm mb-8">
                 Create a free account to connect with verified Indian exporters. No payment required.
               </p>
 
@@ -266,7 +265,7 @@ export default function BuyerRegisterPage() {
                 {/* Company Website */}
                 <div>
                   <label className={labelClass}>
-                    Company Website <span className="text-gray-text font-normal">(optional)</span>
+                    Company Website <span className="text-text-secondary font-normal">(optional)</span>
                   </label>
                   <input
                     name="companyWebsite"
@@ -281,7 +280,7 @@ export default function BuyerRegisterPage() {
                 {/* Languages */}
                 <div>
                   <label className={labelClass}>
-                    Languages <span className="text-gray-text font-normal">(select all that apply)</span>
+                    Languages <span className="text-text-secondary font-normal">(select all that apply)</span>
                   </label>
                   <div className="flex flex-wrap gap-2 mt-1">
                     {LANGUAGES.map((lang) => (
@@ -290,7 +289,7 @@ export default function BuyerRegisterPage() {
                         className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border cursor-pointer transition-colors text-sm ${
                           languages.includes(lang)
                             ? 'bg-saffron/10 border-saffron/40 text-saffron'
-                            : 'bg-white/[0.03] border-white/10 text-gray-text hover:border-white/20'
+                            : 'bg-gray-50 border-border-light text-text-secondary hover:border-gray-300'
                         }`}
                       >
                         <input
@@ -321,7 +320,7 @@ export default function BuyerRegisterPage() {
                 </button>
               </form>
 
-              <p className="text-gray-text text-sm text-center mt-6">
+              <p className="text-text-secondary text-sm text-center mt-6">
                 Already have an account?{' '}
                 <Link href="/login" className="text-saffron hover:text-saffron-light font-medium transition-colors">
                   Sign In
@@ -337,12 +336,12 @@ export default function BuyerRegisterPage() {
             transition={{ delay: 0.15 }}
             className="lg:col-span-2"
           >
-            <div className="bg-white/[0.03] border border-white/10 rounded-2xl p-8 sticky top-8">
+            <div className="bg-gray-50 border border-border-light rounded-2xl p-8 sticky top-8">
               <div className="flex items-center gap-3 mb-6">
                 <div className="w-10 h-10 rounded-xl bg-saffron/10 flex items-center justify-center">
                   <Search size={20} className="text-saffron" />
                 </div>
-                <h2 className="text-lg font-heading font-bold text-white-off">
+                <h2 className="text-lg font-heading font-bold text-text-primary">
                   Why Source from India?
                 </h2>
               </div>
@@ -353,23 +352,23 @@ export default function BuyerRegisterPage() {
                     <div className="w-8 h-8 rounded-lg bg-saffron/10 flex items-center justify-center flex-shrink-0 mt-0.5">
                       <benefit.icon size={16} className="text-saffron" />
                     </div>
-                    <p className="text-gray-text text-sm leading-relaxed">{benefit.text}</p>
+                    <p className="text-text-secondary text-sm leading-relaxed">{benefit.text}</p>
                   </div>
                 ))}
               </div>
 
-              <div className="mt-8 pt-6 border-t border-white/8">
-                <p className="text-white-off text-xs font-semibold mb-2 uppercase tracking-wide">
+              <div className="mt-8 pt-6 border-t border-border-light">
+                <p className="text-text-primary text-xs font-semibold mb-2 uppercase tracking-wide">
                   Trusted by buyers in
                 </p>
-                <p className="text-gray-text text-xs leading-relaxed">
+                <p className="text-text-secondary text-xs leading-relaxed">
                   UAE, USA, UK, Germany, Saudi Arabia, Australia, Japan, Singapore and 50+ other countries.
                 </p>
               </div>
 
-              <div className="mt-6 bg-navy-light border border-white/8 rounded-xl p-4">
-                <p className="text-white-off text-xs font-semibold mb-1">100% Free to Register</p>
-                <p className="text-gray-text text-xs leading-relaxed">
+              <div className="mt-6 bg-white border border-border-light rounded-xl p-4">
+                <p className="text-text-primary text-xs font-semibold mb-1">100% Free to Register</p>
+                <p className="text-text-secondary text-xs leading-relaxed">
                   No subscription, no hidden fees. Post requirements and connect with exporters at no cost.
                 </p>
               </div>

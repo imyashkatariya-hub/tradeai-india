@@ -2,12 +2,13 @@
 
 import { useState, useEffect, useRef, useMemo } from 'react';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useSession } from 'next-auth/react';
 import { motion, AnimatePresence, useInView } from 'framer-motion';
 import {
-  Search, Tag, FileCheck, IndianRupee, ArrowRight, X,
+  Search, Tag, FileCheck, ArrowRight, X,
   Calculator, MessageCircle, Eye, ArrowUpRight,
-  AlertTriangle, Info, Lightbulb, Users, Ship,
+  Users,
   BarChart3 as BarChartIcon, LineChart as LineChartIcon, AreaChart as AreaChartIcon, PieChart as PieChartIcon,
 } from 'lucide-react';
 import {
@@ -23,21 +24,21 @@ import {
   FadeIn, StaggerContainer, StaggerItem, ScrollReveal, HoverScale,
 } from '@/components/motion';
 
-// ========== Icon map for stat cards ==========
-const statIconMap: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
-  Search,
-  Tag,
-  FileCheck,
-  IndianRupee,
+// ========== Icon map for stat cards (3D icons) ==========
+const statIconMap: Record<string, string> = {
+  Search: '/icons/3d/stat-queries.png',
+  Tag: '/icons/3d/stat-hscode.png',
+  FileCheck: '/icons/3d/stat-docs.png',
+  IndianRupee: '/icons/3d/stat-rupee.png',
 };
 
-// ========== Icon map for tool icons in recent queries ==========
-const toolIconMap: Record<string, React.ComponentType<{ size?: number; className?: string }>> = {
-  Search,
-  Calculator,
-  FileCheck,
-  Users,
-  Ship,
+// ========== Icon map for tool icons in recent queries (3D icons) ==========
+const toolIconMap: Record<string, string> = {
+  Search: '/icons/3d/hscode-search.png',
+  Calculator: '/icons/3d/duty-calculator.png',
+  FileCheck: '/icons/3d/documents.png',
+  Users: '/icons/3d/buyer-card.png',
+  Ship: '/icons/3d/supply-map.png',
 };
 
 // ========== Animated count-up component ==========
@@ -124,16 +125,16 @@ function ChartTooltip({ active, payload, label }: {
   if (!active || !payload || payload.length === 0) return null;
 
   return (
-    <div className="glass-card rounded-lg px-4 py-3 shadow-xl border border-white/10">
-      <p className="text-gray-text text-xs mb-2">{label}</p>
+    <div className="bg-white shadow-xl border border-border-light rounded-lg px-4 py-3">
+      <p className="text-text-secondary text-xs mb-2">{label}</p>
       {payload.map((entry, index) => (
         <div key={index} className="flex items-center gap-2 text-sm">
           <span
             className="w-2 h-2 rounded-full"
             style={{ backgroundColor: entry.color }}
           />
-          <span className="text-gray-text capitalize">{entry.name}:</span>
-          <span className="text-white-off font-medium">{entry.value}</span>
+          <span className="text-text-secondary capitalize">{entry.name}:</span>
+          <span className="text-text-primary font-medium">{entry.value}</span>
         </div>
       ))}
     </div>
@@ -147,21 +148,21 @@ const alertTypeConfig = {
     border: 'border-amber-500/20',
     iconColor: 'text-amber-400',
     titleColor: 'text-amber-300',
-    Icon: AlertTriangle,
+    iconSrc: '/icons/3d/alert-warning.png',
   },
   info: {
     bg: 'bg-blue-light/8',
     border: 'border-blue-light/20',
     iconColor: 'text-blue-light',
     titleColor: 'text-blue-light',
-    Icon: Info,
+    iconSrc: '/icons/3d/alert-warning.png',
   },
   tip: {
     bg: 'bg-purple-500/8',
     border: 'border-purple-500/20',
     iconColor: 'text-purple-400',
     titleColor: 'text-purple-300',
-    Icon: Lightbulb,
+    iconSrc: '/icons/3d/quick-tip.png',
   },
 };
 
@@ -233,15 +234,15 @@ function BuyerDashboard({ firstName }: { firstName: string }) {
     <div className="max-w-7xl mx-auto space-y-8">
       {/* Welcome Banner */}
       <FadeIn>
-        <div className="glass-card rounded-2xl p-6 md:p-8 relative overflow-hidden">
+        <div className="dash-card rounded-2xl p-6 md:p-8 relative overflow-hidden">
           <div className="absolute -top-20 -right-20 w-60 h-60 rounded-full blur-3xl pointer-events-none opacity-30"
             style={{ background: 'radial-gradient(circle, rgba(26,94,255,0.2), transparent)' }} />
           <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
-              <h1 className="font-heading text-2xl md:text-3xl font-extrabold text-white-off">
+              <h1 className="font-heading text-2xl md:text-3xl font-extrabold text-text-primary">
                 Welcome back, {firstName}!
               </h1>
-              <p className="text-gray-text text-sm mt-1">
+              <p className="text-text-secondary text-sm mt-1">
                 Find verified Indian exporters and source products directly.
               </p>
             </div>
@@ -251,7 +252,7 @@ function BuyerDashboard({ firstName }: { firstName: string }) {
                 <FileCheck size={16} /> Post Requirement
               </Link>
               <Link href="/marketplace"
-                className="bg-white/[0.05] hover:bg-white/[0.08] border border-white/10 text-white-off px-5 py-2.5 rounded-xl text-sm font-medium transition-colors flex items-center gap-2">
+                className="bg-gray-50 hover:bg-gray-100 border border-border-light text-text-primary px-5 py-2.5 rounded-xl text-sm font-medium transition-colors flex items-center gap-2">
                 <Search size={16} /> Browse Suppliers
               </Link>
             </div>
@@ -264,14 +265,14 @@ function BuyerDashboard({ firstName }: { firstName: string }) {
         {stats.map((stat) => {
           const Icon = stat.icon;
           return (
-            <motion.div key={stat.label} variants={itemVariants} className="glass-card rounded-xl p-5">
+            <motion.div key={stat.label} variants={itemVariants} className="dash-card rounded-xl p-5">
               <div className="flex items-center gap-3 mb-3">
-                <div className={`w-10 h-10 rounded-xl bg-white/[0.05] flex items-center justify-center ${stat.color}`}>
+                <div className={`w-10 h-10 rounded-xl bg-gray-50 flex items-center justify-center ${stat.color}`}>
                   <Icon size={20} />
                 </div>
               </div>
-              <p className="font-heading text-2xl font-bold text-white-off">{loading ? '—' : stat.value}</p>
-              <p className="text-gray-text text-xs mt-1">{stat.label}</p>
+              <p className="font-heading text-2xl font-bold text-text-primary">{loading ? '—' : stat.value}</p>
+              <p className="text-text-secondary text-xs mt-1">{stat.label}</p>
             </motion.div>
           );
         })}
@@ -281,38 +282,38 @@ function BuyerDashboard({ firstName }: { firstName: string }) {
       <div className="grid lg:grid-cols-2 gap-6">
         {/* My Requirements */}
         <FadeIn>
-          <div className="glass-card rounded-2xl p-6">
+          <div className="dash-card rounded-2xl p-6">
             <div className="flex items-center justify-between mb-5">
-              <h2 className="font-heading text-lg font-bold text-white-off">My Buying Requirements</h2>
-              <Link href="/marketplace/post-requirement" className="text-saffron text-xs font-medium hover:text-saffron-light">
+              <h2 className="font-heading text-lg font-bold text-text-primary">My Buying Requirements</h2>
+              <Link href="/marketplace/post-requirement" className="text-teal text-xs font-medium hover:text-teal-600">
                 + Post New
               </Link>
             </div>
             {loading ? (
               <div className="space-y-3">
-                {[1,2,3].map(i => <div key={i} className="h-16 bg-white/[0.03] rounded-xl animate-pulse" />)}
+                {[1,2,3].map(i => <div key={i} className="h-16 bg-gray-50 rounded-xl animate-pulse" />)}
               </div>
             ) : requirements.length === 0 ? (
               <div className="text-center py-8">
-                <FileCheck size={32} className="mx-auto text-gray-text/40 mb-3" />
-                <p className="text-gray-text text-sm mb-3">No requirements posted yet</p>
+                <FileCheck size={32} className="mx-auto text-gray-400 mb-3" />
+                <p className="text-text-secondary text-sm mb-3">No requirements posted yet</p>
                 <Link href="/marketplace/post-requirement"
-                  className="text-saffron text-sm font-medium hover:text-saffron-light">
+                  className="text-teal text-sm font-medium hover:text-teal-600">
                   Post your first requirement →
                 </Link>
               </div>
             ) : (
               <div className="space-y-3">
                 {requirements.slice(0, 5).map((req) => (
-                  <div key={req.id as string} className="bg-white/[0.03] border border-white/8 rounded-xl p-4">
+                  <div key={req.id as string} className="bg-gray-50 border border-border-light rounded-xl p-4">
                     <div className="flex items-center justify-between mb-1">
-                      <h3 className="text-white-off text-sm font-medium truncate">{req.product_name as string}</h3>
+                      <h3 className="text-text-primary text-sm font-medium truncate">{req.product_name as string}</h3>
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
                         req.status === 'ACTIVE' ? 'bg-green-500/10 text-green-400 border border-green-500/20'
                         : 'bg-gray-500/10 text-gray-400 border border-gray-500/20'
                       }`}>{req.status as string}</span>
                     </div>
-                    <p className="text-gray-text text-xs">
+                    <p className="text-text-secondary text-xs">
                       {req.quantity as number} {req.unit as string} • ${req.target_price as number} {req.currency as string}
                       {req.responses_count ? ` • ${req.responses_count} responses` : ''}
                     </p>
@@ -325,32 +326,32 @@ function BuyerDashboard({ firstName }: { firstName: string }) {
 
         {/* My Inquiries */}
         <FadeIn>
-          <div className="glass-card rounded-2xl p-6">
+          <div className="dash-card rounded-2xl p-6">
             <div className="flex items-center justify-between mb-5">
-              <h2 className="font-heading text-lg font-bold text-white-off">My Inquiries</h2>
-              <Link href="/marketplace" className="text-saffron text-xs font-medium hover:text-saffron-light">
+              <h2 className="font-heading text-lg font-bold text-text-primary">My Inquiries</h2>
+              <Link href="/marketplace" className="text-teal text-xs font-medium hover:text-teal-600">
                 Find Suppliers →
               </Link>
             </div>
             {loading ? (
               <div className="space-y-3">
-                {[1,2,3].map(i => <div key={i} className="h-16 bg-white/[0.03] rounded-xl animate-pulse" />)}
+                {[1,2,3].map(i => <div key={i} className="h-16 bg-gray-50 rounded-xl animate-pulse" />)}
               </div>
             ) : inquiries.length === 0 ? (
               <div className="text-center py-8">
-                <MessageCircle size={32} className="mx-auto text-gray-text/40 mb-3" />
-                <p className="text-gray-text text-sm mb-3">No inquiries sent yet</p>
+                <MessageCircle size={32} className="mx-auto text-gray-400 mb-3" />
+                <p className="text-text-secondary text-sm mb-3">No inquiries sent yet</p>
                 <Link href="/marketplace"
-                  className="text-saffron text-sm font-medium hover:text-saffron-light">
+                  className="text-teal text-sm font-medium hover:text-teal-600">
                   Browse suppliers and send inquiries →
                 </Link>
               </div>
             ) : (
               <div className="space-y-3">
                 {inquiries.slice(0, 5).map((inq) => (
-                  <div key={inq.id as string} className="bg-white/[0.03] border border-white/8 rounded-xl p-4">
+                  <div key={inq.id as string} className="bg-gray-50 border border-border-light rounded-xl p-4">
                     <div className="flex items-center justify-between mb-1">
-                      <h3 className="text-white-off text-sm font-medium truncate">
+                      <h3 className="text-text-primary text-sm font-medium truncate">
                         {(inq.product_name as string) || (inq.subject as string) || 'Inquiry'}
                       </h3>
                       <span className={`text-[10px] font-bold px-2 py-0.5 rounded-full ${
@@ -359,7 +360,7 @@ function BuyerDashboard({ firstName }: { firstName: string }) {
                         : 'bg-saffron/10 text-saffron border border-saffron/20'
                       }`}>{inq.status as string}</span>
                     </div>
-                    <p className="text-gray-text text-xs">
+                    <p className="text-text-secondary text-xs">
                       To: {inq.seller_company as string || inq.seller_name as string}
                     </p>
                   </div>
@@ -372,28 +373,28 @@ function BuyerDashboard({ firstName }: { firstName: string }) {
 
       {/* Quick Actions */}
       <FadeIn>
-        <div className="glass-card rounded-2xl p-6">
-          <h2 className="font-heading text-lg font-bold text-white-off mb-5">Quick Actions</h2>
+        <div className="dash-card rounded-2xl p-6">
+          <h2 className="font-heading text-lg font-bold text-text-primary mb-5">Quick Actions</h2>
           <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-            <Link href="/marketplace" className="bg-white/[0.03] border border-white/8 rounded-xl p-4 hover:bg-white/[0.06] transition-colors group">
+            <Link href="/marketplace" className="bg-gray-50 border border-border-light rounded-xl p-4 hover:bg-gray-100 transition-colors group">
               <Search size={20} className="text-saffron mb-2" />
-              <h3 className="text-white-off text-sm font-medium mb-1">Search Suppliers</h3>
-              <p className="text-gray-text text-xs">Browse 10,000+ verified Indian exporters</p>
+              <h3 className="text-text-primary text-sm font-medium mb-1">Search Suppliers</h3>
+              <p className="text-text-secondary text-xs">Browse 10,000+ verified Indian exporters</p>
             </Link>
-            <Link href="/marketplace/products" className="bg-white/[0.03] border border-white/8 rounded-xl p-4 hover:bg-white/[0.06] transition-colors group">
+            <Link href="/marketplace/products" className="bg-gray-50 border border-border-light rounded-xl p-4 hover:bg-gray-100 transition-colors group">
               <Tag size={20} className="text-blue-light mb-2" />
-              <h3 className="text-white-off text-sm font-medium mb-1">Browse Products</h3>
-              <p className="text-gray-text text-xs">Explore 20,000+ products across categories</p>
+              <h3 className="text-text-primary text-sm font-medium mb-1">Browse Products</h3>
+              <p className="text-text-secondary text-xs">Explore 20,000+ products across categories</p>
             </Link>
-            <Link href="/marketplace/post-requirement" className="bg-white/[0.03] border border-white/8 rounded-xl p-4 hover:bg-white/[0.06] transition-colors group">
+            <Link href="/marketplace/post-requirement" className="bg-gray-50 border border-border-light rounded-xl p-4 hover:bg-gray-100 transition-colors group">
               <FileCheck size={20} className="text-green-400 mb-2" />
-              <h3 className="text-white-off text-sm font-medium mb-1">Post Requirement</h3>
-              <p className="text-gray-text text-xs">Let exporters come to you with offers</p>
+              <h3 className="text-text-primary text-sm font-medium mb-1">Post Requirement</h3>
+              <p className="text-text-secondary text-xs">Let exporters come to you with offers</p>
             </Link>
-            <Link href="/marketplace/buying-requirements" className="bg-white/[0.03] border border-white/8 rounded-xl p-4 hover:bg-white/[0.06] transition-colors group">
+            <Link href="/marketplace/buying-requirements" className="bg-gray-50 border border-border-light rounded-xl p-4 hover:bg-gray-100 transition-colors group">
               <BarChartIcon size={20} className="text-purple-400 mb-2" />
-              <h3 className="text-white-off text-sm font-medium mb-1">All Requirements</h3>
-              <p className="text-gray-text text-xs">View all active buying requirements</p>
+              <h3 className="text-text-primary text-sm font-medium mb-1">All Requirements</h3>
+              <p className="text-text-secondary text-xs">View all active buying requirements</p>
             </Link>
           </div>
         </div>
@@ -447,7 +448,7 @@ export default function DashboardPage() {
     <div className="max-w-7xl mx-auto space-y-8">
       {/* ========== ROW 1: Welcome Banner ========== */}
       <FadeIn>
-        <div className="glass-card rounded-2xl p-6 md:p-8 relative overflow-hidden">
+        <div className="dash-card rounded-2xl p-6 md:p-8 relative overflow-hidden">
           {/* Subtle gradient orb background */}
           <div
             className="absolute -top-20 -right-20 w-60 h-60 rounded-full blur-3xl pointer-events-none opacity-30"
@@ -455,12 +456,12 @@ export default function DashboardPage() {
           />
           <div className="relative z-10 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
             <div>
-              <h1 className="font-heading text-2xl md:text-3xl font-extrabold text-white-off">
+              <h1 className="font-heading text-2xl md:text-3xl font-extrabold text-text-primary">
                 Namaste, {firstName}! <span className="inline-block">&#x1F44B;</span>
               </h1>
-              <p className="text-gray-text mt-2 text-sm md:text-base">
+              <p className="text-text-secondary mt-2 text-sm md:text-base">
                 Your trade dashboard is ready. You have{' '}
-                <span className="text-saffron font-semibold">{queriesRemaining} queries</span>{' '}
+                <span className="text-teal font-semibold">{queriesRemaining} queries</span>{' '}
                 remaining this month.
               </p>
             </div>
@@ -481,39 +482,34 @@ export default function DashboardPage() {
       {/* ========== ROW 2: Stats Cards ========== */}
       <StaggerContainer className="grid grid-cols-2 md:grid-cols-4 gap-4" staggerDelay={0.1}>
         {mockStats.map((stat) => {
-          const IconComponent = statIconMap[stat.icon] || Search;
+          const iconSrc = statIconMap[stat.icon] || '/icons/3d/stat-queries.png';
           return (
             <StaggerItem key={stat.label}>
               <Link href={stat.href} className="block h-full">
                 <HoverScale>
                   <div
-                    className="glass-card rounded-xl p-5 h-full relative overflow-hidden card-shine"
+                    className="dash-card rounded-xl p-5 h-full relative overflow-hidden card-shine"
                     style={{
-                      background: `linear-gradient(135deg, ${stat.bgColor}, rgba(15,32,53,0.4))`,
+                      background: `linear-gradient(135deg, ${stat.bgColor}, rgba(248,250,252,0.8))`,
                     }}
                   >
                     {/* Icon top-right */}
                     <div className="absolute top-4 right-4">
-                      <div
-                        className="w-9 h-9 rounded-lg flex items-center justify-center"
-                        style={{ backgroundColor: stat.bgColor }}
-                      >
-                        <IconComponent size={18} className="text-white-off" />
-                      </div>
+                      <Image src={iconSrc} alt={stat.label} width={36} height={36} className="drop-shadow-sm" />
                     </div>
 
                     {/* Label */}
-                    <p className="text-gray-text text-xs font-medium mb-2 uppercase tracking-wide">
+                    <p className="text-text-secondary text-xs font-medium mb-2 uppercase tracking-wide">
                       {stat.label}
                     </p>
 
                     {/* Animated value */}
-                    <p className="font-heading text-2xl md:text-3xl font-bold text-white-off mb-1">
+                    <p className="font-heading text-2xl md:text-3xl font-bold text-text-primary mb-1">
                       <CountUp value={stat.value} />
                     </p>
 
                     {/* Sub-label */}
-                    <p className="text-gray-text text-xs">{stat.subLabel}</p>
+                    <p className="text-text-secondary text-xs">{stat.subLabel}</p>
                   </div>
                 </HoverScale>
               </Link>
@@ -526,14 +522,14 @@ export default function DashboardPage() {
       <div className="grid grid-cols-1 lg:grid-cols-5 gap-6">
         {/* LEFT: Trade Activity Chart (60%) */}
         <ScrollReveal className="lg:col-span-3">
-          <div className="glass-card rounded-2xl p-6 h-full">
+          <div className="dash-card rounded-2xl p-6 h-full">
             <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 mb-6">
-              <h2 className="font-heading font-bold text-lg text-white-off">
+              <h2 className="font-heading font-bold text-lg text-text-primary">
                 Your Trade Activity
               </h2>
               <div className="flex items-center gap-2">
                 {/* Chart type switcher */}
-                <div className="flex items-center bg-white/5 rounded-lg p-0.5">
+                <div className="flex items-center bg-gray-50 rounded-lg p-0.5">
                   {(
                     [
                       { key: 'area', Icon: AreaChartIcon, title: 'Area Chart' },
@@ -547,8 +543,8 @@ export default function DashboardPage() {
                       title={opt.title}
                       className={`p-1.5 rounded-md transition-all ${
                         activityChartType === opt.key
-                          ? 'bg-saffron/20 text-saffron border border-saffron/30'
-                          : 'text-gray-text hover:text-white-off hover:bg-white/5'
+                          ? 'bg-teal/10 text-teal border border-teal/20'
+                          : 'text-text-secondary hover:text-teal hover:bg-gray-50'
                       }`}
                     >
                       <opt.Icon size={14} />
@@ -556,7 +552,7 @@ export default function DashboardPage() {
                   ))}
                 </div>
                 {/* Time range filter */}
-                <div className="flex items-center bg-white/5 rounded-lg p-0.5">
+                <div className="flex items-center bg-gray-50 rounded-lg p-0.5">
                   {(
                     [
                       { key: '7d', label: '7 Days' },
@@ -570,8 +566,8 @@ export default function DashboardPage() {
                       onClick={() => setTimeRange(tab.key)}
                       className={`px-3 py-1.5 rounded-md text-xs font-medium transition-all ${
                         timeRange === tab.key
-                          ? 'bg-saffron/20 text-saffron border border-saffron/30'
-                          : 'text-gray-text hover:text-white-off hover:bg-white/5'
+                          ? 'bg-teal/10 text-teal border border-teal/20'
+                          : 'text-text-secondary hover:text-teal hover:bg-gray-50'
                       }`}
                     >
                       {tab.label}
@@ -582,7 +578,7 @@ export default function DashboardPage() {
             </div>
 
             {filteredActivityData.length === 0 ? (
-              <div className="flex items-center justify-center h-64 text-gray-text text-sm">
+              <div className="flex items-center justify-center h-64 text-text-secondary text-sm">
                 No activity data for this period.
               </div>
             ) : (
@@ -590,19 +586,19 @@ export default function DashboardPage() {
                 <ResponsiveContainer width="100%" height="100%">
                   {activityChartType === 'bar' ? (
                     <BarChart data={filteredActivityData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                      <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: '#8a9ab5', fontSize: 11 }} interval="preserveStartEnd" />
-                      <YAxis axisLine={false} tickLine={false} tick={{ fill: '#8a9ab5', fontSize: 11 }} allowDecimals={false} />
-                      <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(255,255,255,0.03)' }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" vertical={false} />
+                      <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} interval="preserveStartEnd" />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} allowDecimals={false} />
+                      <Tooltip content={<ChartTooltip />} cursor={{ fill: 'rgba(0,0,0,0.04)' }} />
                       <Bar dataKey="imports" fill="#2E75B6" radius={[4, 4, 0, 0]} animationDuration={1200} animationEasing="ease-out" />
                       <Bar dataKey="exports" fill="#FF6B35" radius={[4, 4, 0, 0]} animationDuration={1200} animationEasing="ease-out" />
                     </BarChart>
                   ) : activityChartType === 'line' ? (
                     <LineChart data={filteredActivityData}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                      <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: '#8a9ab5', fontSize: 11 }} interval="preserveStartEnd" />
-                      <YAxis axisLine={false} tickLine={false} tick={{ fill: '#8a9ab5', fontSize: 11 }} allowDecimals={false} />
-                      <Tooltip content={<ChartTooltip />} cursor={{ stroke: 'rgba(255,255,255,0.1)' }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" vertical={false} />
+                      <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} interval="preserveStartEnd" />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} allowDecimals={false} />
+                      <Tooltip content={<ChartTooltip />} cursor={{ stroke: 'rgba(0,0,0,0.1)' }} />
                       <Line type="monotone" dataKey="imports" stroke="#2E75B6" strokeWidth={2.5} dot={{ fill: '#2E75B6', r: 3, strokeWidth: 0 }} activeDot={{ r: 5, strokeWidth: 0 }} animationDuration={1500} animationEasing="ease-out" />
                       <Line type="monotone" dataKey="exports" stroke="#FF6B35" strokeWidth={2.5} dot={{ fill: '#FF6B35', r: 3, strokeWidth: 0 }} activeDot={{ r: 5, strokeWidth: 0 }} animationDuration={1500} animationEasing="ease-out" />
                     </LineChart>
@@ -618,10 +614,10 @@ export default function DashboardPage() {
                           <stop offset="95%" stopColor="#FF6B35" stopOpacity={0} />
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" vertical={false} />
-                      <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: '#8a9ab5', fontSize: 11 }} interval="preserveStartEnd" />
-                      <YAxis axisLine={false} tickLine={false} tick={{ fill: '#8a9ab5', fontSize: 11 }} allowDecimals={false} />
-                      <Tooltip content={<ChartTooltip />} cursor={{ stroke: 'rgba(255,255,255,0.1)' }} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" vertical={false} />
+                      <XAxis dataKey="date" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} interval="preserveStartEnd" />
+                      <YAxis axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} allowDecimals={false} />
+                      <Tooltip content={<ChartTooltip />} cursor={{ stroke: 'rgba(0,0,0,0.1)' }} />
                       <Area type="monotone" dataKey="imports" stroke="#2E75B6" strokeWidth={2} fill="url(#importGradient)" animationDuration={1500} animationEasing="ease-out" />
                       <Area type="monotone" dataKey="exports" stroke="#FF6B35" strokeWidth={2} fill="url(#exportGradient)" animationDuration={1500} animationEasing="ease-out" />
                     </AreaChart>
@@ -634,11 +630,11 @@ export default function DashboardPage() {
             <div className="flex items-center gap-6 mt-4">
               <div className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-full" style={{ backgroundColor: '#2E75B6' }} />
-                <span className="text-gray-text text-xs">Imports</span>
+                <span className="text-text-secondary text-xs">Imports</span>
               </div>
               <div className="flex items-center gap-2">
                 <span className="w-3 h-3 rounded-full" style={{ backgroundColor: '#FF6B35' }} />
-                <span className="text-gray-text text-xs">Exports</span>
+                <span className="text-text-secondary text-xs">Exports</span>
               </div>
             </div>
           </div>
@@ -646,20 +642,20 @@ export default function DashboardPage() {
 
         {/* RIGHT: Tool Usage Pie Chart (40%) */}
         <ScrollReveal className="lg:col-span-2" delay={0.15}>
-          <div className="glass-card rounded-2xl p-6 h-full">
+          <div className="dash-card rounded-2xl p-6 h-full">
             <div className="flex items-center justify-between mb-6">
-              <h2 className="font-heading font-bold text-lg text-white-off">
+              <h2 className="font-heading font-bold text-lg text-text-primary">
                 Most Used Tools
               </h2>
               {/* Chart type switcher */}
-              <div className="flex items-center bg-white/5 rounded-lg p-0.5">
+              <div className="flex items-center bg-gray-50 rounded-lg p-0.5">
                 <button
                   onClick={() => setToolChartType('pie')}
                   title="Pie Chart"
                   className={`p-1.5 rounded-md transition-all ${
                     toolChartType === 'pie'
-                      ? 'bg-saffron/20 text-saffron border border-saffron/30'
-                      : 'text-gray-text hover:text-white-off hover:bg-white/5'
+                      ? 'bg-teal/10 text-teal border border-teal/20'
+                      : 'text-text-secondary hover:text-teal hover:bg-gray-50'
                   }`}
                 >
                   <PieChartIcon size={14} />
@@ -669,8 +665,8 @@ export default function DashboardPage() {
                   title="Bar Chart"
                   className={`p-1.5 rounded-md transition-all ${
                     toolChartType === 'bar'
-                      ? 'bg-saffron/20 text-saffron border border-saffron/30'
-                      : 'text-gray-text hover:text-white-off hover:bg-white/5'
+                      ? 'bg-teal/10 text-teal border border-teal/20'
+                      : 'text-text-secondary hover:text-teal hover:bg-gray-50'
                   }`}
                 >
                   <BarChartIcon size={14} />
@@ -700,13 +696,14 @@ export default function DashboardPage() {
                       </Pie>
                       <Tooltip
                         contentStyle={{
-                          background: 'rgba(15, 32, 53, 0.9)',
-                          border: '1px solid rgba(255,255,255,0.1)',
+                          background: '#ffffff',
+                          border: '1px solid #e2e8f0',
                           borderRadius: '8px',
-                          color: '#f0f4ff',
+                          color: '#1a202c',
                           fontSize: '12px',
+                          boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
                         }}
-                        itemStyle={{ color: '#f0f4ff' }}
+                        itemStyle={{ color: '#1a202c' }}
                         formatter={(val) => [`${val}%`, 'Usage']}
                       />
                     </PieChart>
@@ -722,9 +719,9 @@ export default function DashboardPage() {
                           className="w-3 h-3 rounded-sm flex-shrink-0"
                           style={{ backgroundColor: tool.color }}
                         />
-                        <span className="text-gray-text text-sm">{tool.name}</span>
+                        <span className="text-text-secondary text-sm">{tool.name}</span>
                       </div>
-                      <span className="text-white-off text-sm font-medium">{tool.value}%</span>
+                      <span className="text-text-primary text-sm font-medium">{tool.value}%</span>
                     </div>
                   ))}
                 </div>
@@ -733,18 +730,19 @@ export default function DashboardPage() {
               <div className="h-72">
                 <ResponsiveContainer width="100%" height="100%">
                   <BarChart data={mockToolUsage} layout="vertical" margin={{ left: 10, right: 20 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(255,255,255,0.05)" horizontal={false} />
-                    <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: '#8a9ab5', fontSize: 11 }} unit="%" />
-                    <YAxis type="category" dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#8a9ab5', fontSize: 11 }} width={95} />
+                    <CartesianGrid strokeDasharray="3 3" stroke="rgba(0,0,0,0.06)" horizontal={false} />
+                    <XAxis type="number" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} unit="%" />
+                    <YAxis type="category" dataKey="name" axisLine={false} tickLine={false} tick={{ fill: '#64748b', fontSize: 11 }} width={95} />
                     <Tooltip
                       contentStyle={{
-                        background: 'rgba(15, 32, 53, 0.9)',
-                        border: '1px solid rgba(255,255,255,0.1)',
+                        background: '#ffffff',
+                        border: '1px solid #e2e8f0',
                         borderRadius: '8px',
-                        color: '#f0f4ff',
+                        color: '#1a202c',
                         fontSize: '12px',
+                        boxShadow: '0 4px 12px rgba(0,0,0,0.08)',
                       }}
-                      itemStyle={{ color: '#f0f4ff' }}
+                      itemStyle={{ color: '#1a202c' }}
                       formatter={(val) => [`${val}%`, 'Usage']}
                     />
                     <Bar dataKey="value" radius={[0, 6, 6, 0]} animationDuration={1200} animationEasing="ease-out">
@@ -762,14 +760,14 @@ export default function DashboardPage() {
 
       {/* ========== ROW 4: Recent Activity Table ========== */}
       <ScrollReveal>
-        <div className="glass-card rounded-2xl p-6">
+        <div className="dash-card rounded-2xl p-6">
           <div className="flex items-center justify-between mb-6">
-            <h2 className="font-heading font-bold text-lg text-white-off">
+            <h2 className="font-heading font-bold text-lg text-text-primary">
               Recent Queries
             </h2>
             <Link
               href="/dashboard/activity"
-              className="text-saffron text-sm font-medium hover:text-saffron-light transition-colors flex items-center gap-1"
+              className="text-teal text-sm font-medium hover:text-teal-600 transition-colors flex items-center gap-1"
             >
               View All Activity <ArrowRight size={14} />
             </Link>
@@ -779,30 +777,30 @@ export default function DashboardPage() {
           <div className="hidden md:block overflow-x-auto">
             <table className="w-full">
               <thead>
-                <tr className="border-b border-white/8">
-                  <th className="text-left text-gray-text text-xs font-medium uppercase tracking-wider pb-3 pr-4">
+                <tr className="border-b border-border-light">
+                  <th className="text-left text-text-secondary text-xs font-medium uppercase tracking-wider pb-3 pr-4">
                     Tool
                   </th>
-                  <th className="text-left text-gray-text text-xs font-medium uppercase tracking-wider pb-3 pr-4">
+                  <th className="text-left text-text-secondary text-xs font-medium uppercase tracking-wider pb-3 pr-4">
                     Query
                   </th>
-                  <th className="text-left text-gray-text text-xs font-medium uppercase tracking-wider pb-3 pr-4">
+                  <th className="text-left text-text-secondary text-xs font-medium uppercase tracking-wider pb-3 pr-4">
                     Result
                   </th>
-                  <th className="text-left text-gray-text text-xs font-medium uppercase tracking-wider pb-3 pr-4">
+                  <th className="text-left text-text-secondary text-xs font-medium uppercase tracking-wider pb-3 pr-4">
                     Confidence
                   </th>
-                  <th className="text-left text-gray-text text-xs font-medium uppercase tracking-wider pb-3 pr-4">
+                  <th className="text-left text-text-secondary text-xs font-medium uppercase tracking-wider pb-3 pr-4">
                     Date
                   </th>
-                  <th className="text-right text-gray-text text-xs font-medium uppercase tracking-wider pb-3">
+                  <th className="text-right text-text-secondary text-xs font-medium uppercase tracking-wider pb-3">
                     Action
                   </th>
                 </tr>
               </thead>
               <tbody>
                 {mockRecentQueries.map((query, index) => {
-                  const ToolIcon = toolIconMap[query.toolIcon] || Search;
+                  const toolIconSrc = toolIconMap[query.toolIcon] || '/icons/3d/hscode-search.png';
                   const confidenceColor =
                     query.confidenceLevel === 'HIGH'
                       ? 'text-green-light bg-green-light/10 border-green-light/20'
@@ -816,25 +814,25 @@ export default function DashboardPage() {
                       initial={{ opacity: 0, y: 10 }}
                       animate={{ opacity: 1, y: 0 }}
                       transition={{ delay: index * 0.05, duration: 0.3 }}
-                      className="border-b border-white/5 last:border-0 hover:bg-white/[0.02] transition-colors"
+                      className="border-b border-border-light last:border-0 hover:bg-gray-100 transition-colors"
                     >
                       <td className="py-3.5 pr-4">
                         <div className="flex items-center gap-2.5">
-                          <div className="w-7 h-7 rounded-lg bg-white/5 flex items-center justify-center">
-                            <ToolIcon size={14} className="text-gray-text" />
+                          <div className="w-7 h-7 rounded-lg bg-gray-50 flex items-center justify-center">
+                            <Image src={toolIconSrc} alt={query.tool} width={24} height={24} />
                           </div>
-                          <span className="text-white-off text-sm font-medium">
+                          <span className="text-text-primary text-sm font-medium">
                             {query.tool}
                           </span>
                         </div>
                       </td>
                       <td className="py-3.5 pr-4">
-                        <span className="text-gray-text text-sm max-w-[200px] truncate block">
+                        <span className="text-text-secondary text-sm max-w-[200px] truncate block">
                           {query.query}
                         </span>
                       </td>
                       <td className="py-3.5 pr-4">
-                        <span className="text-white-off text-sm font-mono">
+                        <span className="text-text-primary text-sm font-mono">
                           {query.result}
                         </span>
                       </td>
@@ -846,14 +844,14 @@ export default function DashboardPage() {
                             {query.confidenceLevel}
                           </span>
                         ) : (
-                          <span className="text-gray-text text-xs">--</span>
+                          <span className="text-text-secondary text-xs">--</span>
                         )}
                       </td>
                       <td className="py-3.5 pr-4">
-                        <span className="text-gray-text text-sm">{query.relativeTime}</span>
+                        <span className="text-text-secondary text-sm">{query.relativeTime}</span>
                       </td>
                       <td className="py-3.5 text-right">
-                        <button className="text-blue-light hover:text-white-off text-sm font-medium flex items-center gap-1 ml-auto transition-colors">
+                        <button className="text-blue-light hover:text-teal text-sm font-medium flex items-center gap-1 ml-auto transition-colors">
                           <Eye size={14} /> View
                         </button>
                       </td>
@@ -867,7 +865,7 @@ export default function DashboardPage() {
           {/* Mobile Card List */}
           <div className="md:hidden space-y-3">
             {mockRecentQueries.map((query, index) => {
-              const ToolIcon = toolIconMap[query.toolIcon] || Search;
+              const toolIconSrc = toolIconMap[query.toolIcon] || '/icons/3d/hscode-search.png';
               const confidenceColor =
                 query.confidenceLevel === 'HIGH'
                   ? 'text-green-light bg-green-light/10 border-green-light/20'
@@ -881,25 +879,25 @@ export default function DashboardPage() {
                   initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: index * 0.08, duration: 0.4 }}
-                  className="bg-white/[0.03] rounded-xl p-4 border border-white/5"
+                  className="bg-gray-50 rounded-xl p-4 border border-border-light"
                 >
                   <div className="flex items-center justify-between mb-3">
                     <div className="flex items-center gap-2">
-                      <div className="w-7 h-7 rounded-lg bg-white/5 flex items-center justify-center">
-                        <ToolIcon size={14} className="text-gray-text" />
+                      <div className="w-7 h-7 rounded-lg bg-gray-50 flex items-center justify-center">
+                        <Image src={toolIconSrc} alt={query.tool} width={24} height={24} />
                       </div>
-                      <span className="text-white-off text-sm font-medium">
+                      <span className="text-text-primary text-sm font-medium">
                         {query.tool}
                       </span>
                     </div>
-                    <span className="text-gray-text text-xs">{query.relativeTime}</span>
+                    <span className="text-text-secondary text-xs">{query.relativeTime}</span>
                   </div>
 
-                  <p className="text-gray-text text-sm mb-2">{query.query}</p>
+                  <p className="text-text-secondary text-sm mb-2">{query.query}</p>
 
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-3">
-                      <span className="text-white-off text-sm font-mono">{query.result}</span>
+                      <span className="text-text-primary text-sm font-mono">{query.result}</span>
                       {query.confidence > 0 && (
                         <span
                           className={`inline-flex items-center px-2 py-0.5 rounded-full text-xs font-medium border ${confidenceColor}`}
@@ -924,14 +922,14 @@ export default function DashboardPage() {
         <StaggerContainer className="grid grid-cols-1 md:grid-cols-3 gap-4" staggerDelay={0.1}>
           {/* Classify a Product */}
           <StaggerItem>
-            <div className="glass-card rounded-2xl p-6 h-full">
+            <div className="dash-card rounded-2xl p-6 h-full">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-xl bg-blue-light/10 flex items-center justify-center">
                   <Search size={20} className="text-blue-light" />
                 </div>
-                <h3 className="font-heading font-bold text-white-off">Classify a Product</h3>
+                <h3 className="font-heading font-bold text-text-primary">Classify a Product</h3>
               </div>
-              <p className="text-gray-text text-sm mb-4">
+              <p className="text-text-secondary text-sm mb-4">
                 Enter a product description to find the correct ITC-HS code instantly.
               </p>
               <div className="flex gap-2">
@@ -940,7 +938,7 @@ export default function DashboardPage() {
                   value={classifyInput}
                   onChange={(e) => setClassifyInput(e.target.value)}
                   placeholder="e.g., Cotton t-shirts"
-                  className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-light/40 input-glow transition-all"
+                  className="flex-1 bg-gray-50 border border-border-light rounded-lg px-3 py-2 text-sm text-text-primary placeholder:text-gray-400 focus:outline-none focus:border-blue-light/40 input-glow transition-all"
                 />
                 <Link
                   href={`/tools/hs-code${classifyInput ? `?q=${encodeURIComponent(classifyInput)}` : ''}`}
@@ -954,14 +952,14 @@ export default function DashboardPage() {
 
           {/* Calculate Duty */}
           <StaggerItem>
-            <div className="glass-card rounded-2xl p-6 h-full">
+            <div className="dash-card rounded-2xl p-6 h-full">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-xl bg-saffron/10 flex items-center justify-center">
                   <Calculator size={20} className="text-saffron" />
                 </div>
-                <h3 className="font-heading font-bold text-white-off">Calculate Duty</h3>
+                <h3 className="font-heading font-bold text-text-primary">Calculate Duty</h3>
               </div>
-              <p className="text-gray-text text-sm mb-4">
+              <p className="text-text-secondary text-sm mb-4">
                 Enter an HS code to calculate customs duties, IGST, and total landed cost.
               </p>
               <div className="flex gap-2">
@@ -970,7 +968,7 @@ export default function DashboardPage() {
                   value={dutyInput}
                   onChange={(e) => setDutyInput(e.target.value)}
                   placeholder="e.g., 8517.12"
-                  className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-saffron/40 input-glow transition-all"
+                  className="flex-1 bg-gray-50 border border-border-light rounded-lg px-3 py-2 text-sm text-text-primary placeholder:text-gray-400 focus:outline-none focus:border-saffron/40 input-glow transition-all"
                 />
                 <Link
                   href={`/tools/duty-calculator${dutyInput ? `?hs=${encodeURIComponent(dutyInput)}` : ''}`}
@@ -984,14 +982,14 @@ export default function DashboardPage() {
 
           {/* Ask TradeGuide */}
           <StaggerItem>
-            <div className="glass-card rounded-2xl p-6 h-full">
+            <div className="dash-card rounded-2xl p-6 h-full">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-xl bg-green-light/10 flex items-center justify-center">
                   <MessageCircle size={20} className="text-green-light" />
                 </div>
-                <h3 className="font-heading font-bold text-white-off">Ask TradeGuide</h3>
+                <h3 className="font-heading font-bold text-text-primary">Ask TradeGuide</h3>
               </div>
-              <p className="text-gray-text text-sm mb-4">
+              <p className="text-text-secondary text-sm mb-4">
                 Ask anything about Indian trade - procedures, regulations, documentation, and more.
               </p>
               <div className="flex gap-2">
@@ -1000,7 +998,7 @@ export default function DashboardPage() {
                   value={guideInput}
                   onChange={(e) => setGuideInput(e.target.value)}
                   placeholder="e.g., How to export spices?"
-                  className="flex-1 bg-white/5 border border-white/10 rounded-lg px-3 py-2 text-sm text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-green-light/40 input-glow transition-all"
+                  className="flex-1 bg-gray-50 border border-border-light rounded-lg px-3 py-2 text-sm text-text-primary placeholder:text-gray-400 focus:outline-none focus:border-green-light/40 input-glow transition-all"
                 />
                 <Link
                   href={`/tradeguide${guideInput ? `?q=${encodeURIComponent(guideInput)}` : ''}`}
@@ -1017,12 +1015,11 @@ export default function DashboardPage() {
       {/* ========== ROW 6: Trade Alerts ========== */}
       <ScrollReveal>
         <div className="space-y-4">
-          <h2 className="font-heading font-bold text-lg text-white-off">Trade Alerts</h2>
+          <h2 className="font-heading font-bold text-lg text-text-primary">Trade Alerts</h2>
 
           <AnimatePresence mode="popLayout">
             {visibleAlerts.map((alert, index) => {
               const config = alertTypeConfig[alert.type];
-              const AlertIcon = config.Icon;
 
               return (
                 <motion.div
@@ -1032,26 +1029,26 @@ export default function DashboardPage() {
                   exit={{ opacity: 0, x: -100, height: 0, marginBottom: 0, paddingTop: 0, paddingBottom: 0 }}
                   transition={{ duration: 0.3, delay: index * 0.05 }}
                   layout
-                  className={`glass-card rounded-xl p-4 md:p-5 border ${config.border} ${config.bg} relative overflow-hidden`}
+                  className={`dash-card rounded-xl p-4 md:p-5 border ${config.border} ${config.bg} relative overflow-hidden`}
                 >
                   <div className="flex items-start gap-3">
                     <div className="flex-shrink-0 mt-0.5">
-                      <AlertIcon size={18} className={config.iconColor} />
+                      <Image src={config.iconSrc} alt={alert.type} width={24} height={24} className="drop-shadow-sm" />
                     </div>
                     <div className="flex-1 min-w-0">
                       <h3 className={`font-medium text-sm ${config.titleColor}`}>
                         {alert.title}
                       </h3>
-                      <p className="text-gray-text text-sm mt-1 leading-relaxed">
+                      <p className="text-text-secondary text-sm mt-1 leading-relaxed">
                         {alert.description}
                       </p>
-                      <p className="text-gray-text/60 text-xs mt-2">{alert.date}</p>
+                      <p className="text-gray-400 text-xs mt-2">{alert.date}</p>
                     </div>
                     <button
                       onClick={() =>
                         setDismissedAlerts((prev) => [...prev, alert.id])
                       }
-                      className="text-gray-text hover:text-white-off p-1 rounded-lg hover:bg-white/5 transition-colors flex-shrink-0"
+                      className="text-text-secondary hover:text-teal p-1 rounded-lg hover:bg-gray-50 transition-colors flex-shrink-0"
                       aria-label="Dismiss alert"
                     >
                       <X size={16} />
@@ -1066,9 +1063,9 @@ export default function DashboardPage() {
             <motion.div
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
-              className="glass-card rounded-xl p-6 text-center"
+              className="dash-card rounded-xl p-6 text-center"
             >
-              <p className="text-gray-text text-sm">No active trade alerts. You are all caught up!</p>
+              <p className="text-text-secondary text-sm">No active trade alerts. You are all caught up!</p>
             </motion.div>
           )}
         </div>

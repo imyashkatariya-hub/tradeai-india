@@ -4,12 +4,13 @@ import PublicPageLayout from '@/components/PublicPageLayout';
 import { Globe, Users, Zap, Shield, Target, Heart, ArrowRight, CheckCircle, Calendar } from 'lucide-react';
 import { FadeIn, StaggerContainer, StaggerItem, HoverScale, ScrollReveal } from '@/components/motion';
 import Link from 'next/link';
+import Image from 'next/image';
 
 const values = [
-  { icon: Target, title: 'Mission-Driven', desc: 'Empowering every Indian trader with AI tools that were previously only available to large corporations.' },
-  { icon: Zap, title: 'Innovation First', desc: 'We leverage cutting-edge AI to simplify complex trade regulations and compliance requirements.' },
-  { icon: Shield, title: 'Trust & Transparency', desc: 'Every AI result comes with confidence scores, data sources, and timestamps. No black boxes.' },
-  { icon: Heart, title: 'Made for India', desc: 'Built with Hindi & English support, INR pricing, and deep understanding of Indian trade regulations.' },
+  { iconSrc: '/icons/3d/about-mission.png', title: 'Mission-Driven', desc: 'Empowering every Indian trader with AI tools that were previously only available to large corporations.' },
+  { iconSrc: '/icons/3d/ai-chip.png', title: 'Innovation First', desc: 'We leverage cutting-edge AI to simplify complex trade regulations and compliance requirements.' },
+  { iconSrc: '/icons/3d/compliance-shield.png', title: 'Trust & Transparency', desc: 'Every AI result comes with confidence scores, data sources, and timestamps. No black boxes.' },
+  { iconSrc: '/icons/3d/about-community.png', title: 'Made for India', desc: 'Built with Hindi & English support, INR pricing, and deep understanding of Indian trade regulations.' },
 ];
 
 const team = [
@@ -27,9 +28,9 @@ const timeline = [
 ];
 
 const poweredBy = [
-  { icon: Zap, name: 'Claude AI', role: 'AI Engine', desc: 'Advanced language models trained on trade regulations, customs data, and compliance frameworks.' },
-  { icon: Globe, name: 'Government Data', role: 'CBIC, DGFT, RBI', desc: 'Real-time data from Indian government sources ensures accuracy and up-to-date compliance.' },
-  { icon: Users, name: 'Trade Community', role: '8,000+ Traders', desc: 'A growing community of exporters, importers, and CHAs sharing knowledge and opportunities.' },
+  { iconSrc: '/icons/3d/ai-chip.png', name: 'Claude AI', role: 'AI Engine', desc: 'Advanced language models trained on trade regulations, customs data, and compliance frameworks.' },
+  { iconSrc: '/icons/3d/fta-globe.png', name: 'Government Data', role: 'CBIC, DGFT, RBI', desc: 'Real-time data from Indian government sources ensures accuracy and up-to-date compliance.' },
+  { iconSrc: '/icons/3d/about-team.png', name: 'Trade Community', role: '8,000+ Traders', desc: 'A growing community of exporters, importers, and CHAs sharing knowledge and opportunities.' },
 ];
 
 export default function AboutPage() {
@@ -38,10 +39,10 @@ export default function AboutPage() {
       <div className="max-w-5xl mx-auto px-6 pb-20">
         {/* Story */}
         <FadeIn>
-          <div className="glass-card rounded-2xl p-8 md:p-10 mb-12">
+          <div className="bg-white border border-border-light rounded-2xl shadow-sm rounded-2xl p-8 md:p-10 mb-12">
             <span className="text-saffron text-sm font-semibold tracking-wider uppercase">Our Story</span>
-            <h2 className="font-heading text-2xl font-bold text-white-off mt-2 mb-4">Built by Traders, for Traders</h2>
-            <div className="space-y-4 text-gray-text leading-relaxed text-sm md:text-base">
+            <h2 className="font-heading text-2xl font-bold text-text-primary mt-2 mb-4">Built by Traders, for Traders</h2>
+            <div className="space-y-4 text-text-secondary leading-relaxed text-sm md:text-base">
               <p>
                 India is one of the world&apos;s largest trading nations, yet millions of small and medium businesses struggle with
                 the complexities of international trade. Wrong HS codes lead to stuck shipments. Manual duty calculations cause
@@ -58,18 +59,18 @@ export default function AboutPage() {
 
         {/* Values */}
         <FadeIn className="text-center mb-8">
-          <h2 className="font-heading text-3xl font-extrabold text-white-off">Our Values</h2>
+          <h2 className="font-heading text-3xl font-extrabold text-text-primary">Our Values</h2>
         </FadeIn>
         <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 gap-5 mb-16" staggerDelay={0.1}>
           {values.map((v) => (
             <StaggerItem key={v.title}>
               <HoverScale>
-                <div className="glass-card rounded-2xl p-6 h-full">
+                <div className="bg-white border border-border-light rounded-2xl shadow-sm rounded-2xl p-6 h-full">
                   <div className="w-10 h-10 rounded-xl bg-saffron/10 border border-saffron/20 flex items-center justify-center mb-4">
-                    <v.icon size={20} className="text-saffron" />
+                    <Image src={v.iconSrc} alt={v.title} width={40} height={40} className="object-contain" />
                   </div>
-                  <h3 className="font-heading font-bold text-lg text-white-off mb-2">{v.title}</h3>
-                  <p className="text-gray-text text-sm leading-relaxed">{v.desc}</p>
+                  <h3 className="font-heading font-bold text-lg text-text-primary mb-2">{v.title}</h3>
+                  <p className="text-text-secondary text-sm leading-relaxed">{v.desc}</p>
                 </div>
               </HoverScale>
             </StaggerItem>
@@ -78,19 +79,19 @@ export default function AboutPage() {
 
         {/* Team */}
         <FadeIn className="text-center mb-8">
-          <h2 className="font-heading text-3xl font-extrabold text-white-off">Meet the Team</h2>
-          <p className="text-gray-text mt-3">The people behind TradeAI India.</p>
+          <h2 className="font-heading text-3xl font-extrabold text-text-primary">Meet the Team</h2>
+          <p className="text-text-secondary mt-3">The people behind TradeAI India.</p>
         </FadeIn>
         <StaggerContainer className="grid grid-cols-2 md:grid-cols-4 gap-5 mb-16" staggerDelay={0.1}>
           {team.map((member) => (
             <StaggerItem key={member.name}>
-              <div className="glass-card rounded-xl p-5 text-center h-full">
+              <div className="bg-white border border-border-light rounded-2xl shadow-sm rounded-xl p-5 text-center h-full">
                 <div className="w-16 h-16 rounded-full bg-gradient-to-br from-saffron to-saffron-light flex items-center justify-center mx-auto mb-3 text-white font-bold text-lg">
                   {member.initials}
                 </div>
-                <h3 className="font-heading font-bold text-white-off text-sm">{member.name}</h3>
+                <h3 className="font-heading font-bold text-text-primary text-sm">{member.name}</h3>
                 <p className="text-saffron text-xs font-medium mb-2">{member.role}</p>
-                <p className="text-gray-text text-xs leading-relaxed">{member.bio}</p>
+                <p className="text-text-secondary text-xs leading-relaxed">{member.bio}</p>
               </div>
             </StaggerItem>
           ))}
@@ -98,10 +99,10 @@ export default function AboutPage() {
 
         {/* Timeline */}
         <FadeIn className="text-center mb-8">
-          <h2 className="font-heading text-3xl font-extrabold text-white-off">Our Journey</h2>
+          <h2 className="font-heading text-3xl font-extrabold text-text-primary">Our Journey</h2>
         </FadeIn>
         <div className="relative mb-16">
-          <div className="absolute left-6 md:left-1/2 top-0 bottom-0 w-px bg-white/10" />
+          <div className="absolute left-6 md:left-1/2 top-0 bottom-0 w-px bg-gray-100" />
           <div className="space-y-8">
             {timeline.map((item, i) => (
               <ScrollReveal key={item.year} delay={i * 0.1}>
@@ -112,8 +113,8 @@ export default function AboutPage() {
                   </div>
                   <div className="flex-1">
                     <span className="text-saffron text-xs font-bold">{item.year}</span>
-                    <h3 className="font-heading font-bold text-white-off mt-1">{item.title}</h3>
-                    <p className="text-gray-text text-sm mt-1">{item.desc}</p>
+                    <h3 className="font-heading font-bold text-text-primary mt-1">{item.title}</h3>
+                    <p className="text-text-secondary text-sm mt-1">{item.desc}</p>
                   </div>
                 </div>
               </ScrollReveal>
@@ -123,17 +124,17 @@ export default function AboutPage() {
 
         {/* Powered By */}
         <FadeIn className="mb-12">
-          <div className="glass-card rounded-2xl p-8 md:p-10">
-            <h2 className="font-heading text-2xl font-bold text-white-off mb-6 text-center">What Powers TradeAI</h2>
+          <div className="bg-white border border-border-light rounded-2xl shadow-sm rounded-2xl p-8 md:p-10">
+            <h2 className="font-heading text-2xl font-bold text-text-primary mb-6 text-center">What Powers TradeAI</h2>
             <div className="grid md:grid-cols-3 gap-6">
               {poweredBy.map((item) => (
                 <div key={item.name} className="text-center">
                   <div className="w-14 h-14 rounded-2xl bg-blue-brand/10 border border-blue-brand/20 flex items-center justify-center mx-auto mb-3">
-                    <item.icon size={24} className="text-blue-light" />
+                    <Image src={item.iconSrc} alt={item.name} width={40} height={40} className="object-contain" />
                   </div>
-                  <h3 className="font-heading font-bold text-white-off mb-1">{item.name}</h3>
+                  <h3 className="font-heading font-bold text-text-primary mb-1">{item.name}</h3>
                   <p className="text-saffron text-xs font-medium mb-2">{item.role}</p>
-                  <p className="text-gray-text text-sm">{item.desc}</p>
+                  <p className="text-text-secondary text-sm">{item.desc}</p>
                 </div>
               ))}
             </div>
@@ -142,7 +143,7 @@ export default function AboutPage() {
 
         {/* Stats */}
         <ScrollReveal>
-          <div className="glass-card rounded-2xl p-8 mb-12">
+          <div className="bg-white border border-border-light rounded-2xl shadow-sm rounded-2xl p-8 mb-12">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 text-center">
               {[
                 { num: '8,000+', label: 'Indian Traders' },
@@ -152,7 +153,7 @@ export default function AboutPage() {
               ].map(s => (
                 <div key={s.label}>
                   <span className="font-heading text-3xl font-extrabold text-saffron block">{s.num}</span>
-                  <span className="text-gray-text text-sm mt-1 block">{s.label}</span>
+                  <span className="text-text-secondary text-sm mt-1 block">{s.label}</span>
                 </div>
               ))}
             </div>
@@ -164,7 +165,7 @@ export default function AboutPage() {
           <Link href="/register" className="inline-flex items-center justify-center gap-2 bg-saffron hover:bg-saffron-light text-white px-8 py-3.5 rounded-xl font-semibold transition-all btn-glow">
             Start Trading Smarter <ArrowRight size={18} />
           </Link>
-          <Link href="/careers" className="inline-flex items-center justify-center gap-2 bg-white/6 text-white-off px-8 py-3.5 rounded-xl font-medium border border-white/15 hover:bg-white/10 transition-all">
+          <Link href="/careers" className="inline-flex items-center justify-center gap-2 bg-gray-50 text-text-primary px-8 py-3.5 rounded-xl font-medium border border-border-light hover:bg-gray-100 transition-all">
             Join Our Team <ArrowRight size={18} />
           </Link>
         </div>

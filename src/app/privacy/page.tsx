@@ -5,10 +5,10 @@ import PublicPageLayout from '@/components/PublicPageLayout';
 export default function PrivacyPage() {
   return (
     <PublicPageLayout title="Privacy Policy" subtitle="Last updated: March 1, 2025">
-      <div className="glass-card rounded-2xl p-8 md:p-10 space-y-8">
+      <div className="bg-white border border-border-light rounded-2xl shadow-sm rounded-2xl p-8 md:p-10 space-y-8">
         <section>
-          <h2 className="font-heading text-xl font-bold text-white-off mb-3">1. Introduction</h2>
-          <p className="text-gray-text text-sm leading-relaxed">
+          <h2 className="font-heading text-xl font-bold text-text-primary mb-3">1. Introduction</h2>
+          <p className="text-text-secondary text-sm leading-relaxed">
             TradeAI India (&quot;we&quot;, &quot;our&quot;, &quot;us&quot;) is committed to protecting your privacy. This Privacy Policy
             explains how we collect, use, disclose, and safeguard your information when you use our platform.
             We comply with the Information Technology Act, 2000 and the Digital Personal Data Protection Act, 2023 (DPDPA).
@@ -16,10 +16,10 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-heading text-xl font-bold text-white-off mb-3">2. Information We Collect</h2>
-          <div className="text-gray-text text-sm leading-relaxed space-y-3">
+          <h2 className="font-heading text-xl font-bold text-text-primary mb-3">2. Information We Collect</h2>
+          <div className="text-text-secondary text-sm leading-relaxed space-y-3">
             <div>
-              <h3 className="text-white-off font-semibold mb-1">Personal Information:</h3>
+              <h3 className="text-text-primary font-semibold mb-1">Personal Information:</h3>
               <ul className="list-disc list-inside space-y-1 pl-2">
                 <li>Name, email address, and phone number</li>
                 <li>Company name and business details</li>
@@ -28,7 +28,7 @@ export default function PrivacyPage() {
               </ul>
             </div>
             <div>
-              <h3 className="text-white-off font-semibold mb-1">Usage Information:</h3>
+              <h3 className="text-text-primary font-semibold mb-1">Usage Information:</h3>
               <ul className="list-disc list-inside space-y-1 pl-2">
                 <li>AI tool queries and results</li>
                 <li>Platform usage patterns and preferences</li>
@@ -40,8 +40,8 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-heading text-xl font-bold text-white-off mb-3">3. How We Use Your Information</h2>
-          <div className="text-gray-text text-sm leading-relaxed space-y-2">
+          <h2 className="font-heading text-xl font-bold text-text-primary mb-3">3. How We Use Your Information</h2>
+          <div className="text-text-secondary text-sm leading-relaxed space-y-2">
             <p>We use collected information to:</p>
             <ul className="list-disc list-inside space-y-1 pl-2">
               <li>Provide, maintain, and improve our AI trade tools</li>
@@ -57,8 +57,8 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-heading text-xl font-bold text-white-off mb-3">4. Data Storage & Security</h2>
-          <div className="text-gray-text text-sm leading-relaxed space-y-2">
+          <h2 className="font-heading text-xl font-bold text-text-primary mb-3">4. Data Storage & Security</h2>
+          <div className="text-text-secondary text-sm leading-relaxed space-y-2">
             <p>We implement industry-standard security measures including:</p>
             <ul className="list-disc list-inside space-y-1 pl-2">
               <li>End-to-end encryption for data in transit (TLS 1.3)</li>
@@ -72,21 +72,21 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-heading text-xl font-bold text-white-off mb-3">5. Data Sharing & Disclosure</h2>
-          <div className="text-gray-text text-sm leading-relaxed space-y-2">
+          <h2 className="font-heading text-xl font-bold text-text-primary mb-3">5. Data Sharing & Disclosure</h2>
+          <div className="text-text-secondary text-sm leading-relaxed space-y-2">
             <p>We do not sell your personal information. We may share data with:</p>
             <ul className="list-disc list-inside space-y-1 pl-2">
-              <li><strong className="text-white-off">Service Providers:</strong> Payment processors (Razorpay), cloud hosting, analytics</li>
-              <li><strong className="text-white-off">AI Partners:</strong> Anthropic (for AI processing — your data is not used to train their models)</li>
-              <li><strong className="text-white-off">Legal Requirements:</strong> When required by law, court order, or government authority</li>
-              <li><strong className="text-white-off">Marketplace:</strong> Your business name and KYC status are visible on marketplace listings you create</li>
+              <li><strong className="text-text-primary">Service Providers:</strong> Payment processors (Razorpay), cloud hosting, analytics</li>
+              <li><strong className="text-text-primary">AI Partners:</strong> Anthropic (for AI processing — your data is not used to train their models)</li>
+              <li><strong className="text-text-primary">Legal Requirements:</strong> When required by law, court order, or government authority</li>
+              <li><strong className="text-text-primary">Marketplace:</strong> Your business name and KYC status are visible on marketplace listings you create</li>
             </ul>
           </div>
         </section>
 
         <section>
-          <h2 className="font-heading text-xl font-bold text-white-off mb-3">6. Your Rights (Under DPDPA)</h2>
-          <div className="text-gray-text text-sm leading-relaxed space-y-2">
+          <h2 className="font-heading text-xl font-bold text-text-primary mb-3">6. Your Rights (Under DPDPA)</h2>
+          <div className="text-text-secondary text-sm leading-relaxed space-y-2">
             <p>As a data principal, you have the right to:</p>
             <ul className="list-disc list-inside space-y-1 pl-2">
               <li>Access your personal data held by us</li>
@@ -100,8 +100,8 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-heading text-xl font-bold text-white-off mb-3">7. Cookies & Tracking</h2>
-          <p className="text-gray-text text-sm leading-relaxed">
+          <h2 className="font-heading text-xl font-bold text-text-primary mb-3">7. Cookies & Tracking</h2>
+          <p className="text-text-secondary text-sm leading-relaxed">
             We use essential cookies for authentication and session management. Analytics cookies (optional) help us
             understand platform usage. You can control cookie preferences through your browser settings. We do not use
             third-party advertising cookies.
@@ -109,8 +109,8 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-heading text-xl font-bold text-white-off mb-3">8. Data Retention</h2>
-          <p className="text-gray-text text-sm leading-relaxed">
+          <h2 className="font-heading text-xl font-bold text-text-primary mb-3">8. Data Retention</h2>
+          <p className="text-text-secondary text-sm leading-relaxed">
             We retain your personal data for as long as your account is active or as needed to provide services.
             Query logs are retained for 12 months for service improvement. After account deletion, personal data
             is removed within 90 days, except where retention is required by law (e.g., financial records under
@@ -119,8 +119,8 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-heading text-xl font-bold text-white-off mb-3">9. Children&apos;s Privacy</h2>
-          <p className="text-gray-text text-sm leading-relaxed">
+          <h2 className="font-heading text-xl font-bold text-text-primary mb-3">9. Children&apos;s Privacy</h2>
+          <p className="text-text-secondary text-sm leading-relaxed">
             TradeAI India is not intended for use by individuals under the age of 18. We do not knowingly collect
             personal information from children. If you believe a child has provided us with personal data, please
             contact us immediately.
@@ -128,15 +128,15 @@ export default function PrivacyPage() {
         </section>
 
         <section>
-          <h2 className="font-heading text-xl font-bold text-white-off mb-3">10. Changes to This Policy</h2>
-          <p className="text-gray-text text-sm leading-relaxed">
+          <h2 className="font-heading text-xl font-bold text-text-primary mb-3">10. Changes to This Policy</h2>
+          <p className="text-text-secondary text-sm leading-relaxed">
             We may update this Privacy Policy periodically. We will notify you of material changes via email or
             platform notification. The &quot;Last Updated&quot; date at the top indicates the latest revision.
           </p>
         </section>
 
-        <section className="pt-4 border-t border-white/8">
-          <p className="text-gray-text text-sm">
+        <section className="pt-4 border-t border-border-light">
+          <p className="text-text-secondary text-sm">
             For privacy-related inquiries, contact our Data Protection Officer at <span className="text-saffron">privacy@tradeai.in</span>
           </p>
         </section>

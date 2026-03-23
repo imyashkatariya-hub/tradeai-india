@@ -63,13 +63,13 @@ export default function FAQPage() {
         {/* Search */}
         <FadeIn>
           <div className="relative mb-8">
-            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-text" />
+            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary" />
             <input
               type="text"
               placeholder="Search questions..."
               value={search}
               onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-11 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-white-off placeholder:text-gray-text/50 focus:border-blue-brand/50 focus:outline-none transition-colors text-sm"
+              className="w-full pl-11 pr-4 py-3 bg-gray-50 border border-border-light rounded-xl text-text-primary placeholder:text-text-secondary/50 focus:border-blue-brand/50 focus:outline-none transition-colors text-sm"
             />
           </div>
         </FadeIn>
@@ -84,7 +84,7 @@ export default function FAQPage() {
                 className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
                   activeCategory === cat
                     ? 'bg-saffron/15 text-saffron border border-saffron/30'
-                    : 'bg-white/5 text-gray-text border border-white/8 hover:bg-white/10'
+                    : 'bg-gray-50 text-text-secondary border border-border-light hover:bg-gray-100'
                 }`}
               >
                 {cat}
@@ -108,16 +108,16 @@ export default function FAQPage() {
         </div>
 
         {filteredFaqs.length === 0 && (
-          <div className="text-center py-12 text-gray-text">
+          <div className="text-center py-12 text-text-secondary">
             <p>No questions match your search. Try different keywords.</p>
           </div>
         )}
 
         {/* CTA */}
         <ScrollReveal delay={0.2}>
-          <div className="mt-16 text-center glass-card rounded-2xl p-8">
-            <h3 className="font-heading text-xl font-bold text-white-off mb-2">Still have questions?</h3>
-            <p className="text-gray-text text-sm mb-6">Our team is here to help. Reach out and we&apos;ll respond within 24 hours.</p>
+          <div className="mt-16 text-center bg-white border border-border-light rounded-2xl shadow-sm rounded-2xl p-8">
+            <h3 className="font-heading text-xl font-bold text-text-primary mb-2">Still have questions?</h3>
+            <p className="text-text-secondary text-sm mb-6">Our team is here to help. Reach out and we&apos;ll respond within 24 hours.</p>
             <Link href="/contact" className="inline-flex items-center gap-2 bg-saffron hover:bg-saffron-light text-white px-6 py-3 rounded-xl font-semibold transition-all btn-glow">
               Contact Us <ArrowRight size={16} />
             </Link>

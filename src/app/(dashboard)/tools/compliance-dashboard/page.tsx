@@ -1,7 +1,7 @@
 'use client';
 
 import ToolPage from '@/components/tools/ToolPage';
-import { ShieldCheck } from 'lucide-react';
+import Image from 'next/image';
 
 export default function ComplianceDashboardPage() {
   return (
@@ -9,7 +9,7 @@ export default function ComplianceDashboardPage() {
       toolId="compliance-dashboard"
       title="Compliance Dashboard"
       description="AI-powered compliance health score, deadline calendar, regulatory impact analyzer & audit trail for expert traders"
-      icon={<ShieldCheck size={22} className="text-white" />}
+      icon={<Image src="/icons/3d/compliance-monitor.png" alt="Compliance" width={44} height={44} className="object-contain" />}
       fields={[
         {
           name: 'check_type',

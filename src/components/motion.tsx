@@ -324,12 +324,12 @@ export function Accordion({
   onToggle: () => void;
 }) {
   return (
-    <div className="border border-white/8 rounded-xl overflow-hidden">
+    <div className="border border-border-light rounded-xl overflow-hidden">
       <button
         onClick={onToggle}
         className="w-full flex items-center justify-between px-5 py-4 text-left hover:bg-white/3 transition-colors"
       >
-        <span className="font-medium text-white-off pr-4">{question}</span>
+        <span className="font-medium text-text-primary pr-4">{question}</span>
         <motion.span
           animate={{ rotate: isOpen ? 45 : 0 }}
           transition={{ duration: 0.2 }}
@@ -346,7 +346,7 @@ export function Accordion({
             exit={{ height: 0, opacity: 0 }}
             transition={{ duration: 0.3, ease: [0.22, 0.61, 0.36, 1] }}
           >
-            <div className="px-5 pb-4 text-gray-text text-sm leading-relaxed">
+            <div className="px-5 pb-4 text-text-secondary text-sm leading-relaxed">
               {answer}
             </div>
           </motion.div>

@@ -1,7 +1,7 @@
 'use client';
 
 import ToolPage from '@/components/tools/ToolPage';
-import { Building2 } from 'lucide-react';
+import Image from 'next/image';
 
 export default function IcegateDgftPage() {
   return (
@@ -9,7 +9,7 @@ export default function IcegateDgftPage() {
       toolId="icegate-dgft"
       title="ICEGATE & DGFT Hub"
       description="Shipping bill tracking, IEC dashboard, duty drawback claims, DGFT licenses & latest government notifications — all in one place"
-      icon={<Building2 size={22} className="text-white" />}
+      icon={<Image src="/icons/3d/iec-card.png" alt="ICEGATE" width={44} height={44} className="object-contain" />}
       fields={[
         {
           name: 'query_type',

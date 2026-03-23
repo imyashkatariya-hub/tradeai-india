@@ -190,11 +190,11 @@ export default function ExporterRegisterPage() {
   };
 
   const inputClass =
-    'w-full bg-navy border border-white/10 rounded-xl px-4 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-saffron/50 transition-colors';
-  const labelClass = 'text-white-off text-sm font-medium block mb-1.5';
+    'w-full bg-gray-50 border border-border-light rounded-xl px-4 py-3 text-text-primary placeholder:text-text-secondary/50 focus:outline-none focus:border-saffron/50 transition-colors';
+  const labelClass = 'text-text-primary text-sm font-medium block mb-1.5';
 
   return (
-    <div className="min-h-screen bg-navy">
+    <div className="min-h-screen bg-content-bg">
       {/* Grid background */}
       <div
         className="fixed inset-0 pointer-events-none"
@@ -208,7 +208,7 @@ export default function ExporterRegisterPage() {
       <div className="relative z-10 max-w-7xl mx-auto px-6 py-8 lg:py-12">
         <Link
           href="/"
-          className="inline-flex items-center gap-2 text-gray-text hover:text-white-off text-sm mb-8 transition-colors"
+          className="inline-flex items-center gap-2 text-text-secondary hover:text-teal text-sm mb-8 transition-colors"
         >
           <ArrowLeft size={16} /> Back to home
         </Link>
@@ -216,14 +216,14 @@ export default function ExporterRegisterPage() {
         <div className="flex flex-col lg:flex-row gap-8 lg:gap-12">
           {/* LEFT SIDE — Registration Form */}
           <div className="flex-1 max-w-2xl">
-            <div className="bg-navy-light border border-white/8 rounded-2xl p-6 sm:p-8">
+            <div className="bg-white border border-border-light rounded-2xl p-6 sm:p-8 shadow-sm">
               <div className="mb-2">
                 <LogoFull />
               </div>
-              <h1 className="text-white-off text-2xl font-bold mt-4 mb-1">
+              <h1 className="text-text-primary text-2xl font-bold mt-4 mb-1">
                 Register as Indian Exporter
               </h1>
-              <p className="text-gray-text text-sm mb-6">
+              <p className="text-text-secondary text-sm mb-6">
                 Get verified, list products, and connect with global buyers
               </p>
 
@@ -241,14 +241,14 @@ export default function ExporterRegisterPage() {
                           ? 'bg-saffron text-white'
                           : s < step
                           ? 'bg-saffron/20 text-saffron cursor-pointer'
-                          : 'bg-white/5 text-gray-text'
+                          : 'bg-gray-50 text-text-secondary'
                       }`}
                     >
                       {s < step ? <CheckCircle size={16} /> : s}
                     </button>
                     <span
                       className={`text-xs hidden sm:inline ${
-                        s === step ? 'text-white-off font-medium' : 'text-gray-text'
+                        s === step ? 'text-text-primary font-medium' : 'text-text-secondary'
                       }`}
                     >
                       {s === 1
@@ -260,7 +260,7 @@ export default function ExporterRegisterPage() {
                     {s < 3 && (
                       <div
                         className={`w-8 sm:w-12 h-px ${
-                          s < step ? 'bg-saffron/40' : 'bg-white/10'
+                          s < step ? 'bg-saffron/40' : 'bg-border-light'
                         }`}
                       />
                     )}
@@ -321,10 +321,10 @@ export default function ExporterRegisterPage() {
                     <div>
                       <label className={labelClass}>
                         Mobile Number{' '}
-                        <span className="text-gray-text font-normal">(optional)</span>
+                        <span className="text-text-secondary font-normal">(optional)</span>
                       </label>
                       <div className="flex gap-2">
-                        <span className="flex items-center justify-center bg-navy border border-white/10 rounded-xl px-3 text-gray-text text-sm">
+                        <span className="flex items-center justify-center bg-gray-50 border border-border-light rounded-xl px-3 text-text-secondary text-sm">
                           +91
                         </span>
                         <input
@@ -371,7 +371,7 @@ export default function ExporterRegisterPage() {
                     <div>
                       <label className={labelClass}>
                         Company Website{' '}
-                        <span className="text-gray-text font-normal">(optional)</span>
+                        <span className="text-text-secondary font-normal">(optional)</span>
                       </label>
                       <input
                         name="companyWebsite"
@@ -408,7 +408,7 @@ export default function ExporterRegisterPage() {
                           value={formData.state}
                           onChange={handleChange}
                           className={`${inputClass} ${
-                            !formData.state ? 'text-gray-text/50' : ''
+                            !formData.state ? 'text-text-secondary/50' : ''
                           }`}
                           required
                         >
@@ -427,7 +427,7 @@ export default function ExporterRegisterPage() {
                     <div>
                       <label className={labelClass}>
                         Years in Business{' '}
-                        <span className="text-gray-text font-normal">(optional)</span>
+                        <span className="text-text-secondary font-normal">(optional)</span>
                       </label>
                       <input
                         name="yearsInBusiness"
@@ -444,7 +444,7 @@ export default function ExporterRegisterPage() {
                     {/* Export Categories */}
                     <div>
                       <label className={labelClass}>Export Categories</label>
-                      <p className="text-gray-text text-xs mb-2">
+                      <p className="text-text-secondary text-xs mb-2">
                         Select all that apply
                       </p>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -453,8 +453,8 @@ export default function ExporterRegisterPage() {
                             key={cat}
                             className={`flex items-center gap-2 px-3 py-2 rounded-lg border cursor-pointer text-sm transition-all ${
                               formData.exportCategories.includes(cat)
-                                ? 'border-saffron/50 bg-saffron/10 text-white-off'
-                                : 'border-white/8 bg-white/[0.02] text-gray-text hover:border-white/15'
+                                ? 'border-saffron/50 bg-saffron/10 text-text-primary'
+                                : 'border-border-light bg-gray-50 text-text-secondary hover:border-gray-300'
                             }`}
                           >
                             <input
@@ -469,7 +469,7 @@ export default function ExporterRegisterPage() {
                               className={`w-4 h-4 rounded flex items-center justify-center flex-shrink-0 ${
                                 formData.exportCategories.includes(cat)
                                   ? 'bg-saffron'
-                                  : 'border border-white/20 bg-navy'
+                                  : 'border border-gray-300 bg-white'
                               }`}
                             >
                               {formData.exportCategories.includes(cat) && (
@@ -485,7 +485,7 @@ export default function ExporterRegisterPage() {
                     {/* Target Markets */}
                     <div>
                       <label className={labelClass}>Target Export Markets</label>
-                      <p className="text-gray-text text-xs mb-2">
+                      <p className="text-text-secondary text-xs mb-2">
                         Select all that apply
                       </p>
                       <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
@@ -494,8 +494,8 @@ export default function ExporterRegisterPage() {
                             key={market}
                             className={`flex items-center gap-2 px-3 py-2 rounded-lg border cursor-pointer text-sm transition-all ${
                               formData.targetMarkets.includes(market)
-                                ? 'border-saffron/50 bg-saffron/10 text-white-off'
-                                : 'border-white/8 bg-white/[0.02] text-gray-text hover:border-white/15'
+                                ? 'border-saffron/50 bg-saffron/10 text-text-primary'
+                                : 'border-border-light bg-gray-50 text-text-secondary hover:border-gray-300'
                             }`}
                           >
                             <input
@@ -510,7 +510,7 @@ export default function ExporterRegisterPage() {
                               className={`w-4 h-4 rounded flex items-center justify-center flex-shrink-0 ${
                                 formData.targetMarkets.includes(market)
                                   ? 'bg-saffron'
-                                  : 'border border-white/20 bg-navy'
+                                  : 'border border-gray-300 bg-white'
                               }`}
                             >
                               {formData.targetMarkets.includes(market) && (
@@ -527,7 +527,7 @@ export default function ExporterRegisterPage() {
                       <button
                         type="button"
                         onClick={prevStep}
-                        className="flex-1 border border-white/10 text-gray-text hover:text-white-off py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all"
+                        className="flex-1 border border-border-light text-text-secondary hover:text-teal py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all"
                       >
                         <ArrowLeft size={18} /> Back
                       </button>
@@ -545,17 +545,17 @@ export default function ExporterRegisterPage() {
                 {/* Step 3 — Verification */}
                 {step === 3 && (
                   <div className="space-y-4">
-                    <div className="bg-white/[0.03] border border-white/8 rounded-xl p-4 mb-2">
+                    <div className="bg-gray-50 border border-border-light rounded-xl p-4 mb-2">
                       <div className="flex items-start gap-3">
                         <ShieldCheck
                           size={20}
                           className="text-saffron flex-shrink-0 mt-0.5"
                         />
                         <div>
-                          <p className="text-white-off text-sm font-medium mb-1">
+                          <p className="text-text-primary text-sm font-medium mb-1">
                             Verification is optional
                           </p>
-                          <p className="text-gray-text text-xs leading-relaxed">
+                          <p className="text-text-secondary text-xs leading-relaxed">
                             You can skip this step and verify later from your
                             dashboard. Verified exporters get a trust badge and
                             higher visibility to buyers.
@@ -567,7 +567,7 @@ export default function ExporterRegisterPage() {
                     <div>
                       <label className={labelClass}>
                         GSTIN{' '}
-                        <span className="text-gray-text font-normal">(optional)</span>
+                        <span className="text-text-secondary font-normal">(optional)</span>
                       </label>
                       <input
                         name="gstin"
@@ -578,7 +578,7 @@ export default function ExporterRegisterPage() {
                         placeholder="22AAAAA0000A1Z5"
                         maxLength={15}
                       />
-                      <p className="text-gray-text/60 text-xs mt-1">
+                      <p className="text-text-secondary/60 text-xs mt-1">
                         15-character GST Identification Number
                       </p>
                     </div>
@@ -586,7 +586,7 @@ export default function ExporterRegisterPage() {
                     <div>
                       <label className={labelClass}>
                         IEC Code{' '}
-                        <span className="text-gray-text font-normal">(optional)</span>
+                        <span className="text-text-secondary font-normal">(optional)</span>
                       </label>
                       <input
                         name="iecCode"
@@ -597,7 +597,7 @@ export default function ExporterRegisterPage() {
                         placeholder="AAACT1234A"
                         maxLength={10}
                       />
-                      <p className="text-gray-text/60 text-xs mt-1">
+                      <p className="text-text-secondary/60 text-xs mt-1">
                         10-character Import Export Code
                       </p>
                     </div>
@@ -608,9 +608,9 @@ export default function ExporterRegisterPage() {
                         type="checkbox"
                         checked={agreed}
                         onChange={(e) => setAgreed(e.target.checked)}
-                        className="mt-0.5 w-4 h-4 rounded border-white/20 bg-navy accent-saffron"
+                        className="mt-0.5 w-4 h-4 rounded border-gray-300 bg-white accent-saffron"
                       />
-                      <span className="text-gray-text text-xs leading-relaxed">
+                      <span className="text-text-secondary text-xs leading-relaxed">
                         I agree to the{' '}
                         <Link
                           href="/terms"
@@ -632,7 +632,7 @@ export default function ExporterRegisterPage() {
                       <button
                         type="button"
                         onClick={prevStep}
-                        className="flex-1 border border-white/10 text-gray-text hover:text-white-off py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all"
+                        className="flex-1 border border-border-light text-text-secondary hover:text-teal py-3 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all"
                       >
                         <ArrowLeft size={18} /> Back
                       </button>
@@ -659,8 +659,8 @@ export default function ExporterRegisterPage() {
           {/* RIGHT SIDE — Benefits */}
           <div className="lg:w-[380px] flex-shrink-0">
             <div className="lg:sticky lg:top-12 space-y-6">
-              <div className="bg-navy-light border border-white/8 rounded-2xl p-6">
-                <h2 className="text-white-off text-lg font-bold mb-5">
+              <div className="bg-white border border-border-light rounded-2xl p-6 shadow-sm">
+                <h2 className="text-text-primary text-lg font-bold mb-5">
                   Why Register on TradeAI?
                 </h2>
                 <div className="space-y-4">
@@ -669,7 +669,7 @@ export default function ExporterRegisterPage() {
                       <div className="w-8 h-8 rounded-lg bg-saffron/10 flex items-center justify-center flex-shrink-0">
                         <b.icon size={16} className="text-saffron" />
                       </div>
-                      <span className="text-gray-text text-sm leading-relaxed pt-1">
+                      <span className="text-text-secondary text-sm leading-relaxed pt-1">
                         {b.text}
                       </span>
                     </div>
@@ -678,7 +678,7 @@ export default function ExporterRegisterPage() {
               </div>
 
               {/* Testimonial */}
-              <div className="bg-white/[0.03] border border-white/8 rounded-2xl p-6">
+              <div className="bg-gray-50 border border-border-light rounded-2xl p-6">
                 <div className="flex gap-1 mb-3">
                   {[1, 2, 3, 4, 5].map((s) => (
                     <Star
@@ -688,19 +688,19 @@ export default function ExporterRegisterPage() {
                     />
                   ))}
                 </div>
-                <p className="text-gray-text text-sm leading-relaxed italic mb-3">
+                <p className="text-text-secondary text-sm leading-relaxed italic mb-3">
                   &ldquo;TradeAI helped us find 3 new buyers in UAE within a
                   month. The AI tools saved us hours of manual work.&rdquo;
                 </p>
-                <p className="text-white-off text-sm font-medium">
+                <p className="text-text-primary text-sm font-medium">
                   Rajesh K.
                 </p>
-                <p className="text-gray-text text-xs">Mumbai Exporter</p>
+                <p className="text-text-secondary text-xs">Mumbai Exporter</p>
               </div>
 
               {/* Links */}
               <div className="space-y-3 text-center">
-                <p className="text-gray-text text-sm">
+                <p className="text-text-secondary text-sm">
                   Already have an account?{' '}
                   <Link
                     href="/login"
@@ -709,7 +709,7 @@ export default function ExporterRegisterPage() {
                     Sign In
                   </Link>
                 </p>
-                <p className="text-gray-text text-sm">
+                <p className="text-text-secondary text-sm">
                   Looking to buy?{' '}
                   <Link
                     href="/register"

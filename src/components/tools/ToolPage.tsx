@@ -45,141 +45,141 @@ interface ConversationTurn {
 // Suggestion chips per tool
 const FOLLOW_UP_CHIPS: Record<string, { label: string; prompt: string }[]> = {
   'landed-cost': [
-    { label: '📦 Change Quantity', prompt: 'What if I change the quantity to ' },
-    { label: '💰 Change Price', prompt: 'What if I change the price to ' },
-    { label: '🌍 Change Country', prompt: 'Same but from ' },
-    { label: '🚢 Change Shipping', prompt: 'What if I use air freight instead?' },
+    { label: 'Change Quantity', prompt: 'What if I change the quantity to ' },
+    { label: 'Change Price', prompt: 'What if I change the price to ' },
+    { label: 'Change Country', prompt: 'Same but from ' },
+    { label: 'Change Shipping', prompt: 'What if I use air freight instead?' },
   ],
   'duty-calculator': [
-    { label: '📦 Different Product', prompt: 'Calculate duty for ' },
-    { label: '🌍 Change Origin', prompt: 'Same product but from ' },
-    { label: '💰 Change CIF', prompt: 'What if CIF value is ' },
-    { label: '📊 Compare Duties', prompt: 'Compare duties between ' },
+    { label: 'Different Product', prompt: 'Calculate duty for ' },
+    { label: 'Change Origin', prompt: 'Same product but from ' },
+    { label: 'Change CIF', prompt: 'What if CIF value is ' },
+    { label: 'Compare Duties', prompt: 'Compare duties between ' },
   ],
   'hs-code': [
-    { label: '🔍 Similar Products', prompt: 'What about similar product: ' },
-    { label: '📋 Check Duties', prompt: 'What are the duties for this HS code?' },
-    { label: '📊 Market Data', prompt: 'Show trade data for this HS code' },
-    { label: '🌍 Country-Specific', prompt: 'Is this HS code different for ' },
+    { label: 'Similar Products', prompt: 'What about similar product: ' },
+    { label: 'Check Duties', prompt: 'What are the duties for this HS code?' },
+    { label: 'Market Data', prompt: 'Show trade data for this HS code' },
+    { label: 'Country-Specific', prompt: 'Is this HS code different for ' },
   ],
   'buyer-finder': [
-    { label: '🔍 More Buyers', prompt: 'Show me more buyers for this product' },
-    { label: '🌍 Different Country', prompt: 'Find buyers in ' },
-    { label: '📦 Different Product', prompt: 'Find buyers for ' },
-    { label: '📊 Market Size', prompt: 'What is the market size for this?' },
+    { label: 'More Buyers', prompt: 'Show me more buyers for this product' },
+    { label: 'Different Country', prompt: 'Find buyers in ' },
+    { label: 'Different Product', prompt: 'Find buyers for ' },
+    { label: 'Market Size', prompt: 'What is the market size for this?' },
   ],
   'sanctions-checker': [
-    { label: '🔍 Check Another', prompt: 'Also check ' },
-    { label: '🌍 Different Country', prompt: 'Check sanctions for entities in ' },
-    { label: '📋 Compliance Tips', prompt: 'What compliance steps should I follow?' },
+    { label: 'Check Another', prompt: 'Also check ' },
+    { label: 'Different Country', prompt: 'Check sanctions for entities in ' },
+    { label: 'Compliance Tips', prompt: 'What compliance steps should I follow?' },
   ],
   'freight-predictor': [
-    { label: '🚢 Different Route', prompt: 'What about shipping to ' },
-    { label: '📦 Change Volume', prompt: 'What if I ship ' },
-    { label: '✈️ Air vs Sea', prompt: 'Compare air freight vs sea freight' },
-    { label: '📅 Different Timeline', prompt: 'What if I need delivery by ' },
+    { label: 'Different Route', prompt: 'What about shipping to ' },
+    { label: 'Change Volume', prompt: 'What if I ship ' },
+    { label: 'Air vs Sea', prompt: 'Compare air freight vs sea freight' },
+    { label: 'Different Timeline', prompt: 'What if I need delivery by ' },
   ],
   'trade-intelligence': [
-    { label: '📊 Different Period', prompt: 'Show data for ' },
-    { label: '🌍 Compare Countries', prompt: 'Compare with ' },
-    { label: '📈 Trend Analysis', prompt: 'Show trend analysis for this' },
-    { label: '🔍 Deeper Analysis', prompt: 'Give me a deeper breakdown of ' },
+    { label: 'Different Period', prompt: 'Show data for ' },
+    { label: 'Compare Countries', prompt: 'Compare with ' },
+    { label: 'Trend Analysis', prompt: 'Show trend analysis for this' },
+    { label: 'Deeper Analysis', prompt: 'Give me a deeper breakdown of ' },
   ],
   'trade-finance': [
-    { label: '💳 Different Amount', prompt: 'What if the LC value is ' },
-    { label: '📋 Compare Options', prompt: 'Compare LC vs DA vs DP terms' },
-    { label: '🏦 Bank Charges', prompt: 'Break down all bank charges' },
-    { label: '⚠️ Risk Analysis', prompt: 'What are the risks involved?' },
+    { label: 'Different Amount', prompt: 'What if the LC value is ' },
+    { label: 'Compare Options', prompt: 'Compare LC vs DA vs DP terms' },
+    { label: 'Bank Charges', prompt: 'Break down all bank charges' },
+    { label: 'Risk Analysis', prompt: 'What are the risks involved?' },
   ],
   'packaging-compliance': [
-    { label: '🌍 Different Country', prompt: 'What are requirements for ' },
-    { label: '📦 Different Material', prompt: 'What if I use ' },
-    { label: '📋 Certification', prompt: 'What certifications do I need?' },
-    { label: '🏷️ Labeling Rules', prompt: 'What labeling is required?' },
+    { label: 'Different Country', prompt: 'What are requirements for ' },
+    { label: 'Different Material', prompt: 'What if I use ' },
+    { label: 'Certification', prompt: 'What certifications do I need?' },
+    { label: 'Labeling Rules', prompt: 'What labeling is required?' },
   ],
   'document-checker': [
-    { label: '📋 Missing Docs', prompt: 'What documents am I missing?' },
-    { label: '✅ Compliance Check', prompt: 'Check compliance for ' },
-    { label: '🔍 Specific Document', prompt: 'Tell me more about ' },
+    { label: 'Missing Docs', prompt: 'What documents am I missing?' },
+    { label: 'Compliance Check', prompt: 'Check compliance for ' },
+    { label: 'Specific Document', prompt: 'Tell me more about ' },
   ],
   'trade-intelligence-pro': [
-    { label: '📊 Market Trends', prompt: 'Show market trends for ' },
-    { label: '🌍 Compare Markets', prompt: 'Compare markets: ' },
-    { label: '📈 Growth Analysis', prompt: 'Which markets are growing fastest?' },
-    { label: '🔍 Competitor Analysis', prompt: 'Show competitor landscape for ' },
+    { label: 'Market Trends', prompt: 'Show market trends for ' },
+    { label: 'Compare Markets', prompt: 'Compare markets: ' },
+    { label: 'Growth Analysis', prompt: 'Which markets are growing fastest?' },
+    { label: 'Competitor Analysis', prompt: 'Show competitor landscape for ' },
   ],
   'smart-doc-processor': [
-    { label: '📋 Extract Data', prompt: 'Extract key data points from this' },
-    { label: '✅ Verify Document', prompt: 'Verify this document for compliance' },
-    { label: '🔍 Cross-Check', prompt: 'Cross-check with ' },
+    { label: 'Extract Data', prompt: 'Extract key data points from this' },
+    { label: 'Verify Document', prompt: 'Verify this document for compliance' },
+    { label: 'Cross-Check', prompt: 'Cross-check with ' },
   ],
   'icegate-dgft': [
-    { label: '📋 Check Status', prompt: 'Check status for ' },
-    { label: '🔍 IEC Details', prompt: 'Show IEC details for ' },
-    { label: '📊 DGFT Schemes', prompt: 'What DGFT schemes apply here?' },
+    { label: 'Check Status', prompt: 'Check status for ' },
+    { label: 'IEC Details', prompt: 'Show IEC details for ' },
+    { label: 'DGFT Schemes', prompt: 'What DGFT schemes apply here?' },
   ],
   'compliance-dashboard': [
-    { label: '📋 Risk Areas', prompt: 'What are the top risk areas?' },
-    { label: '✅ Action Items', prompt: 'List priority action items' },
-    { label: '📊 Compliance Score', prompt: 'Break down the compliance score' },
+    { label: 'Risk Areas', prompt: 'What are the top risk areas?' },
+    { label: 'Action Items', prompt: 'List priority action items' },
+    { label: 'Compliance Score', prompt: 'Break down the compliance score' },
   ],
   'document-generator': [
-    { label: '📄 Different Document', prompt: 'Generate a ' },
-    { label: '✏️ Change Details', prompt: 'Update the document with ' },
-    { label: '📋 Add Missing Fields', prompt: 'Fill in the missing fields with ' },
-    { label: '🔍 Validate Document', prompt: 'Check this document for compliance issues' },
+    { label: 'Different Document', prompt: 'Generate a ' },
+    { label: 'Change Details', prompt: 'Update the document with ' },
+    { label: 'Add Missing Fields', prompt: 'Fill in the missing fields with ' },
+    { label: 'Validate Document', prompt: 'Check this document for compliance issues' },
   ],
   'customs-assistant': [
-    { label: '🔍 Different Product', prompt: 'Check customs for ' },
-    { label: '🌍 Different Country', prompt: 'Same product but from ' },
-    { label: '💰 Change Value', prompt: 'What if the value is ' },
-    { label: '📋 Document Checklist', prompt: 'Give me the complete document checklist' },
+    { label: 'Different Product', prompt: 'Check customs for ' },
+    { label: 'Different Country', prompt: 'Same product but from ' },
+    { label: 'Change Value', prompt: 'What if the value is ' },
+    { label: 'Document Checklist', prompt: 'Give me the complete document checklist' },
   ],
   'fta-finder': [
-    { label: '🌍 Different Country', prompt: 'Check FTA benefits for ' },
-    { label: '📦 Different Product', prompt: 'Check FTA for HS code ' },
-    { label: '💰 Calculate Savings', prompt: 'Calculate annual savings if I import monthly' },
-    { label: '📋 RoO Details', prompt: 'Explain the Rules of Origin in detail' },
+    { label: 'Different Country', prompt: 'Check FTA benefits for ' },
+    { label: 'Different Product', prompt: 'Check FTA for HS code ' },
+    { label: 'Calculate Savings', prompt: 'Calculate annual savings if I import monthly' },
+    { label: 'RoO Details', prompt: 'Explain the Rules of Origin in detail' },
   ],
   'supply-chain': [
-    { label: '🚢 Alternate Route', prompt: 'Suggest alternate routes for ' },
-    { label: '📦 Different Port', prompt: 'What if I use port ' },
-    { label: '📊 Cost Comparison', prompt: 'Compare costs for different routes' },
-    { label: '⏱️ Transit Time', prompt: 'What is the fastest route?' },
+    { label: 'Alternate Route', prompt: 'Suggest alternate routes for ' },
+    { label: 'Different Port', prompt: 'What if I use port ' },
+    { label: 'Cost Comparison', prompt: 'Compare costs for different routes' },
+    { label: 'Transit Time', prompt: 'What is the fastest route?' },
   ],
 };
 
 // Default chips for tools not specifically mapped
 const DEFAULT_CHIPS = [
-  { label: '🔍 More Details', prompt: 'Give me more details about ' },
-  { label: '📊 Compare Options', prompt: 'Compare alternatives for ' },
-  { label: '💡 Recommendations', prompt: 'What do you recommend for ' },
+  { label: 'More Details', prompt: 'Give me more details about ' },
+  { label: 'Compare Options', prompt: 'Compare alternatives for ' },
+  { label: 'Recommendations', prompt: 'What do you recommend for ' },
 ];
 
 const markdownComponents = {
-  h1: ({ children }: { children?: React.ReactNode }) => <h1 className="text-lg font-extrabold text-white-off mt-5 mb-2 pb-1 border-b border-white/10">{children}</h1>,
-  h2: ({ children }: { children?: React.ReactNode }) => <h2 className="text-base font-bold text-white-off mt-5 mb-2 pb-1 border-b border-white/10">{children}</h2>,
-  h3: ({ children }: { children?: React.ReactNode }) => <h3 className="text-sm font-semibold text-saffron mt-4 mb-1.5">{children}</h3>,
-  p: ({ children }: { children?: React.ReactNode }) => <p className="mb-2 leading-relaxed text-gray-text">{children}</p>,
-  strong: ({ children }: { children?: React.ReactNode }) => <strong className="text-white-off font-semibold">{children}</strong>,
-  em: ({ children }: { children?: React.ReactNode }) => <em className="text-gray-text italic">{children}</em>,
+  h1: ({ children }: { children?: React.ReactNode }) => <h1 className="text-lg font-extrabold text-text-primary mt-5 mb-2 pb-1 border-b border-border-light">{children}</h1>,
+  h2: ({ children }: { children?: React.ReactNode }) => <h2 className="text-base font-bold text-text-primary mt-5 mb-2 pb-1 border-b border-border-light">{children}</h2>,
+  h3: ({ children }: { children?: React.ReactNode }) => <h3 className="text-sm font-semibold text-teal mt-4 mb-1.5">{children}</h3>,
+  p: ({ children }: { children?: React.ReactNode }) => <p className="mb-2 leading-relaxed text-text-secondary">{children}</p>,
+  strong: ({ children }: { children?: React.ReactNode }) => <strong className="text-text-primary font-semibold">{children}</strong>,
+  em: ({ children }: { children?: React.ReactNode }) => <em className="text-text-secondary italic">{children}</em>,
   ul: ({ children }: { children?: React.ReactNode }) => <ul className="list-disc ml-5 mb-3 space-y-1.5">{children}</ul>,
   ol: ({ children }: { children?: React.ReactNode }) => <ol className="list-decimal ml-5 mb-3 space-y-1.5">{children}</ol>,
-  li: ({ children }: { children?: React.ReactNode }) => <li className="text-sm text-gray-text leading-relaxed pl-1">{children}</li>,
-  a: ({ href, children }: { href?: string; children?: React.ReactNode }) => <a href={href} className="text-blue-light underline hover:text-blue-300" target="_blank" rel="noopener noreferrer">{children}</a>,
-  code: ({ children }: { children?: React.ReactNode }) => <code className="bg-white/10 px-1.5 py-0.5 rounded text-xs text-saffron font-mono">{children}</code>,
-  blockquote: ({ children }: { children?: React.ReactNode }) => <blockquote className="border-l-2 border-saffron/40 pl-4 py-1 my-3 bg-saffron/5 rounded-r-lg">{children}</blockquote>,
+  li: ({ children }: { children?: React.ReactNode }) => <li className="text-sm text-text-secondary leading-relaxed pl-1">{children}</li>,
+  a: ({ href, children }: { href?: string; children?: React.ReactNode }) => <a href={href} className="text-teal underline hover:text-blue-300" target="_blank" rel="noopener noreferrer">{children}</a>,
+  code: ({ children }: { children?: React.ReactNode }) => <code className="bg-gray-100 px-1.5 py-0.5 rounded text-xs text-teal font-mono">{children}</code>,
+  blockquote: ({ children }: { children?: React.ReactNode }) => <blockquote className="border-l-2 border-teal/40 pl-4 py-1 my-3 bg-teal/5 rounded-r-lg">{children}</blockquote>,
   table: ({ children }: { children?: React.ReactNode }) => (
-    <div className="overflow-x-auto my-4 rounded-xl border border-white/10 bg-white/[0.02]">
+    <div className="overflow-x-auto my-4 rounded-xl border border-border-light bg-white">
       <table className="w-full text-xs border-collapse min-w-[400px]">{children}</table>
     </div>
   ),
-  thead: ({ children }: { children?: React.ReactNode }) => <thead className="bg-white/8 border-b border-white/10">{children}</thead>,
-  tbody: ({ children }: { children?: React.ReactNode }) => <tbody className="divide-y divide-white/5">{children}</tbody>,
-  tr: ({ children }: { children?: React.ReactNode }) => <tr className="hover:bg-white/[0.03] transition-colors">{children}</tr>,
-  th: ({ children }: { children?: React.ReactNode }) => <th className="text-left px-3 py-2.5 text-white-off font-semibold text-xs uppercase tracking-wider whitespace-nowrap">{children}</th>,
-  td: ({ children }: { children?: React.ReactNode }) => <td className="px-3 py-2.5 text-gray-text text-xs leading-relaxed">{children}</td>,
-  hr: () => <hr className="border-white/10 my-4" />,
+  thead: ({ children }: { children?: React.ReactNode }) => <thead className="bg-gray-50 border-b border-border-light">{children}</thead>,
+  tbody: ({ children }: { children?: React.ReactNode }) => <tbody className="divide-y divide-gray-100">{children}</tbody>,
+  tr: ({ children }: { children?: React.ReactNode }) => <tr className="hover:bg-gray-50 transition-colors">{children}</tr>,
+  th: ({ children }: { children?: React.ReactNode }) => <th className="text-left px-3 py-2.5 text-text-primary font-semibold text-xs uppercase tracking-wider whitespace-nowrap">{children}</th>,
+  td: ({ children }: { children?: React.ReactNode }) => <td className="px-3 py-2.5 text-text-secondary text-xs leading-relaxed">{children}</td>,
+  hr: () => <hr className="border-border-light my-4" />,
 };
 
 export default function ToolPage({ toolId, title, description, icon, fields, examples, resultFooter }: ToolPageProps) {
@@ -606,13 +606,13 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
         <motion.div
           whileHover={{ scale: 1.1, rotate: 3 }}
           transition={{ type: 'spring', stiffness: 400, damping: 17 }}
-          className="w-12 h-12 rounded-xl bg-gradient-to-br from-blue-brand to-blue-light flex items-center justify-center flex-shrink-0 shadow-lg shadow-blue-brand/20"
+          className="w-12 h-12 flex items-center justify-center flex-shrink-0 icon-3d"
         >
           {icon}
         </motion.div>
         <div>
-          <h1 className="font-heading text-2xl font-bold text-white-off">{title}</h1>
-          <p className="text-gray-text text-sm mt-1">{description}</p>
+          <h1 className="font-heading text-2xl font-bold text-text-primary">{title}</h1>
+          <p className="text-text-secondary text-sm mt-1">{description}</p>
         </div>
       </motion.div>
 
@@ -622,14 +622,14 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
           initial={{ opacity: 0, y: -12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.1 }}
-          className="glass-card rounded-2xl p-6"
+          className="dash-card rounded-2xl p-6"
         >
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-heading font-semibold text-lg text-white-off">Input</h2>
+            <h2 className="font-heading font-semibold text-lg text-text-primary">Input</h2>
             {result && (
               <button
                 onClick={() => setInputCollapsed(!inputCollapsed)}
-                className="text-xs text-gray-text hover:text-white-off flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-white/5 transition-colors"
+                className="text-xs text-text-secondary hover:text-teal flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-gray-50 transition-colors"
               >
                 {inputCollapsed ? 'Expand' : 'Collapse'}
                 <ChevronUp size={14} className={`transition-transform duration-200 ${inputCollapsed ? 'rotate-180' : ''}`} />
@@ -656,13 +656,13 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                         transition={{ delay: 0.15 + i * 0.05 }}
                         className={field.type === 'textarea' ? 'md:col-span-2' : ''}
                       >
-                        <label className="text-white-off text-sm font-medium block mb-1.5">{field.label}</label>
+                        <label className="text-text-primary text-sm font-medium block mb-1.5">{field.label}</label>
                         {field.type === 'textarea' ? (
                           <textarea
                             name={field.name}
                             value={formData[field.name] || ''}
                             onChange={handleChange}
-                            className="w-full bg-navy/80 border border-white/10 rounded-xl px-4 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50 input-glow min-h-[80px] resize-y transition-all"
+                            className="w-full bg-white border border-border-light rounded-xl px-4 py-3 text-text-primary placeholder:text-gray-400 focus:outline-none focus:border-teal/50 input-glow min-h-[80px] resize-y transition-all"
                             placeholder={field.placeholder}
                             required={field.required}
                           />
@@ -671,7 +671,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                             name={field.name}
                             value={formData[field.name] || ''}
                             onChange={handleChange}
-                            className="w-full bg-navy/80 border border-white/10 rounded-xl px-4 py-3 text-white-off focus:outline-none focus:border-blue-brand/50 input-glow transition-all"
+                            className="w-full bg-white border border-border-light rounded-xl px-4 py-3 text-text-primary focus:outline-none focus:border-teal/50 input-glow transition-all"
                             required={field.required}
                           >
                             <option value="">{field.placeholder}</option>
@@ -681,7 +681,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                           </select>
                         ) : field.isCurrencyField ? (
                           <div className="relative">
-                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-saffron text-sm font-medium">
+                            <span className="absolute left-4 top-1/2 -translate-y-1/2 text-teal text-sm font-medium">
                               {currencyInfo.symbol}
                             </span>
                             <input
@@ -689,11 +689,11 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                               type="text"
                               value={formData[field.name] || ''}
                               onChange={handleChange}
-                              className="w-full bg-navy/80 border border-white/10 rounded-xl pl-10 pr-16 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50 input-glow transition-all"
+                              className="w-full bg-white border border-border-light rounded-xl pl-10 pr-16 py-3 text-text-primary placeholder:text-gray-400 focus:outline-none focus:border-teal/50 input-glow transition-all"
                               placeholder={field.placeholder?.replace(/\(.*?\)/, `(${currency})`)}
                               required={field.required}
                             />
-                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-text/50 text-xs font-medium">
+                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 text-xs font-medium">
                               {currency}
                             </span>
                           </div>
@@ -703,7 +703,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                             type={field.type}
                             value={formData[field.name] || ''}
                             onChange={handleChange}
-                            className="w-full bg-navy/80 border border-white/10 rounded-xl px-4 py-3 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-blue-brand/50 input-glow transition-all"
+                            className="w-full bg-white border border-border-light rounded-xl px-4 py-3 text-text-primary placeholder:text-gray-400 focus:outline-none focus:border-teal/50 input-glow transition-all"
                             placeholder={field.placeholder}
                             required={field.required}
                           />
@@ -718,7 +718,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                       disabled={loading}
                       whileHover={!loading ? { scale: 1.01, y: -1 } : {}}
                       whileTap={!loading ? { scale: 0.98 } : {}}
-                      className="bg-gradient-to-r from-saffron to-saffron-light text-white py-3 px-8 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-saffron/20 btn-glow"
+                      className="bg-gradient-to-r from-saffron to-saffron-light text-white py-3 px-8 rounded-full font-semibold flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-saffron/20 btn-glow"
                     >
                       {loading ? (
                         <>
@@ -734,7 +734,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                     {/* Inline examples */}
                     {examples && examples.length > 0 && (
                       <div className="flex flex-wrap gap-2 flex-1">
-                        <span className="text-gray-text/50 text-xs self-center">Try:</span>
+                        <span className="text-gray-400 text-xs self-center">Try:</span>
                         {examples.map((ex) => (
                           <motion.button
                             key={ex}
@@ -742,7 +742,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                             whileHover={{ scale: 1.03 }}
                             whileTap={{ scale: 0.97 }}
                             onClick={() => handleExample(ex)}
-                            className="text-xs bg-white/5 text-gray-text hover:text-white-off hover:bg-white/10 px-3 py-1.5 rounded-lg border border-white/8 transition-colors"
+                            className="text-xs bg-gray-50 text-text-secondary hover:text-teal hover:bg-gray-100 px-3 py-1.5 rounded-lg border border-border-light transition-colors"
                           >
                             {ex}
                           </motion.button>
@@ -761,10 +761,10 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
           initial={{ opacity: 0, y: 12 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ delay: 0.2 }}
-          className="glass-card rounded-2xl p-6 relative"
+          className="dash-card rounded-2xl p-6 relative"
         >
           <div className="flex items-center justify-between mb-4">
-            <h2 className="font-heading font-semibold text-lg text-white-off">Results</h2>
+            <h2 className="font-heading font-semibold text-lg text-text-primary">Results</h2>
             <AnimatePresence>
               {result && (
                 <motion.div
@@ -772,10 +772,10 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                   animate={{ opacity: 1, scale: 1 }}
                   className="flex gap-1.5"
                 >
-                  <button onClick={copyResult} className="text-gray-text hover:text-white-off p-1.5 rounded-lg hover:bg-white/5 transition-colors" title="Copy">
+                  <button onClick={copyResult} className="text-text-secondary hover:text-teal p-1.5 rounded-lg hover:bg-gray-50 transition-colors" title="Copy">
                     <Copy size={16} />
                   </button>
-                  <button onClick={downloadPDF} className="text-gray-text hover:text-white-off p-1.5 rounded-lg hover:bg-white/5 transition-colors" title="Download PDF">
+                  <button onClick={downloadPDF} className="text-text-secondary hover:text-teal p-1.5 rounded-lg hover:bg-gray-50 transition-colors" title="Download PDF">
                     <Download size={16} />
                   </button>
                 </motion.div>
@@ -822,7 +822,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                         whileHover={{ scale: 1.03 }}
                         whileTap={{ scale: 0.97 }}
                         onClick={() => handleSubmit()}
-                        className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-white/5 hover:bg-white/10 text-white-off border border-white/10 transition-colors"
+                        className="mt-3 inline-flex items-center gap-1.5 text-xs font-medium px-3 py-1.5 rounded-lg bg-gray-50 hover:bg-gray-100 text-text-primary border border-gray-200 transition-colors"
                       >
                         <RefreshCw size={12} /> Try Again
                       </motion.button>
@@ -848,12 +848,12 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                 <motion.div
                   animate={{ y: [0, -6, 0] }}
                   transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                  className="w-16 h-16 rounded-2xl bg-white/5 flex items-center justify-center mb-4"
+                  className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mb-4"
                 >
                   {icon}
                 </motion.div>
-                <p className="text-gray-text text-sm">Enter your query and click &quot;Analyse with AI&quot;</p>
-                <p className="text-gray-text/50 text-xs mt-1">Results will appear here</p>
+                <p className="text-text-secondary text-sm">Enter your query and click &quot;Analyse with AI&quot;</p>
+                <p className="text-gray-400 text-xs mt-1">Results will appear here</p>
               </motion.div>
             )}
 
@@ -866,11 +866,11 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                 className="flex flex-col items-center justify-center h-64"
               >
                 <div className="relative mb-6">
-                  <div className="w-12 h-12 border-2 border-saffron/20 rounded-full" />
-                  <div className="absolute inset-0 w-12 h-12 border-2 border-transparent border-t-saffron rounded-full animate-spin" />
+                  <div className="w-12 h-12 border-2 border-teal/20 rounded-full" />
+                  <div className="absolute inset-0 w-12 h-12 border-2 border-transparent border-t-teal rounded-full animate-spin" />
                 </div>
-                <p className="text-white-off text-sm font-medium">AI is analyzing your query...</p>
-                <p className="text-gray-text/50 text-xs mt-1">This usually takes 10-30 seconds</p>
+                <p className="text-text-primary text-sm font-medium">AI is analyzing your query...</p>
+                <p className="text-gray-400 text-xs mt-1">This usually takes 10-30 seconds</p>
 
                 {/* Loading skeleton preview */}
                 <div className="w-full mt-6 space-y-2">
@@ -926,7 +926,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                     initial={{ opacity: 0, scale: 0.8 }}
                     animate={{ opacity: 1, scale: 1 }}
                     transition={{ delay: 0.2 }}
-                    className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-white/5 text-gray-text border border-white/10"
+                    className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-gray-50 text-text-secondary border border-border-light"
                   >
                     <Clock size={12} /> {new Date(result.timestamp).toLocaleString('en-IN')}
                   </motion.span>
@@ -944,7 +944,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
 
                 {/* Usage bar */}
                 <div className="flex items-center gap-3">
-                  <div className="flex-1 h-1.5 bg-white/5 rounded-full overflow-hidden">
+                  <div className="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden">
                     <motion.div
                       initial={{ width: 0 }}
                       animate={{ width: `${(result.usage.used / result.usage.limit) * 100}%` }}
@@ -952,7 +952,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                       className="h-full bg-gradient-to-r from-saffron to-saffron-light rounded-full"
                     />
                   </div>
-                  <span className="text-xs text-gray-text whitespace-nowrap">{result.usage.used} / {result.usage.limit}</span>
+                  <span className="text-xs text-text-secondary whitespace-nowrap">{result.usage.used} / {result.usage.limit}</span>
                 </div>
 
                 {/* Follow-up loading indicator — shown ABOVE results */}
@@ -962,13 +962,13 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                       initial={{ opacity: 0, height: 0 }}
                       animate={{ opacity: 1, height: 'auto' }}
                       exit={{ opacity: 0, height: 0 }}
-                      className="flex items-center gap-3 bg-saffron/5 border border-saffron/15 rounded-xl px-4 py-3"
+                      className="flex items-center gap-3 bg-teal/5 border border-teal/15 rounded-xl px-4 py-3"
                     >
                       <div className="relative">
-                        <div className="w-5 h-5 border-2 border-saffron/20 rounded-full" />
-                        <div className="absolute inset-0 w-5 h-5 border-2 border-transparent border-t-saffron rounded-full animate-spin" />
+                        <div className="w-5 h-5 border-2 border-teal/20 rounded-full" />
+                        <div className="absolute inset-0 w-5 h-5 border-2 border-transparent border-t-teal rounded-full animate-spin" />
                       </div>
-                      <span className="text-saffron text-sm font-medium">Recalculating...</span>
+                      <span className="text-teal text-sm font-medium">Recalculating...</span>
                     </motion.div>
                   )}
                 </AnimatePresence>
@@ -978,9 +978,9 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                   initial={{ opacity: 0 }}
                   animate={{ opacity: 1 }}
                   transition={{ delay: 0.25 }}
-                  className={`bg-navy/50 rounded-xl p-4 border border-white/5 transition-opacity duration-300 ${followUpLoading ? 'opacity-60' : 'opacity-100'}`}
+                  className={`bg-gray-50 rounded-xl p-4 border border-border-light transition-opacity duration-300 ${followUpLoading ? 'opacity-60' : 'opacity-100'}`}
                 >
-                  <div className="prose-chat text-white-off text-sm leading-relaxed space-y-3">
+                  <div className="prose-chat text-text-primary text-sm leading-relaxed space-y-3">
                     <ReactMarkdown
                       remarkPlugins={[remarkGfm]}
                       components={markdownComponents}
@@ -1019,14 +1019,14 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                   initial={{ opacity: 0, y: 12 }}
                   animate={{ opacity: 1, y: 0 }}
                   transition={{ delay: 0.6 }}
-                  className="mt-6 pt-5 border-t border-white/10"
+                  className="mt-6 pt-5 border-t border-border-light"
                 >
                   {/* Conversation History Pills */}
                   {followUpHistory.length > 0 && (
                     <div className="mb-3">
                       <button
                         onClick={() => setShowHistory(!showHistory)}
-                        className="flex items-center gap-1.5 text-xs text-gray-text hover:text-white-off transition-colors mb-2"
+                        className="flex items-center gap-1.5 text-xs text-text-secondary hover:text-teal transition-colors mb-2"
                       >
                         <History size={12} />
                         <span>{followUpHistory.length} follow-up{followUpHistory.length > 1 ? 's' : ''}</span>
@@ -1041,7 +1041,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                             className="flex flex-wrap gap-1.5 overflow-hidden mb-2"
                           >
                             {followUpHistory.map((label, i) => (
-                              <span key={i} className="text-[10px] bg-white/5 text-gray-text px-2 py-1 rounded-full border border-white/8">
+                              <span key={i} className="text-[10px] bg-gray-50 text-text-secondary px-2 py-1 rounded-full border border-gray-200">
                                 You asked: {label}
                               </span>
                             ))}
@@ -1054,7 +1054,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                   {/* Max follow-ups reached */}
                   {followUpCount >= maxFollowUps ? (
                     <div className="text-center py-3">
-                      <p className="text-gray-text text-xs mb-3">You&apos;ve reached the follow-up limit for this session.</p>
+                      <p className="text-text-secondary text-xs mb-3">You&apos;ve reached the follow-up limit for this session.</p>
                       <motion.button
                         whileHover={{ scale: 1.02 }}
                         whileTap={{ scale: 0.98 }}
@@ -1075,7 +1075,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                             whileHover={{ scale: 1.03 }}
                             whileTap={{ scale: 0.97 }}
                             onClick={() => handleChipClick(chip.prompt)}
-                            className="text-xs bg-white/[0.03] text-gray-text hover:text-white-off hover:bg-white/[0.08] px-3 py-1.5 rounded-full border border-white/10 hover:border-saffron/30 transition-all"
+                            className="text-xs bg-gray-50 text-text-secondary hover:text-teal hover:bg-gray-100 px-3 py-1.5 rounded-full border border-border-light hover:border-teal/30 transition-all"
                           >
                             {chip.label}
                           </motion.button>
@@ -1085,7 +1085,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                       {/* Chat Input Bar */}
                       <div className="flex items-center gap-2">
                         <div className="flex-1 relative">
-                          <MessageCircle size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-text/40" />
+                          <MessageCircle size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                           <input
                             ref={followUpInputRef}
                             type="text"
@@ -1099,12 +1099,12 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                             }}
                             placeholder="Want to change something? Ask here..."
                             disabled={followUpLoading}
-                            className="w-full bg-navy/80 border border-white/10 focus:border-saffron/50 rounded-xl pl-10 pr-4 py-3 text-sm text-white-off placeholder:text-gray-text/40 focus:outline-none transition-all disabled:opacity-50"
+                            className="w-full bg-white border border-border-light focus:border-teal/50 rounded-xl pl-10 pr-4 py-3 text-sm text-text-primary placeholder:text-gray-400 focus:outline-none transition-all disabled:opacity-50"
                           />
                           {followUpText && (
                             <button
                               onClick={() => setFollowUpText('')}
-                              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-text/40 hover:text-gray-text transition-colors"
+                              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-text-secondary transition-colors"
                             >
                               <X size={14} />
                             </button>
@@ -1126,7 +1126,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                       </div>
 
                       {/* Helper text */}
-                      <p className="text-gray-text/30 text-[10px] mt-2 text-center">
+                      <p className="text-gray-400 text-[10px] mt-2 text-center">
                         e.g. &quot;What if I import 1000 units?&quot; &middot; &quot;Change price to $300&quot; &middot; &quot;Same but from Germany&quot;
                       </p>
                     </>

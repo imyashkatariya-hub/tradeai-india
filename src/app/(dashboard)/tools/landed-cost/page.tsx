@@ -1,7 +1,7 @@
 'use client';
 
 import ToolPage from '@/components/tools/ToolPage';
-import { DollarSign } from 'lucide-react';
+import Image from 'next/image';
 
 export default function LandedCostCalculatorPage() {
   return (
@@ -9,7 +9,7 @@ export default function LandedCostCalculatorPage() {
       toolId="landed-cost"
       title="Landed Cost Calculator"
       description="Calculate the total landed cost of importing goods into India, including duties, taxes, freight, insurance, and other charges."
-      icon={<DollarSign size={22} className="text-white" />}
+      icon={<Image src="/icons/3d/exchange-rate.png" alt="Landed Cost" width={44} height={44} className="object-contain" />}
       fields={[
         {
           name: 'product',

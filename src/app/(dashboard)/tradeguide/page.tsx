@@ -2,7 +2,8 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, MessageCircle, Trash2, Sparkles } from 'lucide-react';
+import { Send, Trash2, Sparkles } from 'lucide-react';
+import Image from 'next/image';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 
@@ -164,15 +165,15 @@ export default function TradeGuidePage() {
           <motion.div
             animate={{ scale: [1, 1.05, 1] }}
             transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-            className="w-10 h-10 rounded-xl bg-gradient-to-br from-saffron to-saffron-light flex items-center justify-center shadow-lg shadow-saffron/20"
+            className="w-10 h-10 rounded-xl flex items-center justify-center"
           >
-            <MessageCircle size={20} className="text-white" />
+            <Image src="/icons/3d/tradeguide-bot.png" alt="TradeGuide AI" width={36} height={36} className="object-contain" />
           </motion.div>
           <div>
-            <h1 className="font-heading font-bold text-xl text-white-off">TradeGuide AI</h1>
+            <h1 className="font-heading font-bold text-xl text-text-primary">TradeGuide AI</h1>
             <div className="flex items-center gap-1.5">
               <span className="w-1.5 h-1.5 bg-green-light rounded-full" style={{ animation: 'pulse-dot 2s infinite' }} />
-              <p className="text-gray-text text-xs">Online — Hindi & English</p>
+              <p className="text-text-secondary text-xs">Online — Hindi & English</p>
             </div>
           </div>
         </div>
@@ -183,7 +184,7 @@ export default function TradeGuidePage() {
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.8 }}
               onClick={clearChat}
-              className="text-gray-text hover:text-red-400 p-2 rounded-lg hover:bg-white/5 transition-colors"
+              className="text-text-secondary hover:text-red-400 p-2 rounded-lg hover:bg-gray-100 transition-colors"
               title="Clear chat"
             >
               <Trash2 size={18} />
@@ -193,7 +194,7 @@ export default function TradeGuidePage() {
       </motion.div>
 
       {/* Chat area */}
-      <div className="flex-1 overflow-y-auto glass-card rounded-2xl p-4 space-y-3">
+      <div className="flex-1 overflow-y-auto dash-card rounded-2xl p-4 space-y-3">
         <AnimatePresence>
           {messages.length === 0 && (
             <motion.div
@@ -210,8 +211,8 @@ export default function TradeGuidePage() {
               >
                 <Sparkles size={28} className="text-saffron" />
               </motion.div>
-              <h2 className="font-heading font-bold text-xl text-white-off mb-2">Welcome to TradeGuide!</h2>
-              <p className="text-gray-text text-sm max-w-md mb-8">
+              <h2 className="font-heading font-bold text-xl text-text-primary mb-2">Welcome to TradeGuide!</h2>
+              <p className="text-text-secondary text-sm max-w-md mb-8">
                 Tell me what you want to export or import. I will guide you through every step — from registration to payment. In Hindi or English.
               </p>
 
@@ -225,9 +226,9 @@ export default function TradeGuidePage() {
                     whileHover={{ scale: 1.02, y: -1 }}
                     whileTap={{ scale: 0.98 }}
                     onClick={() => sendMessage(action.query)}
-                    className="text-left glass-card rounded-xl p-3 text-sm"
+                    className="text-left dash-card rounded-xl p-3 text-sm"
                   >
-                    <span className="text-white-off font-medium">{action.label}</span>
+                    <span className="text-text-primary font-medium">{action.label}</span>
                   </motion.button>
                 ))}
               </div>
@@ -246,7 +247,7 @@ export default function TradeGuidePage() {
             <div className={`max-w-[85%] rounded-2xl px-4 py-3 ${
               message.role === 'user'
                 ? 'bg-blue-brand/15 text-blue-light rounded-br-sm border border-blue-brand/20'
-                : 'bg-white/5 text-white-off rounded-bl-sm border border-white/8'
+                : 'bg-gray-50 text-text-primary rounded-bl-sm border border-border-light'
             }`}>
               {message.role === 'assistant' && !message.content && loading && (
                 <div className="flex items-center gap-2 py-1">
@@ -266,26 +267,26 @@ export default function TradeGuidePage() {
                 <ReactMarkdown
                   remarkPlugins={[remarkGfm]}
                   components={{
-                    h2: ({ children }) => <h2 className="text-base font-bold text-white-off mt-4 mb-2 pb-1 border-b border-white/10">{children}</h2>,
-                    h3: ({ children }) => <h3 className="text-sm font-semibold text-saffron mt-3 mb-1.5">{children}</h3>,
-                    p: ({ children }) => <p className="mb-2 leading-relaxed text-gray-text">{children}</p>,
-                    strong: ({ children }) => <strong className="text-white-off font-semibold">{children}</strong>,
+                    h2: ({ children }) => <h2 className="text-base font-bold text-text-primary mt-4 mb-2 pb-1 border-b border-border-light">{children}</h2>,
+                    h3: ({ children }) => <h3 className="text-sm font-semibold text-teal mt-3 mb-1.5">{children}</h3>,
+                    p: ({ children }) => <p className="mb-2 leading-relaxed text-text-secondary">{children}</p>,
+                    strong: ({ children }) => <strong className="text-text-primary font-semibold">{children}</strong>,
                     ul: ({ children }) => <ul className="list-disc ml-5 mb-2 space-y-1">{children}</ul>,
                     ol: ({ children }) => <ol className="list-decimal ml-5 mb-2 space-y-1">{children}</ol>,
-                    li: ({ children }) => <li className="text-sm text-gray-text leading-relaxed pl-1">{children}</li>,
-                    a: ({ href, children }) => <a href={href} className="text-blue-light underline hover:text-blue-300" target="_blank" rel="noopener noreferrer">{children}</a>,
-                    code: ({ children }) => <code className="bg-white/10 px-1.5 py-0.5 rounded text-xs text-saffron font-mono">{children}</code>,
+                    li: ({ children }) => <li className="text-sm text-text-secondary leading-relaxed pl-1">{children}</li>,
+                    a: ({ href, children }) => <a href={href} className="text-teal underline hover:text-teal-dark" target="_blank" rel="noopener noreferrer">{children}</a>,
+                    code: ({ children }) => <code className="bg-gray-100 px-1.5 py-0.5 rounded text-xs text-saffron font-mono">{children}</code>,
                     table: ({ children }) => (
-                      <div className="overflow-x-auto my-3 rounded-xl border border-white/10 bg-white/[0.02]">
+                      <div className="overflow-x-auto my-3 rounded-xl border border-border-light bg-gray-50">
                         <table className="w-full text-xs border-collapse min-w-[300px]">{children}</table>
                       </div>
                     ),
-                    thead: ({ children }) => <thead className="bg-white/8 border-b border-white/10">{children}</thead>,
-                    tbody: ({ children }) => <tbody className="divide-y divide-white/5">{children}</tbody>,
-                    tr: ({ children }) => <tr className="hover:bg-white/[0.03] transition-colors">{children}</tr>,
-                    th: ({ children }) => <th className="text-left px-3 py-2 text-white-off font-semibold text-xs uppercase tracking-wider whitespace-nowrap">{children}</th>,
-                    td: ({ children }) => <td className="px-3 py-2 text-gray-text text-xs leading-relaxed">{children}</td>,
-                    hr: () => <hr className="border-white/10 my-3" />,
+                    thead: ({ children }) => <thead className="bg-gray-100 border-b border-border-light">{children}</thead>,
+                    tbody: ({ children }) => <tbody className="divide-y divide-border-light">{children}</tbody>,
+                    tr: ({ children }) => <tr className="hover:bg-gray-50 transition-colors">{children}</tr>,
+                    th: ({ children }) => <th className="text-left px-3 py-2 text-text-primary font-semibold text-xs uppercase tracking-wider whitespace-nowrap">{children}</th>,
+                    td: ({ children }) => <td className="px-3 py-2 text-text-secondary text-xs leading-relaxed">{children}</td>,
+                    hr: () => <hr className="border-border-light my-3" />,
                   }}
                 >
                   {message.content}
@@ -311,7 +312,7 @@ export default function TradeGuidePage() {
             onChange={(e) => setInput(e.target.value)}
             onKeyDown={handleKeyDown}
             placeholder="Ask TradeGuide anything... (Hindi or English)"
-            className="w-full glass-card rounded-xl px-4 py-3 pr-12 text-white-off placeholder:text-gray-text/50 focus:outline-none focus:border-saffron/50 input-glow resize-none min-h-[48px] max-h-[120px] transition-all"
+            className="w-full dash-card rounded-xl px-4 py-3 pr-12 text-text-primary placeholder:text-gray-400 focus:outline-none focus:border-saffron/50 resize-none min-h-[48px] max-h-[120px] transition-all"
             rows={1}
             disabled={loading}
           />
@@ -327,7 +328,7 @@ export default function TradeGuidePage() {
         </motion.button>
       </motion.div>
 
-      <p className="text-gray-text/40 text-[10px] text-center mt-2">
+      <p className="text-gray-400 text-[10px] text-center mt-2">
         AI-generated guidance for reference only. Verify with a licensed CHA for official advice.
       </p>
     </div>

@@ -2,7 +2,8 @@
 
 import { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { X, Send, MessageCircle, CheckCircle, Shield, Building2, MapPin } from 'lucide-react';
+import Image from 'next/image';
+import { X, Send, CheckCircle, Building2, MapPin } from 'lucide-react';
 import toast from 'react-hot-toast';
 
 interface ContactModalProps {
@@ -24,7 +25,7 @@ interface ContactModalProps {
 }
 
 const kycBadgeMap: Record<string, { label: string; color: string; icon: boolean }> = {
-  NONE: { label: 'Unverified', color: 'text-gray-text bg-white/5', icon: false },
+  NONE: { label: 'Unverified', color: 'text-text-secondary bg-gray-50', icon: false },
   BASIC: { label: 'Basic KYC', color: 'text-blue-light bg-blue-brand/10', icon: false },
   BUSINESS: { label: 'Verified', color: 'text-green-light bg-green-brand/10', icon: true },
   PREMIUM: { label: 'Trusted', color: 'text-gold bg-gold/10', icon: true },
@@ -95,20 +96,20 @@ export default function ContactModal({ isOpen, onClose, receiver, listing, prefi
             animate={{ opacity: 1, scale: 1, y: 0 }}
             exit={{ opacity: 0, scale: 0.95, y: 16 }}
             transition={{ type: 'spring', stiffness: 350, damping: 30 }}
-            className="relative bg-navy-light border border-white/10 rounded-2xl w-full max-w-md overflow-hidden"
+            className="relative bg-white border border-border-light rounded-2xl w-full max-w-md overflow-hidden shadow-xl"
           >
             {/* Header */}
-            <div className="flex items-center justify-between px-5 py-4 border-b border-white/8">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-border-light">
               <div className="flex items-center gap-2.5">
                 <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-brand to-blue-light flex items-center justify-center">
-                  <MessageCircle size={18} className="text-white" />
+                  <Image src="/icons/3d/contact-email.png" alt="Contact" width={32} height={32} className="object-contain" />
                 </div>
                 <div>
-                  <h2 className="font-heading font-bold text-white-off text-base">Send Message</h2>
-                  <p className="text-gray-text text-xs">Contact this trade partner</p>
+                  <h2 className="font-heading font-bold text-text-primary text-base">Send Message</h2>
+                  <p className="text-text-secondary text-xs">Contact this trade partner</p>
                 </div>
               </div>
-              <button onClick={onClose} className="text-gray-text hover:text-white-off p-1 rounded-lg hover:bg-white/5 transition-colors">
+              <button onClick={onClose} className="text-text-secondary hover:text-teal p-1 rounded-lg hover:bg-gray-50 transition-colors">
                 <X size={18} />
               </button>
             </div>
@@ -124,33 +125,33 @@ export default function ContactModal({ isOpen, onClose, receiver, listing, prefi
                 >
                   <CheckCircle size={32} className="text-green-light" />
                 </motion.div>
-                <h3 className="font-heading font-bold text-white-off text-lg">Message Sent!</h3>
-                <p className="text-gray-text text-sm mt-1">They'll see your message in their inbox</p>
+                <h3 className="font-heading font-bold text-text-primary text-lg">Message Sent!</h3>
+                <p className="text-text-secondary text-sm mt-1">They'll see your message in their inbox</p>
               </div>
             ) : (
               <>
                 {/* Receiver Info */}
-                <div className="px-5 py-3 bg-white/[0.02] border-b border-white/5">
+                <div className="px-5 py-3 bg-gray-50 border-b border-border-light">
                   <div className="flex items-center gap-3">
                     <div className="w-10 h-10 rounded-full bg-gradient-to-br from-saffron/30 to-saffron-light/30 flex items-center justify-center text-sm font-bold text-saffron">
                       {receiver.name[0]?.toUpperCase() || '?'}
                     </div>
                     <div className="flex-1 min-w-0">
                       <div className="flex items-center gap-2">
-                        <p className="text-white-off text-sm font-semibold truncate">{receiver.name}</p>
+                        <p className="text-text-primary text-sm font-semibold truncate">{receiver.name}</p>
                         <span className={`text-[10px] px-2 py-0.5 rounded-full flex items-center gap-1 ${badge.color}`}>
-                          {badge.icon && <Shield size={10} />}
+                          {badge.icon && <Image src="/icons/3d/compliance-shield.png" alt="Verified" width={20} height={20} className="object-contain inline" />}
                           {badge.label}
                         </span>
                       </div>
                       <div className="flex items-center gap-3 mt-0.5">
                         {receiver.company && (
-                          <span className="text-gray-text text-xs flex items-center gap-1">
+                          <span className="text-text-secondary text-xs flex items-center gap-1">
                             <Building2 size={10} /> {receiver.company}
                           </span>
                         )}
                         {receiver.country && (
-                          <span className="text-gray-text text-xs flex items-center gap-1">
+                          <span className="text-text-secondary text-xs flex items-center gap-1">
                             <MapPin size={10} /> {receiver.country}
                           </span>
                         )}
@@ -171,31 +172,31 @@ export default function ContactModal({ isOpen, onClose, receiver, listing, prefi
                 {/* Form */}
                 <div className="px-5 py-4 space-y-3">
                   <div>
-                    <label className="text-white-off text-xs font-medium block mb-1">Subject</label>
+                    <label className="text-text-primary text-xs font-medium block mb-1">Subject</label>
                     <input
                       value={subject}
                       onChange={(e) => setSubject(e.target.value)}
                       placeholder="e.g., Inquiry about Basmati Rice export"
-                      className="w-full bg-navy border border-white/10 rounded-xl px-3.5 py-2.5 text-white-off text-sm placeholder:text-gray-text/40 focus:outline-none focus:border-blue-brand/50 transition-all"
+                      className="w-full bg-gray-50 border border-border-light rounded-xl px-3.5 py-2.5 text-text-primary text-sm placeholder:text-text-secondary/40 focus:outline-none focus:border-blue-brand/50 transition-all"
                     />
                   </div>
                   <div>
-                    <label className="text-white-off text-xs font-medium block mb-1">Message</label>
+                    <label className="text-text-primary text-xs font-medium block mb-1">Message</label>
                     <textarea
                       value={message}
                       onChange={(e) => setMessage(e.target.value)}
                       placeholder="Introduce yourself and your trade requirements..."
-                      className="w-full bg-navy border border-white/10 rounded-xl px-3.5 py-2.5 text-white-off text-sm placeholder:text-gray-text/40 focus:outline-none focus:border-blue-brand/50 transition-all min-h-[120px] resize-y"
+                      className="w-full bg-gray-50 border border-border-light rounded-xl px-3.5 py-2.5 text-text-primary text-sm placeholder:text-text-secondary/40 focus:outline-none focus:border-blue-brand/50 transition-all min-h-[120px] resize-y"
                       required
                     />
                   </div>
                 </div>
 
                 {/* Actions */}
-                <div className="px-5 py-4 border-t border-white/8 flex gap-3">
+                <div className="px-5 py-4 border-t border-border-light flex gap-3">
                   <button
                     onClick={onClose}
-                    className="flex-1 px-4 py-2.5 rounded-xl text-sm font-medium text-gray-text border border-white/10 hover:bg-white/5 transition-colors"
+                    className="flex-1 px-4 py-2.5 rounded-xl text-sm font-medium text-text-secondary border border-border-light hover:bg-gray-50 transition-colors"
                   >
                     Cancel
                   </button>

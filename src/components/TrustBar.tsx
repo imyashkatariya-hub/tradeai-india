@@ -36,9 +36,9 @@ const trustBadges = [
 
 export function TrustLogosBar() {
   return (
-    <section className="bg-navy-light/50 border-t border-b border-white/[0.08] py-6 overflow-hidden">
+    <section className="bg-gray-50 border-t border-b border-border-light py-6 overflow-hidden">
       {/* Section label */}
-      <p className="text-center uppercase tracking-[0.2em] text-[11px] text-gray-text/60 mb-5 px-4">
+      <p className="text-center uppercase tracking-[0.2em] text-[11px] text-text-secondary/60 mb-5 px-4">
         Trusted by Traders and Partners Across India
       </p>
 
@@ -53,8 +53,8 @@ export function TrustLogosBar() {
                   key={`${setIndex}-${i}`}
                   className="flex items-center gap-2.5 grayscale opacity-50 transition-all duration-300 hover:grayscale-0 hover:opacity-100 cursor-default select-none"
                 >
-                  <badge.Icon className="h-4 w-4 text-gray-text" />
-                  <span className="text-[13px] text-gray-text whitespace-nowrap font-medium">
+                  <badge.Icon className="h-4 w-4 text-text-secondary" />
+                  <span className="text-[13px] text-text-secondary whitespace-nowrap font-medium">
                     {badge.label}
                   </span>
                 </div>
@@ -96,7 +96,7 @@ const dataSources = [
 export function DataSourcesBar() {
   return (
     <section className="py-12 px-4">
-      <p className="text-center uppercase tracking-[0.2em] text-[11px] text-gray-text/60 mb-6">
+      <p className="text-center uppercase tracking-[0.2em] text-[11px] text-text-secondary/60 mb-6">
         Powered by Official Data Sources
       </p>
 
@@ -104,12 +104,12 @@ export function DataSourcesBar() {
         {dataSources.map((source) => (
           <div
             key={source.abbr}
-            className="border border-white/10 rounded-xl px-6 py-4 text-center grayscale transition-all duration-300 hover:grayscale-0 hover:border-white/20 hover:bg-white/[0.03]"
+            className="border border-border-light rounded-xl px-6 py-4 text-center bg-white grayscale transition-all duration-300 hover:grayscale-0 hover:border-gray-300 hover:bg-gray-50"
           >
-            <p className="text-white-off font-bold text-lg mb-1">
+            <p className="text-text-primary font-bold text-lg mb-1">
               {source.abbr}
             </p>
-            <p className="text-gray-text text-[11px] leading-snug">
+            <p className="text-text-secondary text-[11px] leading-snug">
               {source.full}
             </p>
           </div>
@@ -125,8 +125,8 @@ export function DataSourcesBar() {
 
 export function TrustTextBar() {
   return (
-    <div className="bg-navy-light/30 border-y border-white/5 py-4">
-      <p className="text-center text-xs text-gray-text/60">
+    <div className="bg-gray-50 border-y border-border-light py-4">
+      <p className="text-center text-xs text-text-secondary/60">
         Powered by CBIC Data{' '}
         <span className="mx-1.5">&bull;</span>
         DGFT Verified
@@ -170,14 +170,14 @@ export function DemoBanner() {
           className="relative w-full bg-gradient-to-r from-saffron/10 to-orange-500/10 border-b border-saffron/20"
         >
           <div className="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-center gap-x-3 gap-y-1">
-            <span className="text-sm text-white-off text-center flex items-center gap-1.5">
+            <span className="text-sm text-text-primary text-center flex items-center gap-1.5">
               <Sparkles className="h-3.5 w-3.5 text-saffron flex-shrink-0" />
               <span>NEW: B2B Marketplace — Connect with verified Indian exporters</span>
               <ArrowRight className="h-3.5 w-3.5 flex-shrink-0" />
             </span>
 
             <Link
-              href="/marketplace"
+              href="/login?callbackUrl=%2Fmarketplace"
               className="inline-flex items-center gap-1.5 rounded-full bg-saffron/20 hover:bg-saffron/30 text-saffron text-xs font-semibold px-3.5 py-1 transition-colors"
             >
               <Sparkles className="h-3 w-3" />
@@ -188,7 +188,7 @@ export function DemoBanner() {
               type="button"
               onClick={handleDismiss}
               aria-label="Dismiss demo banner"
-              className="ml-2 p-1 rounded-full text-gray-text/60 hover:text-white-off hover:bg-white/10 transition-colors"
+              className="ml-2 p-1 rounded-full text-text-secondary/60 hover:text-teal hover:bg-gray-100 transition-colors"
             >
               <X className="h-3.5 w-3.5" />
             </button>

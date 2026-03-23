@@ -5,6 +5,7 @@ import { CheckCircle, Star, X, ArrowRight } from 'lucide-react';
 import { FadeIn, StaggerContainer, StaggerItem, HoverScale, ScrollReveal, Accordion } from '@/components/motion';
 import { TrustLogosBar } from '@/components/TrustBar';
 import Link from 'next/link';
+import Image from 'next/image';
 import { useState } from 'react';
 
 const plans = [
@@ -103,23 +104,23 @@ export default function PricingPage() {
                 <div className={`relative rounded-2xl p-6 border transition-all h-full ${
                   plan.popular
                     ? 'bg-saffron/10 border-saffron/30 shadow-lg shadow-saffron/10'
-                    : 'glass-card'
+                    : 'bg-white border border-border-light rounded-2xl shadow-sm'
                 }`}>
                   {plan.popular && (
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-saffron to-saffron-light text-white text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1 shadow-md">
-                      <Star size={12} /> Most Popular
+                      <Image src="/icons/3d/pricing-star.png" alt="Popular" width={32} height={32} className="object-contain" /> Most Popular
                     </div>
                   )}
-                  <h3 className="font-heading font-bold text-xl text-white-off">{plan.name}</h3>
-                  <p className="text-gray-text text-xs mt-1 mb-1">{plan.desc}</p>
+                  <h3 className="font-heading font-bold text-xl text-text-primary">{plan.name}</h3>
+                  <p className="text-text-secondary text-xs mt-1 mb-1">{plan.desc}</p>
                   <p className="text-blue-light text-xs mb-3">{plan.recommended}</p>
                   <div className="mb-5">
-                    <span className="font-heading text-4xl font-extrabold text-white-off">{plan.price}</span>
-                    <span className="text-gray-text text-sm">{plan.period}</span>
+                    <span className="font-heading text-4xl font-extrabold text-text-primary">{plan.price}</span>
+                    <span className="text-text-secondary text-sm">{plan.period}</span>
                   </div>
                   <ul className="space-y-2.5 mb-6">
                     {plan.features.map((f) => (
-                      <li key={f} className="flex items-center gap-2 text-sm text-gray-text">
+                      <li key={f} className="flex items-center gap-2 text-sm text-text-secondary">
                         <CheckCircle size={14} className="text-green-light flex-shrink-0" />
                         {f}
                       </li>
@@ -128,7 +129,7 @@ export default function PricingPage() {
                   <Link href={plan.name === 'Enterprise' ? '/contact' : '/register'} className={`block text-center py-2.5 rounded-xl font-semibold text-sm transition-all ${
                     plan.popular
                       ? 'bg-saffron hover:bg-saffron-light text-white shadow-lg shadow-saffron/20'
-                      : 'bg-white/6 hover:bg-white/10 text-white-off border border-white/10'
+                      : 'bg-gray-50 hover:bg-gray-100 text-text-primary border border-border-light'
                   }`}>
                     {plan.cta}
                   </Link>
@@ -140,8 +141,8 @@ export default function PricingPage() {
 
         {/* Daily cost note */}
         <FadeIn>
-          <div className="glass-card rounded-2xl p-6 mb-12 text-center">
-            <p className="text-gray-text text-sm">
+          <div className="bg-white border border-border-light rounded-2xl shadow-sm rounded-2xl p-6 mb-12 text-center">
+            <p className="text-text-secondary text-sm">
               That&apos;s just <span className="text-saffron font-bold">₹33/day</span> for Starter — less than a cup of chai.
               <br />All plans include Hindi/English support and live exchange rates.
             </p>
@@ -153,7 +154,7 @@ export default function PricingPage() {
           <div className="text-center mb-8">
             <button
               onClick={() => setShowComparison(!showComparison)}
-              className="inline-flex items-center gap-2 bg-white/6 hover:bg-white/10 border border-white/10 text-white-off px-6 py-3 rounded-xl font-medium text-sm transition-all"
+              className="inline-flex items-center gap-2 bg-gray-50 hover:bg-gray-100 border border-border-light text-text-primary px-6 py-3 rounded-xl font-medium text-sm transition-all"
             >
               {showComparison ? 'Hide' : 'Show'} Full Feature Comparison <ArrowRight size={14} className={`transition-transform ${showComparison ? 'rotate-90' : ''}`} />
             </button>
@@ -167,25 +168,25 @@ export default function PricingPage() {
               <table className="w-full comparison-table text-sm">
                 <thead>
                   <tr>
-                    <th className="text-left p-3 text-white-off font-heading font-bold border border-white/8 rounded-tl-lg">Feature</th>
-                    <th className="p-3 text-white-off font-heading font-bold border border-white/8">Free</th>
-                    <th className="p-3 text-white-off font-heading font-bold border border-white/8">Starter</th>
+                    <th className="text-left p-3 text-text-primary font-heading font-bold border border-border-light rounded-tl-lg">Feature</th>
+                    <th className="p-3 text-text-primary font-heading font-bold border border-border-light">Free</th>
+                    <th className="p-3 text-text-primary font-heading font-bold border border-border-light">Starter</th>
                     <th className="p-3 text-saffron font-heading font-bold border border-saffron/30 bg-saffron/5">Pro</th>
-                    <th className="p-3 text-white-off font-heading font-bold border border-white/8 rounded-tr-lg">Enterprise</th>
+                    <th className="p-3 text-text-primary font-heading font-bold border border-border-light rounded-tr-lg">Enterprise</th>
                   </tr>
                 </thead>
                 <tbody>
                   {comparisonFeatures.map((row) => (
                     <tr key={row.feature}>
-                      <td className="text-left p-3 text-gray-text border border-white/8 font-medium">{row.feature}</td>
+                      <td className="text-left p-3 text-text-secondary border border-border-light font-medium">{row.feature}</td>
                       {(['free', 'starter', 'pro', 'enterprise'] as const).map((plan) => {
                         const val = row[plan];
                         return (
-                          <td key={plan} className={`p-3 border border-white/8 ${plan === 'pro' ? 'bg-saffron/3 border-saffron/15' : ''}`}>
+                          <td key={plan} className={`p-3 border border-border-light ${plan === 'pro' ? 'bg-saffron/3 border-saffron/15' : ''}`}>
                             {typeof val === 'boolean' ? (
-                              val ? <CheckCircle size={16} className="text-green-light mx-auto" /> : <X size={16} className="text-gray-text/30 mx-auto" />
+                              val ? <CheckCircle size={16} className="text-green-light mx-auto" /> : <X size={16} className="text-text-secondary/30 mx-auto" />
                             ) : (
-                              <span className="text-gray-text text-xs">{val}</span>
+                              <span className="text-text-secondary text-xs">{val}</span>
                             )}
                           </td>
                         );
@@ -200,7 +201,7 @@ export default function PricingPage() {
 
         {/* FAQs */}
         <FadeIn className="text-center mb-8">
-          <h2 className="font-heading text-2xl font-bold text-white-off">Pricing FAQ</h2>
+          <h2 className="font-heading text-2xl font-bold text-text-primary">Pricing FAQ</h2>
         </FadeIn>
         <div className="max-w-3xl mx-auto space-y-3 mb-12">
           {faqs.map((faq, i) => (
@@ -217,9 +218,9 @@ export default function PricingPage() {
 
         {/* Enterprise CTA */}
         <ScrollReveal>
-          <div className="text-center glass-card rounded-2xl p-8 gradient-border border-0">
-            <h3 className="font-heading text-xl font-bold text-white-off mb-2">Need a Custom Plan?</h3>
-            <p className="text-gray-text text-sm mb-6">For teams, CHAs, and enterprises with specific requirements.</p>
+          <div className="text-center bg-white border border-border-light rounded-2xl shadow-sm rounded-2xl p-8 gradient-border border-0">
+            <h3 className="font-heading text-xl font-bold text-text-primary mb-2">Need a Custom Plan?</h3>
+            <p className="text-text-secondary text-sm mb-6">For teams, CHAs, and enterprises with specific requirements.</p>
             <Link href="/contact" className="inline-flex items-center gap-2 bg-saffron hover:bg-saffron-light text-white px-6 py-3 rounded-xl font-semibold transition-all btn-glow">
               Contact Sales <ArrowRight size={16} />
             </Link>

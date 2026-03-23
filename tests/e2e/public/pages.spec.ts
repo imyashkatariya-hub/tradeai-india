@@ -17,8 +17,8 @@ test.describe('Public Pages', () => {
   test('pricing page loads with plans', async ({ page }) => {
     await page.goto('/pricing');
     await expect(page).toHaveTitle(/TradeAI/i);
-    // Should show pricing tiers
-    await expect(page.locator('text=/free|starter|pro/i').first()).toBeVisible();
+    // Should show pricing tier names in the pricing section (table headers or plan cards)
+    await expect(page.locator('th, h2, h3').filter({ hasText: /^(Free|Starter|Pro|Enterprise)$/ }).first()).toBeVisible();
   });
 
   test('contact page loads', async ({ page }) => {

@@ -34,15 +34,15 @@ export default function PublicPageLayout({
   ];
 
   return (
-    <div className="min-h-screen bg-navy">
+    <div className="min-h-screen bg-content-bg">
       {/* Background effects */}
       <div className="fixed inset-0 z-0 pointer-events-none">
         <div className="absolute inset-0" style={{
-          backgroundImage: 'linear-gradient(rgba(26,94,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(26,94,255,0.04) 1px, transparent 1px)',
+          backgroundImage: 'linear-gradient(rgba(226,232,240,0.4) 1px, transparent 1px), linear-gradient(90deg, rgba(226,232,240,0.4) 1px, transparent 1px)',
           backgroundSize: '48px 48px',
         }} />
         <div className="absolute inset-0" style={{
-          background: 'radial-gradient(ellipse 80% 60% at 10% 20%, rgba(26,94,255,0.08) 0%, transparent 60%), radial-gradient(ellipse 60% 50% at 90% 80%, rgba(255,111,0,0.05) 0%, transparent 55%)',
+          background: 'radial-gradient(ellipse 80% 60% at 10% 20%, rgba(26,188,156,0.06) 0%, transparent 60%), radial-gradient(ellipse 60% 50% at 90% 80%, rgba(255,111,0,0.04) 0%, transparent 55%)',
         }} />
       </div>
 
@@ -51,7 +51,7 @@ export default function PublicPageLayout({
         initial={{ y: -20, opacity: 0 }}
         animate={{ y: 0, opacity: 1 }}
         transition={{ duration: 0.5 }}
-        className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-12 h-[68px] glass border-b border-white/8"
+        className="fixed top-0 left-0 right-0 z-50 flex items-center justify-between px-6 md:px-12 h-[68px] bg-white/90 backdrop-blur-xl border-b border-border-light shadow-sm"
       >
         <Link href="/" className="no-underline">
           <LogoFull />
@@ -61,7 +61,7 @@ export default function PublicPageLayout({
         <div className="hidden md:flex items-center gap-6">
           {/* Tools dropdown */}
           <div className="relative" onMouseEnter={() => setToolsOpen(true)} onMouseLeave={() => setToolsOpen(false)}>
-            <button className="text-gray-text text-sm font-medium hover:text-white-off transition-colors flex items-center gap-1">
+            <button className="text-text-secondary text-sm font-medium hover:text-teal transition-colors flex items-center gap-1">
               Tools <ChevronDown size={14} className={`transition-transform ${toolsOpen ? 'rotate-180' : ''}`} />
             </button>
             <AnimatePresence>
@@ -71,13 +71,13 @@ export default function PublicPageLayout({
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: 8 }}
                   transition={{ duration: 0.2 }}
-                  className="absolute top-full left-0 mt-2 w-56 glass rounded-xl border border-white/10 p-2 shadow-xl"
+                  className="absolute top-full left-0 mt-2 w-56 bg-white rounded-2xl border border-border-light p-2 shadow-xl"
                 >
                   {toolLinks.map((tool) => (
                     <Link
                       key={tool.slug}
                       href={`/tool/${tool.slug}`}
-                      className="block px-3 py-2 text-sm text-gray-text hover:text-white-off hover:bg-white/5 rounded-lg transition-colors"
+                      className="block px-3 py-2 text-sm text-text-secondary hover:text-teal hover:bg-gray-50 rounded-lg transition-colors"
                     >
                       {tool.name}
                     </Link>
@@ -87,17 +87,16 @@ export default function PublicPageLayout({
             </AnimatePresence>
           </div>
 
-          <Link href="/marketplace" className="text-gray-text text-sm font-medium hover:text-white-off transition-colors">Marketplace</Link>
-          <Link href="/pricing" className="text-gray-text text-sm font-medium hover:text-white-off transition-colors">Pricing</Link>
-          <Link href="/register/buyer" className="text-saffron text-sm font-medium hover:text-saffron-light transition-colors">For Buyers</Link>
-          <Link href="/login" className="text-gray-text text-sm font-medium hover:text-white-off transition-colors">Login</Link>
-          <Link href="/register" className="bg-saffron hover:bg-saffron-light text-white px-5 py-2 rounded-lg font-semibold text-sm transition-all btn-glow">
+          <Link href="/pricing" className="text-text-secondary text-sm font-medium hover:text-teal transition-colors">Pricing</Link>
+          <Link href="/register/buyer" className="text-teal text-sm font-medium hover:text-teal-dark transition-colors">For Buyers</Link>
+          <Link href="/login" className="text-text-secondary text-sm font-medium hover:text-teal transition-colors">Login</Link>
+          <Link href="/register" className="bg-gradient-to-r from-saffron to-saffron-light hover:from-saffron-light hover:to-saffron text-white px-6 py-2.5 rounded-full font-semibold text-sm transition-all btn-glow shadow-lg shadow-saffron/20">
             Start Free →
           </Link>
         </div>
 
         {/* Mobile hamburger */}
-        <button className="md:hidden text-white" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+        <button className="md:hidden text-text-primary" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
           {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
       </motion.nav>
@@ -109,23 +108,22 @@ export default function PublicPageLayout({
             initial={{ opacity: 0 }}
             animate={{ opacity: 1 }}
             exit={{ opacity: 0 }}
-            className="fixed inset-0 z-40 bg-navy/95 backdrop-blur-xl pt-20 px-6 md:hidden overflow-y-auto"
+            className="fixed inset-0 z-40 bg-white/95 backdrop-blur-xl pt-20 px-6 md:hidden overflow-y-auto"
           >
             <motion.div initial={{ y: 20, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.1 }} className="flex flex-col gap-4 pb-8">
-              <p className="text-gray-text text-xs uppercase tracking-wider">AI Tools</p>
+              <p className="text-text-secondary text-xs uppercase tracking-wider">AI Tools</p>
               {toolLinks.map((tool) => (
-                <Link key={tool.slug} href={`/tool/${tool.slug}`} className="text-white-off text-sm pl-2" onClick={() => setMobileMenuOpen(false)}>
+                <Link key={tool.slug} href={`/tool/${tool.slug}`} className="text-text-primary text-sm pl-2" onClick={() => setMobileMenuOpen(false)}>
                   {tool.name}
                 </Link>
               ))}
-              <div className="h-px bg-white/10 my-2" />
-              <Link href="/marketplace" className="text-white-off text-lg" onClick={() => setMobileMenuOpen(false)}>Marketplace</Link>
-              <Link href="/pricing" className="text-white-off text-lg" onClick={() => setMobileMenuOpen(false)}>Pricing</Link>
-              <Link href="/register/buyer" className="text-saffron text-lg font-medium" onClick={() => setMobileMenuOpen(false)}>For Buyers</Link>
-              <Link href="/about" className="text-white-off text-lg" onClick={() => setMobileMenuOpen(false)}>About</Link>
-              <div className="h-px bg-white/10 my-2" />
-              <Link href="/login" className="text-white-off text-lg" onClick={() => setMobileMenuOpen(false)}>Login</Link>
-              <Link href="/register" className="bg-saffron text-white px-6 py-3 rounded-lg font-semibold text-center" onClick={() => setMobileMenuOpen(false)}>
+              <div className="h-px bg-border-light my-2" />
+              <Link href="/pricing" className="text-text-primary text-lg" onClick={() => setMobileMenuOpen(false)}>Pricing</Link>
+              <Link href="/register/buyer" className="text-teal text-lg font-medium" onClick={() => setMobileMenuOpen(false)}>For Buyers</Link>
+              <Link href="/about" className="text-text-primary text-lg" onClick={() => setMobileMenuOpen(false)}>About</Link>
+              <div className="h-px bg-border-light my-2" />
+              <Link href="/login" className="text-text-primary text-lg" onClick={() => setMobileMenuOpen(false)}>Login</Link>
+              <Link href="/register" className="bg-gradient-to-r from-saffron to-saffron-light text-white px-6 py-3 rounded-full font-semibold text-center shadow-lg shadow-saffron/20" onClick={() => setMobileMenuOpen(false)}>
                 Start Free →
               </Link>
             </motion.div>
@@ -138,8 +136,8 @@ export default function PublicPageLayout({
         <section className="relative z-10 pt-32 pb-12 px-6">
           <div className="max-w-4xl mx-auto text-center">
             <motion.div initial={{ opacity: 0, y: 20 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.1 }}>
-              <h1 className="font-heading text-4xl md:text-5xl font-extrabold text-white-off">{title}</h1>
-              {subtitle && <p className="text-gray-text mt-4 text-lg max-w-2xl mx-auto">{subtitle}</p>}
+              <h1 className="font-heading text-4xl md:text-5xl font-extrabold text-text-primary">{title}</h1>
+              {subtitle && <p className="text-text-secondary mt-4 text-lg max-w-2xl mx-auto">{subtitle}</p>}
             </motion.div>
           </div>
         </section>
@@ -163,14 +161,14 @@ export default function PublicPageLayout({
       <ChatWidget />
 
       {/* Footer */}
-      <footer className="relative z-10 border-t border-white/8 py-16 px-6">
+      <footer className="relative z-10 border-t border-border-light bg-gray-50 py-16 px-6">
         <div className="max-w-6xl mx-auto grid grid-cols-2 md:grid-cols-5 gap-8">
           <div className="col-span-2 md:col-span-1">
             <LogoFull size="small" />
-            <p className="text-gray-text text-xs mt-3 leading-relaxed">AI-powered import/export platform for Indian traders.</p>
+            <p className="text-text-secondary text-xs mt-3 leading-relaxed">AI-powered import/export platform for Indian traders.</p>
           </div>
           <div>
-            <h4 className="font-heading font-bold text-white-off mb-4 text-sm">AI Tools</h4>
+            <h4 className="font-heading font-bold text-text-primary mb-4 text-sm">AI Tools</h4>
             <ul className="space-y-2">
               {[
                 { name: 'HS Code Classifier', slug: 'hs-code-classifier' },
@@ -179,12 +177,12 @@ export default function PublicPageLayout({
                 { name: 'Landed Cost', slug: 'landed-cost-calculator' },
                 { name: 'Buyer Finder', slug: 'buyer-finder' },
               ].map(t => (
-                <li key={t.slug}><Link href={`/tool/${t.slug}`} className="text-gray-text text-xs hover:text-white-off transition-colors">{t.name}</Link></li>
+                <li key={t.slug}><Link href={`/tool/${t.slug}`} className="text-text-secondary text-xs hover:text-teal transition-colors">{t.name}</Link></li>
               ))}
             </ul>
           </div>
           <div>
-            <h4 className="font-heading font-bold text-white-off mb-4 text-sm">Resources</h4>
+            <h4 className="font-heading font-bold text-text-primary mb-4 text-sm">Resources</h4>
             <ul className="space-y-2">
               {[
                 { label: 'Blog', href: '/blog' },
@@ -193,12 +191,12 @@ export default function PublicPageLayout({
                 { label: 'Trust & Security', href: '/trust' },
                 { label: 'Partners', href: '/partners' },
               ].map(t => (
-                <li key={t.label}><Link href={t.href} className="text-gray-text text-xs hover:text-white-off transition-colors">{t.label}</Link></li>
+                <li key={t.label}><Link href={t.href} className="text-text-secondary text-xs hover:text-teal transition-colors">{t.label}</Link></li>
               ))}
             </ul>
           </div>
           <div>
-            <h4 className="font-heading font-bold text-white-off mb-4 text-sm">Company</h4>
+            <h4 className="font-heading font-bold text-text-primary mb-4 text-sm">Company</h4>
             <ul className="space-y-2">
               {[
                 { label: 'About Us', href: '/about' },
@@ -206,12 +204,12 @@ export default function PublicPageLayout({
                 { label: 'Careers', href: '/careers' },
                 { label: 'Contact', href: '/contact' },
               ].map(t => (
-                <li key={t.label}><Link href={t.href} className="text-gray-text text-xs hover:text-white-off transition-colors">{t.label}</Link></li>
+                <li key={t.label}><Link href={t.href} className="text-text-secondary text-xs hover:text-teal transition-colors">{t.label}</Link></li>
               ))}
             </ul>
           </div>
           <div>
-            <h4 className="font-heading font-bold text-white-off mb-4 text-sm">Legal</h4>
+            <h4 className="font-heading font-bold text-text-primary mb-4 text-sm">Legal</h4>
             <ul className="space-y-2">
               {[
                 { label: 'Terms of Service', href: '/terms' },
@@ -219,14 +217,14 @@ export default function PublicPageLayout({
                 { label: 'Disclaimer', href: '/disclaimer' },
                 { label: 'Refund Policy', href: '/refund' },
               ].map(t => (
-                <li key={t.label}><Link href={t.href} className="text-gray-text text-xs hover:text-white-off transition-colors">{t.label}</Link></li>
+                <li key={t.label}><Link href={t.href} className="text-text-secondary text-xs hover:text-teal transition-colors">{t.label}</Link></li>
               ))}
             </ul>
           </div>
         </div>
-        <div className="max-w-6xl mx-auto mt-12 pt-8 border-t border-white/8 flex flex-col md:flex-row items-center justify-between gap-4">
-          <p className="text-gray-text text-xs">Made with ❤️ in India 🇮🇳</p>
-          <p className="text-gray-text text-xs">© 2025 TradeAI India. All rights reserved.</p>
+        <div className="max-w-6xl mx-auto mt-12 pt-8 border-t border-border-light flex flex-col md:flex-row items-center justify-between gap-4">
+          <p className="text-text-secondary text-xs">Made with ❤️ in India 🇮🇳</p>
+          <p className="text-text-secondary text-xs">© 2025 TradeAI India. All rights reserved.</p>
         </div>
       </footer>
     </div>

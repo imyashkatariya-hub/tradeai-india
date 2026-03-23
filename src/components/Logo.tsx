@@ -66,7 +66,7 @@ export function LogoIcon({ size = 36, className = '' }: { size?: number; classNa
   );
 }
 
-export function LogoFull({ size = 'default', className = '' }: { size?: 'small' | 'default' | 'large'; className?: string }) {
+export function LogoFull({ size = 'default', className = '', dark = false }: { size?: 'small' | 'default' | 'large'; className?: string; dark?: boolean }) {
   const sizeMap = {
     small: { icon: 28, text: 'text-base' },
     default: { icon: 36, text: 'text-xl' },
@@ -78,9 +78,9 @@ export function LogoFull({ size = 'default', className = '' }: { size?: 'small' 
   return (
     <div className={`flex items-center gap-2.5 ${className}`}>
       <LogoIcon size={icon} />
-      <span className={`font-heading font-extrabold ${text} text-white-off tracking-tight`}>
+      <span className={`font-heading font-extrabold ${text} ${dark ? 'text-white-off' : 'text-text-primary'} tracking-tight`}>
         Trade<span className="text-gradient-saffron">AI</span>
-        <span className="text-gray-text font-medium ml-1 text-[0.65em]">India</span>
+        <span className={`${dark ? 'text-gray-text' : 'text-text-secondary'} font-medium ml-1 text-[0.65em]`}>India</span>
       </span>
     </div>
   );

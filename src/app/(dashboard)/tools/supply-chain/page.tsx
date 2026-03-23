@@ -1,7 +1,7 @@
 'use client';
 
 import ToolPage from '@/components/tools/ToolPage';
-import { Route } from 'lucide-react';
+import Image from 'next/image';
 
 export default function SupplyChainPage() {
   return (
@@ -9,7 +9,7 @@ export default function SupplyChainPage() {
       toolId="supply-chain"
       title="Supply Chain Optimizer"
       description="Port performance comparison, shipping line rates, route optimization, cost savings finder & shipment pipeline manager"
-      icon={<Route size={22} className="text-white" />}
+      icon={<Image src="/icons/3d/supply-map.png" alt="Supply Chain" width={44} height={44} className="object-contain" />}
       fields={[
         {
           name: 'analysis_type',

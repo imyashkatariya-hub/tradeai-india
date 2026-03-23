@@ -1,7 +1,7 @@
 'use client';
 
 import ToolPage from '@/components/tools/ToolPage';
-import { Calculator } from 'lucide-react';
+import Image from 'next/image';
 
 export default function DutyCalculatorPage() {
   return (
@@ -9,7 +9,7 @@ export default function DutyCalculatorPage() {
       toolId="duty-calculator"
       title="Customs Duty Calculator"
       description="Calculate customs duties, GST, and other levies for importing goods into India. Get a complete breakdown of all applicable charges."
-      icon={<Calculator size={22} className="text-white" />}
+      icon={<Image src="/icons/3d/duty-calculator.png" alt="Duty Calculator" width={44} height={44} className="object-contain" />}
       fields={[
         {
           name: 'product',

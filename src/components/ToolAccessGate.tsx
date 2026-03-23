@@ -7,7 +7,8 @@
 
 import { useSession } from 'next-auth/react';
 import Link from 'next/link';
-import { Lock, ArrowRight, Zap, Crown } from 'lucide-react';
+import Image from 'next/image';
+import { ArrowRight, Zap, Crown } from 'lucide-react';
 import { canAccessTool, hasQueriesRemaining, getUpgradeMessage, TIER_CONFIG, isAdmin } from '@/lib/access-control';
 import type { SubscriptionTier } from '@/lib/access-control';
 import { useState, useEffect } from 'react';
@@ -94,14 +95,14 @@ export default function ToolAccessGate({ toolId, toolName, children }: ToolAcces
 
     return (
       <div className="flex items-center justify-center min-h-[60vh]">
-        <div className="max-w-md text-center p-8 bg-navy-light/80 rounded-2xl border border-white/10">
+        <div className="max-w-md text-center p-8 bg-white rounded-2xl border border-border-light shadow-sm">
           <div className="w-16 h-16 rounded-2xl bg-saffron/10 border border-saffron/20 flex items-center justify-center mx-auto mb-6">
-            <Lock size={28} className="text-saffron" />
+            <Image src="/icons/3d/gate-locked.png" alt="Locked" width={48} height={48} className="object-contain" />
           </div>
-          <h2 className="font-heading text-2xl font-bold text-white-off mb-3">
+          <h2 className="font-heading text-2xl font-bold text-text-primary mb-3">
             {!hasAccess ? 'Upgrade Required' : 'Query Limit Reached'}
           </h2>
-          <p className="text-gray-text text-sm mb-6 leading-relaxed">{message}</p>
+          <p className="text-text-secondary text-sm mb-6 leading-relaxed">{message}</p>
 
           <div className="space-y-3">
             <Link
@@ -112,17 +113,17 @@ export default function ToolAccessGate({ toolId, toolName, children }: ToolAcces
             </Link>
             <Link
               href="/dashboard"
-              className="flex items-center justify-center gap-2 text-gray-text text-sm hover:text-white-off transition-colors"
+              className="flex items-center justify-center gap-2 text-text-secondary text-sm hover:text-teal transition-colors"
             >
               ← Back to Dashboard
             </Link>
           </div>
 
           {/* Current plan info */}
-          <div className="mt-6 pt-4 border-t border-white/8">
-            <p className="text-gray-text text-xs">
-              Current plan: <span className="text-white-off font-medium">{TIER_CONFIG[tier].label}</span>
-              {' · '}Queries used: <span className="text-white-off font-medium">{queriesUsed}/{queryLimit}</span>
+          <div className="mt-6 pt-4 border-t border-border-light">
+            <p className="text-text-secondary text-xs">
+              Current plan: <span className="text-text-primary font-medium">{TIER_CONFIG[tier].label}</span>
+              {' · '}Queries used: <span className="text-text-primary font-medium">{queriesUsed}/{queryLimit}</span>
             </p>
           </div>
         </div>
@@ -140,12 +141,12 @@ export default function ToolAccessGate({ toolId, toolName, children }: ToolAcces
             ? 'bg-saffron/15 text-saffron border border-saffron/25'
             : tier === 'STARTER'
             ? 'bg-blue-brand/15 text-blue-light border border-blue-brand/25'
-            : 'bg-white/5 text-gray-text border border-white/10'
+            : 'bg-gray-50 text-text-secondary border border-border-light'
         }`}>
           {TIER_CONFIG[tier].label} Plan
         </span>
         {tier === 'FREE' && (
-          <span className="text-gray-text">
+          <span className="text-text-secondary">
             {queriesUsed}/{queryLimit} queries used
             {' · '}
             <Link href="/pricing" className="text-saffron hover:underline">Upgrade</Link>

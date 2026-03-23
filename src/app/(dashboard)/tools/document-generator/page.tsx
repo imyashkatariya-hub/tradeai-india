@@ -1,7 +1,7 @@
 'use client';
 
 import ToolPage from '@/components/tools/ToolPage';
-import { FileText } from 'lucide-react';
+import Image from 'next/image';
 
 export default function DocumentGeneratorPage() {
   return (
@@ -9,7 +9,7 @@ export default function DocumentGeneratorPage() {
       toolId="document-generator"
       title="Trade Document Generator"
       description="Generate professional export/import documents — Commercial Invoice, Packing List, Shipping Bill, Bill of Entry. AI validates and formats per CBIC rules."
-      icon={<FileText size={22} className="text-white" />}
+      icon={<Image src="/icons/3d/doc-generator.png" alt="Document Generator" width={44} height={44} className="object-contain" />}
       fields={[
         {
           name: 'docType',
