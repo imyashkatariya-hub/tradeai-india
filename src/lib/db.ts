@@ -332,18 +332,38 @@ function syncAdminPassword() {
   if (!user) {
     // Admin doesn't exist (DB was wiped on redeploy) — create them
     const masterId = crypto.randomUUID();
-    db.prepare(`INSERT INTO users (id, name, email, password, company, role, user_type, subscription_tier, query_limit, kyc_status, trust_score, is_verified, gst_verified, iec_verified, city, state, years_in_business, total_trades, bio, export_categories) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
-      .run(masterId, process.env.ADMIN_NAME || 'Admin', adminEmail, bcrypt.hashSync(adminPassword, 12), process.env.ADMIN_COMPANY || 'TradeAI India', 'EXPORTER', 'indian_exporter', 'ENTERPRISE', 999999, 'ELITE', 95, 1, 1, 1, 'Mumbai', 'Maharashtra', 10, 250, 'Platform admin and verified exporter.', '["Technology","Software"]');
+    db.prepare(`INSERT INTO users (id, name, email, password, company, role, user_type, subscription_tier, query_limit, queries_used, kyc_status, trust_score, is_verified, gst_verified, iec_verified, city, state, years_in_business, total_trades, bio, export_categories) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+      .run(masterId, process.env.ADMIN_NAME || 'Admin', adminEmail, bcrypt.hashSync(adminPassword, 12), process.env.ADMIN_COMPANY || 'TradeAI India', 'EXPORTER', 'indian_exporter', 'ENTERPRISE', 999999, 0, 'ELITE', 95, 1, 1, 1, 'Mumbai', 'Maharashtra', 10, 250, 'Platform admin and verified exporter.', '["Technology","Software"]');
     console.log('[TradeAI] Admin account auto-created from env vars.');
     return;
   }
 
-  // Only update if password doesn't match
-  if (!bcrypt.compareSync(adminPassword, user.password)) {
-    const hashed = bcrypt.hashSync(adminPassword, 12);
-    db.prepare('UPDATE users SET password = ? WHERE email = ?').run(hashed, adminEmail);
-    console.log('[TradeAI] Admin password synced from ADMIN_PASSWORD env var.');
+  // Always force-update admin to ENTERPRISE with unlimited access
+  const hashed = bcrypt.hashSync(adminPassword, 12);
+  db.prepare('UPDATE users SET password = ?, subscription_tier = ?, query_limit = ?, kyc_status = ?, is_verified = ?, trust_score = ? WHERE email = ?')
+    .run(hashed, 'ENTERPRISE', 999999, 'ELITE', 1, 95, adminEmail);
+  console.log('[TradeAI] Admin account synced (ENTERPRISE, unlimited access).');
+}
+
+// ── Force create/reset admin from env vars (callable from API) ──
+export function forceCreateAdmin(): { success: boolean; message: string; email?: string } {
+  const d = getDb();
+  const adminEmail = process.env.ADMIN_EMAIL;
+  const adminPassword = process.env.ADMIN_PASSWORD;
+
+  if (!adminEmail || !adminPassword) {
+    return { success: false, message: 'ADMIN_EMAIL or ADMIN_PASSWORD env vars not set on server.' };
   }
+
+  // Delete existing admin and recreate fresh
+  d.prepare('DELETE FROM users WHERE email = ?').run(adminEmail);
+
+  const masterId = crypto.randomUUID();
+  d.prepare(`INSERT INTO users (id, name, email, password, company, role, user_type, subscription_tier, query_limit, queries_used, kyc_status, trust_score, is_verified, gst_verified, iec_verified, city, state, years_in_business, total_trades, bio, export_categories) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
+    .run(masterId, process.env.ADMIN_NAME || 'Admin', adminEmail, bcrypt.hashSync(adminPassword, 12), process.env.ADMIN_COMPANY || 'TradeAI India', 'EXPORTER', 'indian_exporter', 'ENTERPRISE', 999999, 0, 'ELITE', 95, 1, 1, 1, 'Mumbai', 'Maharashtra', 10, 250, 'Platform admin.', '["Technology","Software"]');
+
+  console.log('[TradeAI] Admin account force-created via API.');
+  return { success: true, message: 'Admin account created with ENTERPRISE access and unlimited queries.', email: adminEmail };
 }
 
 // ── Safe migration: add new columns to existing users table ──
