@@ -641,7 +641,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
         >
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-heading font-semibold text-lg text-text-primary">Input</h2>
-            {result && (
+            {results.length > 0 && (
               <button
                 onClick={() => setInputCollapsed(!inputCollapsed)}
                 className="text-xs text-text-secondary hover:text-teal flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-gray-50 transition-colors"
