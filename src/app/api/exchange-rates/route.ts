@@ -7,7 +7,7 @@ interface CachedRates {
 }
 
 let cachedRates: CachedRates | null = null;
-const CACHE_DURATION = 10 * 60 * 1000; // 10 minutes — refresh 6x/hour for fresher rates
+const CACHE_DURATION = 24 * 60 * 60 * 1000; // 24 hours — refresh once per day to save API quota
 
 // Shared function to fetch rates directly (used by both this route AND tools API)
 export async function fetchLiveRates(): Promise<{ rates: Record<string, number>; source: string } | null> {
