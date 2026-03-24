@@ -134,7 +134,7 @@ Always:
   }
 
   const response = await anthropic.messages.create({
-    model: 'claude-sonnet-4-5-20250929',
+    model: 'claude-sonnet-4-5',
     max_tokens: 4096,
     system: systemPrompt,
     messages: [{ role: 'user', content: query }],
@@ -152,7 +152,7 @@ Always:
 export async function claudeOpus(query: string): Promise<ModelResult> {
   const anthropic = getAnthropicClient();
   const response = await anthropic.messages.create({
-    model: 'claude-opus-4-20250514',
+    model: 'claude-opus-4',
     max_tokens: 4096,
     system: `You are an expert Indian trade document analyst specializing in customs documentation and compliance.
 
