@@ -64,4 +64,5 @@ export type ToolName =
   | 'smart-doc-processor'
   | 'icegate-dgft'
   | 'compliance-dashboard'
-  | 'supply-chain';
+  | 'supply-chain'
+  | 'market-opportunity';

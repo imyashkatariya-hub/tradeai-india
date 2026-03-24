@@ -12,6 +12,7 @@ export const FREE_TOOLS = [
   'freight-predictor',
   'packaging-compliance',
   'trade-intelligence',
+  'market-opportunity',
 ] as const;
 
 // ── LOCKED/PRO TOOLS — Require subscription ──
@@ -53,6 +54,7 @@ export const TOOL_NAMES: Record<string, string> = {
   'document-generator': 'Trade Document Generator',
   'customs-assistant': 'Customs Declaration Assistant',
   'fta-finder': 'FTA / PTA Benefit Finder',
+  'market-opportunity': 'Market Opportunity Finder',
 };
 
 // ── Subscription tiers & their permissions ──

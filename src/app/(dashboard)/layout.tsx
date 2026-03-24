@@ -27,6 +27,7 @@ const freeToolLinks = [
   { href: '/tools/freight-predictor', image: '/icons/3d/freight.png', label: 'Freight Predictor', toolId: 'freight-predictor' },
   { href: '/tools/packaging-compliance', image: '/icons/3d/packaging.png', label: 'Packaging Compliance', toolId: 'packaging-compliance' },
   { href: '/tools/trade-intelligence', image: '/icons/3d/trade-intel.png', label: 'Trade Intelligence', toolId: 'trade-intelligence' },
+  { href: '/tools/market-opportunity', image: '/icons/3d/market-finder.png', label: 'Market Finder', toolId: 'market-opportunity' },
 ];
 
 // ── Locked/PRO tools section ──
