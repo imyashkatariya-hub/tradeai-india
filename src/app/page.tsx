@@ -425,10 +425,10 @@ export default function LandingPage() {
 
           <StaggerContainer className="grid grid-cols-1 md:grid-cols-4 gap-8" staggerDelay={0.15}>
             {[
-              { step: '01', icon: Lock, title: 'Verify', desc: 'Register with GST + IEC for trusted trader badge' },
-              { step: '02', icon: MessageCircle, title: 'Ask AI', desc: 'Describe your query in Hindi or English' },
-              { step: '03', icon: Zap, title: 'Get Results', desc: 'AI analyses CBIC, DGFT, RBI data in 30 seconds' },
-              { step: '04', icon: Globe, title: 'Trade', desc: 'Connect with verified buyers and start trading' },
+              { step: '01', image: '/icons/3d/kyc-verify.png', title: 'Verify', desc: 'Register with GST + IEC for trusted trader badge' },
+              { step: '02', image: '/icons/3d/tradeguide-bot.png', title: 'Ask AI', desc: 'Describe your query in Hindi or English' },
+              { step: '03', image: '/icons/3d/trade-intel.png', title: 'Get Results', desc: 'AI analyses CBIC, DGFT, RBI data in 30 seconds' },
+              { step: '04', image: '/icons/3d/buyer-finder.png', title: 'Trade', desc: 'Connect with verified buyers and start trading' },
             ].map((item) => (
               <StaggerItem key={item.step}>
                 <div className="text-center group">
@@ -437,7 +437,7 @@ export default function LandingPage() {
                     transition={{ type: 'spring', stiffness: 300 }}
                     className="w-16 h-16 rounded-2xl bg-teal/10 border border-teal/20 flex items-center justify-center mx-auto mb-4 group-hover:bg-teal/20 transition-colors"
                   >
-                    <item.icon size={28} className="text-teal" />
+                    <Image src={item.image} alt={item.title} width={40} height={40} className="object-contain drop-shadow-sm" />
                   </motion.div>
                   <span className="text-saffron font-heading font-bold text-sm">{item.step}</span>
                   <h3 className="font-heading font-bold text-xl text-text-primary mt-1 mb-2">{item.title}</h3>
