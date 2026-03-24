@@ -76,10 +76,15 @@ export default function RootLayout({
             position="top-right"
             toastOptions={{
               style: {
-                background: '#162a45',
-                color: '#f0f4ff',
-                border: '1px solid rgba(255,255,255,0.1)',
+                background: '#ffffff',
+                color: '#1E293B',
+                border: '1px solid #E2E8F0',
+                boxShadow: '0 4px 24px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04)',
+                borderRadius: '12px',
+                fontSize: '14px',
               },
+              success: { iconTheme: { primary: '#1ABC9C', secondary: '#ffffff' } },
+              error: { iconTheme: { primary: '#EF4444', secondary: '#ffffff' } },
             }}
           />
           </CurrencyProvider>

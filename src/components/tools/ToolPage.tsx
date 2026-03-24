@@ -42,6 +42,21 @@ interface ConversationTurn {
   label?: string; // Short label for history pills e.g. "1000 units"
 }
 
+interface ResultEntry {
+  id: string;
+  queryLabel: string;
+  isFollowUp: boolean;
+  data: {
+    result: string;
+    confidence: string;
+    source: string;
+    timestamp: string;
+    disclaimer: string;
+    usage: { used: number; limit: number };
+    demoMode?: boolean;
+  };
+}
+
 // Suggestion chips per tool
 const FOLLOW_UP_CHIPS: Record<string, { label: string; prompt: string }[]> = {
   'landed-cost': [
@@ -185,15 +200,7 @@ const markdownComponents = {
 export default function ToolPage({ toolId, title, description, icon, fields, examples, resultFooter }: ToolPageProps) {
   const { currencyInfo, currency, rates } = useCurrency();
   const [formData, setFormData] = useState<Record<string, string>>({});
-  const [result, setResult] = useState<{
-    result: string;
-    confidence: string;
-    source: string;
-    timestamp: string;
-    disclaimer: string;
-    usage: { used: number; limit: number };
-    demoMode?: boolean;
-  } | null>(null);
+  const [results, setResults] = useState<ResultEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [errorInfo, setErrorInfo] = useState<ErrorInfo | null>(null);
   const [inputCollapsed, setInputCollapsed] = useState(false);
@@ -207,13 +214,14 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
   const resultsEndRef = useRef<HTMLDivElement>(null);
 
   const chips = FOLLOW_UP_CHIPS[toolId] || DEFAULT_CHIPS;
+  const latestResult = results.length > 0 ? results[results.length - 1].data : null;
 
   // Scroll to bottom of results when new result arrives
   useEffect(() => {
-    if (result && resultsEndRef.current) {
+    if (results.length > 0 && resultsEndRef.current) {
       resultsEndRef.current.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
     }
-  }, [result]);
+  }, [results]);
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     setFormData({ ...formData, [e.target.name]: e.target.value });
@@ -236,8 +244,8 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
     if (e) e.preventDefault();
     setLoading(true);
     setErrorInfo(null);
-    setResult(null);
-    // Reset conversation on new primary submit
+    // Reset results and conversation on new primary submit
+    setResults([]);
     setConversation([]);
     setShowHistory(false);
 
@@ -269,7 +277,8 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
         return;
       }
 
-      setResult(data);
+      const shortQuery = queryStr.split('\n').slice(0, 2).join(' · ');
+      setResults([{ id: Date.now().toString(), queryLabel: shortQuery, isFollowUp: false, data }]);
       setInputCollapsed(true);
       // Store the initial conversation turn
       setConversation([
@@ -327,14 +336,23 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
       // Cap at 10 turns (20 messages) — show "Start New Analysis" beyond that
       setConversation(newConversation);
 
-      // Smoothly update the result
-      setResult(prev => prev ? {
-        ...prev,
-        result: data.result,
-        timestamp: data.timestamp,
-        usage: data.usage,
-        demoMode: data.demoMode,
-      } : data);
+      // Append new result to the chat history
+      setResults(prev => {
+        const latest = prev[prev.length - 1];
+        const updatedData = latest ? {
+          ...latest.data,
+          result: data.result,
+          timestamp: data.timestamp,
+          usage: data.usage,
+          demoMode: data.demoMode,
+        } : data;
+        return [...prev, {
+          id: Date.now().toString(),
+          queryLabel: shortLabel,
+          isFollowUp: true,
+          data: updatedData,
+        }];
+      });
 
     } catch {
       toast.error('Network error. Check your connection.');
@@ -356,7 +374,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
   };
 
   const handleNewAnalysis = () => {
-    setResult(null);
+    setResults([]);
     setConversation([]);
     setInputCollapsed(false);
     setShowHistory(false);
@@ -364,18 +382,18 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
   };
 
   const copyResult = () => {
-    if (result) {
-      navigator.clipboard.writeText(result.result);
+    if (latestResult) {
+      navigator.clipboard.writeText(latestResult.result);
       toast.success('Copied to clipboard');
     }
   };
 
   const downloadPDF = () => {
-    if (!result) return;
+    if (!latestResult) return;
 
     try {
       const queryStr = buildQueryString();
-      const rawText = result.result;
+      const rawText = latestResult.result;
       const dateStr = new Date().toISOString().split('T')[0];
       const toolSlug = toolId.replace(/[^a-z0-9]/g, '-');
 
@@ -587,12 +605,9 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
     }
   };
 
-  // Count follow-up turns (user messages after the initial one)
-  const followUpCount = Math.max(0, Math.floor(conversation.length / 2) - 1);
+  // Count follow-up turns (entries after the first)
+  const followUpCount = Math.max(0, results.length - 1);
   const maxFollowUps = 10;
-  const followUpHistory = conversation
-    .filter(t => t.role === 'user' && t.label !== 'Initial query')
-    .map(t => t.label || '');
 
   return (
     <ToolAccessGate toolId={toolId} toolName={TOOL_NAMES[toolId] || title}>
@@ -766,13 +781,13 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
           <div className="flex items-center justify-between mb-4">
             <h2 className="font-heading font-semibold text-lg text-text-primary">Results</h2>
             <AnimatePresence>
-              {result && (
+              {latestResult && (
                 <motion.div
                   initial={{ opacity: 0, scale: 0.8 }}
                   animate={{ opacity: 1, scale: 1 }}
                   className="flex gap-1.5"
                 >
-                  <button onClick={copyResult} className="text-text-secondary hover:text-teal p-1.5 rounded-lg hover:bg-gray-50 transition-colors" title="Copy">
+                  <button onClick={copyResult} className="text-text-secondary hover:text-teal p-1.5 rounded-lg hover:bg-gray-50 transition-colors" title="Copy latest">
                     <Copy size={16} />
                   </button>
                   <button onClick={downloadPDF} className="text-text-secondary hover:text-teal p-1.5 rounded-lg hover:bg-gray-50 transition-colors" title="Download PDF">
@@ -783,7 +798,8 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
             </AnimatePresence>
           </div>
 
-          <AnimatePresence mode="wait">
+          {/* Error state */}
+          <AnimatePresence>
             {errorInfo && (
               <motion.div
                 key="error"
@@ -836,307 +852,266 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                 </div>
               </motion.div>
             )}
+          </AnimatePresence>
 
-            {!result && !errorInfo && !loading && (
+          {/* Empty state */}
+          {results.length === 0 && !errorInfo && !loading && (
+            <motion.div
+              key="empty"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="flex flex-col items-center justify-center h-64 text-center"
+            >
               <motion.div
-                key="empty"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="flex flex-col items-center justify-center h-64 text-center"
+                animate={{ y: [0, -6, 0] }}
+                transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
+                className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mb-4"
               >
-                <motion.div
-                  animate={{ y: [0, -6, 0] }}
-                  transition={{ duration: 3, repeat: Infinity, ease: 'easeInOut' }}
-                  className="w-16 h-16 rounded-2xl bg-gray-50 flex items-center justify-center mb-4"
-                >
-                  {icon}
-                </motion.div>
-                <p className="text-text-secondary text-sm">Enter your query and click &quot;Analyse with AI&quot;</p>
-                <p className="text-gray-400 text-xs mt-1">Results will appear here</p>
+                {icon}
               </motion.div>
-            )}
+              <p className="text-text-secondary text-sm">Enter your query and click &quot;Analyse with AI&quot;</p>
+              <p className="text-gray-400 text-xs mt-1">Results will appear here</p>
+            </motion.div>
+          )}
 
-            {loading && !followUpLoading && (
-              <motion.div
-                key="loading"
-                initial={{ opacity: 0 }}
-                animate={{ opacity: 1 }}
-                exit={{ opacity: 0 }}
-                className="flex flex-col items-center justify-center h-64"
-              >
-                <div className="relative mb-6">
-                  <div className="w-12 h-12 border-2 border-teal/20 rounded-full" />
-                  <div className="absolute inset-0 w-12 h-12 border-2 border-transparent border-t-teal rounded-full animate-spin" />
-                </div>
-                <p className="text-text-primary text-sm font-medium">AI is analyzing your query...</p>
-                <p className="text-gray-400 text-xs mt-1">This usually takes 10-30 seconds</p>
+          {/* Initial loading state (no results yet) */}
+          {loading && results.length === 0 && (
+            <motion.div
+              key="loading"
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              className="flex flex-col items-center justify-center h-64"
+            >
+              <div className="relative mb-6">
+                <div className="w-12 h-12 border-2 border-teal/20 rounded-full" />
+                <div className="absolute inset-0 w-12 h-12 border-2 border-transparent border-t-teal rounded-full animate-spin" />
+              </div>
+              <p className="text-text-primary text-sm font-medium">AI is analyzing your query...</p>
+              <p className="text-gray-400 text-xs mt-1">This usually takes 10-30 seconds</p>
+              <div className="w-full mt-6 space-y-2">
+                <div className="skeleton h-3 w-full rounded" />
+                <div className="skeleton h-3 w-4/5 rounded" />
+                <div className="skeleton h-3 w-3/5 rounded" />
+              </div>
+            </motion.div>
+          )}
 
-                {/* Loading skeleton preview */}
-                <div className="w-full mt-6 space-y-2">
-                  <div className="skeleton h-3 w-full rounded" />
-                  <div className="skeleton h-3 w-4/5 rounded" />
-                  <div className="skeleton h-3 w-3/5 rounded" />
-                </div>
-              </motion.div>
-            )}
-
-            {result && (
-              <motion.div
-                key="result"
-                initial={{ opacity: 0, y: 16 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ duration: 0.5, ease: [0.22, 0.61, 0.36, 1] }}
-                className="space-y-4"
-              >
-                {/* Demo Mode Banner */}
-                {result.demoMode && (
-                  <motion.div
-                    initial={{ opacity: 0, y: -8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/20 rounded-xl px-4 py-2.5 mb-2"
-                  >
-                    <Zap size={16} className="text-amber-400 flex-shrink-0" />
-                    <div>
-                      <p className="text-amber-300 text-xs font-semibold">DEMO MODE</p>
-                      <p className="text-amber-300/70 text-xs">Showing sample data — AI service is unavailable. Results are illustrative examples.</p>
-                    </div>
-                  </motion.div>
-                )}
-
-                {/* Meta info */}
-                <div className="flex flex-wrap gap-2.5">
-                  <motion.span
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.1 }}
-                    className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-green-brand/10 text-green-light border border-green-light/20"
-                  >
-                    <CheckCircle size={12} /> Confidence: {result.confidence}
-                  </motion.span>
-                  <motion.span
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.15 }}
-                    className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-blue-brand/10 text-blue-light border border-blue-light/20"
-                  >
-                    <Database size={12} /> {result.source}
-                  </motion.span>
-                  <motion.span
-                    initial={{ opacity: 0, scale: 0.8 }}
-                    animate={{ opacity: 1, scale: 1 }}
-                    transition={{ delay: 0.2 }}
-                    className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-gray-50 text-text-secondary border border-border-light"
-                  >
-                    <Clock size={12} /> {new Date(result.timestamp).toLocaleString('en-IN')}
-                  </motion.span>
-                  {currency !== 'INR' && rates && rates[currency] && (
-                    <motion.span
-                      initial={{ opacity: 0, scale: 0.8 }}
-                      animate={{ opacity: 1, scale: 1 }}
-                      transition={{ delay: 0.25 }}
-                      className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-saffron/10 text-saffron border border-saffron/20"
-                    >
-                      {currencyInfo.flag} 1 {currency} = ₹{rates[currency].toFixed(2)}
-                    </motion.span>
-                  )}
-                </div>
-
-                {/* Usage bar */}
-                <div className="flex items-center gap-3">
-                  <div className="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden">
-                    <motion.div
-                      initial={{ width: 0 }}
-                      animate={{ width: `${(result.usage.used / result.usage.limit) * 100}%` }}
-                      transition={{ duration: 0.8, delay: 0.3 }}
-                      className="h-full bg-gradient-to-r from-saffron to-saffron-light rounded-full"
-                    />
-                  </div>
-                  <span className="text-xs text-text-secondary whitespace-nowrap">{result.usage.used} / {result.usage.limit}</span>
-                </div>
-
-                {/* Follow-up loading indicator — shown ABOVE results */}
-                <AnimatePresence>
-                  {followUpLoading && (
-                    <motion.div
-                      initial={{ opacity: 0, height: 0 }}
-                      animate={{ opacity: 1, height: 'auto' }}
-                      exit={{ opacity: 0, height: 0 }}
-                      className="flex items-center gap-3 bg-teal/5 border border-teal/15 rounded-xl px-4 py-3"
-                    >
-                      <div className="relative">
-                        <div className="w-5 h-5 border-2 border-teal/20 rounded-full" />
-                        <div className="absolute inset-0 w-5 h-5 border-2 border-transparent border-t-teal rounded-full animate-spin" />
-                      </div>
-                      <span className="text-teal text-sm font-medium">Recalculating...</span>
-                    </motion.div>
-                  )}
-                </AnimatePresence>
-
-                {/* Result content */}
+          {/* ═══════════════════════════════════════════════ */}
+          {/* CHAT-STYLE RESULTS THREAD                      */}
+          {/* ═══════════════════════════════════════════════ */}
+          {results.length > 0 && (
+            <div className="space-y-6">
+              {results.map((entry, idx) => (
                 <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.25 }}
-                  className={`bg-gray-50 rounded-xl p-4 border border-border-light transition-opacity duration-300 ${followUpLoading ? 'opacity-60' : 'opacity-100'}`}
-                >
-                  <div className="prose-chat text-text-primary text-sm leading-relaxed space-y-3">
-                    <ReactMarkdown
-                      remarkPlugins={[remarkGfm]}
-                      components={markdownComponents}
-                    >
-                      {result.result}
-                    </ReactMarkdown>
-                  </div>
-                </motion.div>
-
-                {/* Disclaimer */}
-                <motion.div
-                  initial={{ opacity: 0 }}
-                  animate={{ opacity: 1 }}
-                  transition={{ delay: 0.4 }}
-                  className="flex items-start gap-2 bg-gold/5 border border-gold/15 rounded-xl p-3"
-                >
-                  <AlertTriangle size={14} className="text-gold flex-shrink-0 mt-0.5" />
-                  <p className="text-gold/80 text-xs">{result.disclaimer}</p>
-                </motion.div>
-
-                {/* Custom result footer (e.g., Buyer Finder contact actions) */}
-                {resultFooter && (
-                  <motion.div
-                    initial={{ opacity: 0, y: 8 }}
-                    animate={{ opacity: 1, y: 0 }}
-                    transition={{ delay: 0.5 }}
-                  >
-                    {resultFooter({ result: result.result, formData })}
-                  </motion.div>
-                )}
-
-                {/* ═══════════════════════════════════════════════ */}
-                {/* FOLLOW-UP CHAT BAR                             */}
-                {/* ═══════════════════════════════════════════════ */}
-                <motion.div
-                  initial={{ opacity: 0, y: 12 }}
+                  key={entry.id}
+                  initial={{ opacity: 0, y: 16 }}
                   animate={{ opacity: 1, y: 0 }}
-                  transition={{ delay: 0.6 }}
-                  className="mt-6 pt-5 border-t border-border-light"
+                  transition={{ duration: 0.45, ease: [0.22, 0.61, 0.36, 1] }}
+                  className="space-y-3"
                 >
-                  {/* Conversation History Pills */}
-                  {followUpHistory.length > 0 && (
-                    <div className="mb-3">
-                      <button
-                        onClick={() => setShowHistory(!showHistory)}
-                        className="flex items-center gap-1.5 text-xs text-text-secondary hover:text-teal transition-colors mb-2"
-                      >
-                        <History size={12} />
-                        <span>{followUpHistory.length} follow-up{followUpHistory.length > 1 ? 's' : ''}</span>
-                        <ChevronUp size={12} className={`transition-transform duration-200 ${showHistory ? '' : 'rotate-180'}`} />
-                      </button>
-                      <AnimatePresence>
-                        {showHistory && (
-                          <motion.div
-                            initial={{ height: 0, opacity: 0 }}
-                            animate={{ height: 'auto', opacity: 1 }}
-                            exit={{ height: 0, opacity: 0 }}
-                            className="flex flex-wrap gap-1.5 overflow-hidden mb-2"
-                          >
-                            {followUpHistory.map((label, i) => (
-                              <span key={i} className="text-[10px] bg-gray-50 text-text-secondary px-2 py-1 rounded-full border border-gray-200">
-                                You asked: {label}
-                              </span>
-                            ))}
-                          </motion.div>
-                        )}
-                      </AnimatePresence>
+                  {/* Separator between entries */}
+                  {idx > 0 && (
+                    <div className="flex items-center gap-3 pt-2">
+                      <div className="flex-1 h-px bg-border-light" />
+                      <span className="text-[10px] text-text-secondary bg-gray-50 border border-border-light px-2.5 py-1 rounded-full whitespace-nowrap flex items-center gap-1">
+                        <RefreshCw size={10} /> Recalculated
+                      </span>
+                      <div className="flex-1 h-px bg-border-light" />
                     </div>
                   )}
 
-                  {/* Max follow-ups reached */}
-                  {followUpCount >= maxFollowUps ? (
-                    <div className="text-center py-3">
-                      <p className="text-text-secondary text-xs mb-3">You&apos;ve reached the follow-up limit for this session.</p>
+                  {/* "You asked" label */}
+                  <div className="flex items-start gap-2">
+                    <div className="flex-shrink-0 w-6 h-6 rounded-full bg-teal/10 border border-teal/20 flex items-center justify-center mt-0.5">
+                      <MessageCircle size={12} className="text-teal" />
+                    </div>
+                    <div className="bg-gray-50 border border-border-light rounded-xl px-3 py-2 text-xs text-text-secondary max-w-[85%]">
+                      {entry.isFollowUp ? (
+                        <span><span className="font-medium text-teal">Follow-up:</span> {entry.queryLabel}</span>
+                      ) : (
+                        <span><span className="font-medium text-text-primary">Query:</span> {entry.queryLabel}</span>
+                      )}
+                    </div>
+                  </div>
+
+                  {/* Demo Mode Banner */}
+                  {entry.data.demoMode && (
+                    <div className="flex items-center gap-2 bg-amber-500/10 border border-amber-500/20 rounded-xl px-4 py-2.5">
+                      <Zap size={16} className="text-amber-400 flex-shrink-0" />
+                      <div>
+                        <p className="text-amber-300 text-xs font-semibold">DEMO MODE</p>
+                        <p className="text-amber-300/70 text-xs">Showing sample data — AI service is unavailable.</p>
+                      </div>
+                    </div>
+                  )}
+
+                  {/* Meta pills */}
+                  <div className="flex flex-wrap gap-2">
+                    <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-green-brand/10 text-green-light border border-green-light/20">
+                      <CheckCircle size={12} /> {entry.data.confidence}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-blue-brand/10 text-blue-light border border-blue-light/20">
+                      <Database size={12} /> {entry.data.source}
+                    </span>
+                    <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-gray-50 text-text-secondary border border-border-light">
+                      <Clock size={12} /> {new Date(entry.data.timestamp).toLocaleString('en-IN')}
+                    </span>
+                    {currency !== 'INR' && rates && rates[currency] && (
+                      <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-saffron/10 text-saffron border border-saffron/20">
+                        {currencyInfo.flag} 1 {currency} = ₹{rates[currency].toFixed(2)}
+                      </span>
+                    )}
+                  </div>
+
+                  {/* Usage bar — only on latest */}
+                  {idx === results.length - 1 && (
+                    <div className="flex items-center gap-3">
+                      <div className="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden">
+                        <motion.div
+                          initial={{ width: 0 }}
+                          animate={{ width: `${(entry.data.usage.used / entry.data.usage.limit) * 100}%` }}
+                          transition={{ duration: 0.8, delay: 0.2 }}
+                          className="h-full bg-gradient-to-r from-saffron to-saffron-light rounded-full"
+                        />
+                      </div>
+                      <span className="text-xs text-text-secondary whitespace-nowrap">{entry.data.usage.used} / {entry.data.usage.limit}</span>
+                    </div>
+                  )}
+
+                  {/* Result content */}
+                  <div className="bg-gray-50 rounded-xl p-4 border border-border-light">
+                    <div className="prose-chat text-text-primary text-sm leading-relaxed space-y-3">
+                      <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+                        {entry.data.result}
+                      </ReactMarkdown>
+                    </div>
+                  </div>
+
+                  {/* Disclaimer */}
+                  <div className="flex items-start gap-2 bg-gold/5 border border-gold/15 rounded-xl p-3">
+                    <AlertTriangle size={14} className="text-gold flex-shrink-0 mt-0.5" />
+                    <p className="text-gold/80 text-xs">{entry.data.disclaimer}</p>
+                  </div>
+
+                  {/* Custom result footer — only on latest */}
+                  {idx === results.length - 1 && resultFooter && (
+                    <div>
+                      {resultFooter({ result: entry.data.result, formData })}
+                    </div>
+                  )}
+                </motion.div>
+              ))}
+
+              {/* Follow-up loading indicator — below last result */}
+              <AnimatePresence>
+                {followUpLoading && (
+                  <motion.div
+                    initial={{ opacity: 0, height: 0 }}
+                    animate={{ opacity: 1, height: 'auto' }}
+                    exit={{ opacity: 0, height: 0 }}
+                    className="flex items-center gap-3 bg-teal/5 border border-teal/15 rounded-xl px-4 py-3"
+                  >
+                    <div className="relative">
+                      <div className="w-5 h-5 border-2 border-teal/20 rounded-full" />
+                      <div className="absolute inset-0 w-5 h-5 border-2 border-transparent border-t-teal rounded-full animate-spin" />
+                    </div>
+                    <span className="text-teal text-sm font-medium">Recalculating...</span>
+                  </motion.div>
+                )}
+              </AnimatePresence>
+
+              {/* ═══════════════════════════════════════════════ */}
+              {/* FOLLOW-UP CHAT BAR                             */}
+              {/* ═══════════════════════════════════════════════ */}
+              <motion.div
+                initial={{ opacity: 0, y: 12 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.3 }}
+                className="pt-5 border-t border-border-light"
+              >
+                {followUpCount >= maxFollowUps ? (
+                  <div className="text-center py-3">
+                    <p className="text-text-secondary text-xs mb-3">You&apos;ve reached the follow-up limit for this session.</p>
+                    <motion.button
+                      whileHover={{ scale: 1.02 }}
+                      whileTap={{ scale: 0.98 }}
+                      onClick={handleNewAnalysis}
+                      className="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-xl bg-gradient-to-r from-saffron to-saffron-light text-white shadow-lg shadow-saffron/20"
+                    >
+                      <RefreshCw size={14} /> Start New Analysis
+                    </motion.button>
+                  </div>
+                ) : (
+                  <>
+                    {/* Suggestion Chips */}
+                    <div className="flex flex-wrap gap-2 mb-3">
+                      {chips.map((chip, i) => (
+                        <motion.button
+                          key={i}
+                          type="button"
+                          whileHover={{ scale: 1.03 }}
+                          whileTap={{ scale: 0.97 }}
+                          onClick={() => handleChipClick(chip.prompt)}
+                          className="text-xs bg-gray-50 text-text-secondary hover:text-teal hover:bg-gray-100 px-3 py-1.5 rounded-full border border-border-light hover:border-teal/30 transition-all"
+                        >
+                          {chip.label}
+                        </motion.button>
+                      ))}
+                    </div>
+
+                    {/* Chat Input Bar */}
+                    <div className="flex items-center gap-2">
+                      <div className="flex-1 relative">
+                        <MessageCircle size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
+                        <input
+                          ref={followUpInputRef}
+                          type="text"
+                          value={followUpText}
+                          onChange={(e) => setFollowUpText(e.target.value)}
+                          onKeyDown={(e) => {
+                            if (e.key === 'Enter' && !e.shiftKey) {
+                              e.preventDefault();
+                              handleFollowUp();
+                            }
+                          }}
+                          placeholder="Want to change something? Ask here..."
+                          disabled={followUpLoading}
+                          className="w-full bg-white border border-border-light focus:border-teal/50 rounded-xl pl-10 pr-4 py-3 text-sm text-text-primary placeholder:text-gray-400 focus:outline-none transition-all disabled:opacity-50"
+                        />
+                        {followUpText && (
+                          <button
+                            onClick={() => setFollowUpText('')}
+                            className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-text-secondary transition-colors"
+                          >
+                            <X size={14} />
+                          </button>
+                        )}
+                      </div>
                       <motion.button
-                        whileHover={{ scale: 1.02 }}
-                        whileTap={{ scale: 0.98 }}
-                        onClick={handleNewAnalysis}
-                        className="inline-flex items-center gap-2 text-sm font-medium px-4 py-2 rounded-xl bg-gradient-to-r from-saffron to-saffron-light text-white shadow-lg shadow-saffron/20"
+                        whileHover={!followUpLoading ? { scale: 1.05 } : {}}
+                        whileTap={!followUpLoading ? { scale: 0.95 } : {}}
+                        onClick={() => handleFollowUp()}
+                        disabled={!followUpText.trim() || followUpLoading}
+                        className="bg-gradient-to-r from-saffron to-saffron-light text-white p-3 rounded-xl shadow-lg shadow-saffron/20 disabled:opacity-30 disabled:cursor-not-allowed transition-opacity"
                       >
-                        <RefreshCw size={14} /> Start New Analysis
+                        {followUpLoading ? (
+                          <RefreshCw size={18} className="animate-spin" />
+                        ) : (
+                          <ArrowUp size={18} />
+                        )}
                       </motion.button>
                     </div>
-                  ) : (
-                    <>
-                      {/* Suggestion Chips */}
-                      <div className="flex flex-wrap gap-2 mb-3">
-                        {chips.map((chip, i) => (
-                          <motion.button
-                            key={i}
-                            type="button"
-                            whileHover={{ scale: 1.03 }}
-                            whileTap={{ scale: 0.97 }}
-                            onClick={() => handleChipClick(chip.prompt)}
-                            className="text-xs bg-gray-50 text-text-secondary hover:text-teal hover:bg-gray-100 px-3 py-1.5 rounded-full border border-border-light hover:border-teal/30 transition-all"
-                          >
-                            {chip.label}
-                          </motion.button>
-                        ))}
-                      </div>
 
-                      {/* Chat Input Bar */}
-                      <div className="flex items-center gap-2">
-                        <div className="flex-1 relative">
-                          <MessageCircle size={16} className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                          <input
-                            ref={followUpInputRef}
-                            type="text"
-                            value={followUpText}
-                            onChange={(e) => setFollowUpText(e.target.value)}
-                            onKeyDown={(e) => {
-                              if (e.key === 'Enter' && !e.shiftKey) {
-                                e.preventDefault();
-                                handleFollowUp();
-                              }
-                            }}
-                            placeholder="Want to change something? Ask here..."
-                            disabled={followUpLoading}
-                            className="w-full bg-white border border-border-light focus:border-teal/50 rounded-xl pl-10 pr-4 py-3 text-sm text-text-primary placeholder:text-gray-400 focus:outline-none transition-all disabled:opacity-50"
-                          />
-                          {followUpText && (
-                            <button
-                              onClick={() => setFollowUpText('')}
-                              className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-text-secondary transition-colors"
-                            >
-                              <X size={14} />
-                            </button>
-                          )}
-                        </div>
-                        <motion.button
-                          whileHover={!followUpLoading ? { scale: 1.05 } : {}}
-                          whileTap={!followUpLoading ? { scale: 0.95 } : {}}
-                          onClick={() => handleFollowUp()}
-                          disabled={!followUpText.trim() || followUpLoading}
-                          className="bg-gradient-to-r from-saffron to-saffron-light text-white p-3 rounded-xl shadow-lg shadow-saffron/20 disabled:opacity-30 disabled:cursor-not-allowed transition-opacity"
-                        >
-                          {followUpLoading ? (
-                            <RefreshCw size={18} className="animate-spin" />
-                          ) : (
-                            <ArrowUp size={18} />
-                          )}
-                        </motion.button>
-                      </div>
-
-                      {/* Helper text */}
-                      <p className="text-gray-400 text-[10px] mt-2 text-center">
-                        e.g. &quot;What if I import 1000 units?&quot; &middot; &quot;Change price to $300&quot; &middot; &quot;Same but from Germany&quot;
-                      </p>
-                    </>
-                  )}
-                </motion.div>
-
-                <div ref={resultsEndRef} />
+                    <p className="text-gray-400 text-[10px] mt-2 text-center">
+                      e.g. &quot;What if I import 1000 units?&quot; &middot; &quot;Change price to $300&quot; &middot; &quot;Same but from Germany&quot;
+                    </p>
+                  </>
+                )}
               </motion.div>
-            )}
-          </AnimatePresence>
+
+              <div ref={resultsEndRef} />
+            </div>
+          )}
         </motion.div>
       </div>
     </div>

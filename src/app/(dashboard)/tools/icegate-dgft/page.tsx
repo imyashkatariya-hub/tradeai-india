@@ -9,7 +9,7 @@ export default function IcegateDgftPage() {
       toolId="icegate-dgft"
       title="ICEGATE & DGFT Hub"
       description="Shipping bill tracking, IEC dashboard, duty drawback claims, DGFT licenses & latest government notifications — all in one place"
-      icon={<Image src="/icons/3d/iec-card.png" alt="ICEGATE" width={44} height={44} className="object-contain" />}
+      icon={<Image src="/icons/3d/icegate.png" alt="ICEGATE" width={44} height={44} className="object-contain" />}
       fields={[
         {
           name: 'query_type',

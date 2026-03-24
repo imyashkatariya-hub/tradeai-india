@@ -9,7 +9,7 @@ export default function SanctionsCheckerPage() {
       toolId="sanctions-checker"
       title="Sanctions Checker"
       description="Screen companies and individuals against global sanctions lists, restricted party databases, and denied persons lists to ensure trade compliance."
-      icon={<Image src="/icons/3d/compliance-shield.png" alt="Sanctions Checker" width={44} height={44} className="object-contain" />}
+      icon={<Image src="/icons/3d/sanctions.png" alt="Sanctions Checker" width={44} height={44} className="object-contain" />}
       fields={[
         {
           name: 'entityName',

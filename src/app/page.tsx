@@ -19,25 +19,26 @@ import {
 
 // 3D icon image mapping for tool cards
 const tool3dIcons: Record<string, string> = {
-  'hs-code-classifier': '/icons/3d/hscode-search.png',
-  'hs-code': '/icons/3d/hscode-search.png',
-  'duty-calculator': '/icons/3d/duty-calculator.png',
-  'fta-finder': '/icons/3d/fta-globe.png',
-  'compliance-dashboard': '/icons/3d/compliance-monitor.png',
-  'landed-cost': '/icons/3d/exchange-rate.png',
-  'icegate-dgft': '/icons/3d/iec-card.png',
+  'hs-code-classifier': '/icons/3d/hs-code.png',
+  'hs-code': '/icons/3d/hs-code.png',
+  'duty-calculator': '/icons/3d/duty-calc.png',
+  'fta-finder': '/icons/3d/fta-finder.png',
+  'compliance-dashboard': '/icons/3d/compliance.png',
+  'landed-cost': '/icons/3d/landed-cost.png',
+  'landed-cost-calculator': '/icons/3d/landed-cost.png',
+  'icegate-dgft': '/icons/3d/icegate.png',
   'document-generator': '/icons/3d/doc-generator.png',
-  'trade-intelligence': '/icons/3d/data-chart.png',
-  'trade-intelligence-pro': '/icons/3d/growth-chart.png',
-  'smart-doc-processor': '/icons/3d/ai-scan.png',
-  'supply-chain': '/icons/3d/supply-map.png',
-  'buyer-finder': '/icons/3d/buyer-card.png',
-  'freight-predictor': '/icons/3d/globe-network.png',
-  'sanctions-checker': '/icons/3d/compliance-shield.png',
-  'packaging-compliance': '/icons/3d/market-products.png',
-  'trade-finance': '/icons/3d/pricing-coins.png',
-  'customs-assistant': '/icons/3d/shield-check.png',
-  'document-checker': '/icons/3d/document-folder.png',
+  'trade-intelligence': '/icons/3d/trade-intel.png',
+  'trade-intelligence-pro': '/icons/3d/trade-intel-pro.png',
+  'smart-doc-processor': '/icons/3d/smart-doc.png',
+  'supply-chain': '/icons/3d/supply-chain.png',
+  'buyer-finder': '/icons/3d/buyer-finder.png',
+  'freight-predictor': '/icons/3d/freight.png',
+  'sanctions-checker': '/icons/3d/sanctions.png',
+  'packaging-compliance': '/icons/3d/packaging.png',
+  'trade-finance': '/icons/3d/trade-finance.png',
+  'customs-assistant': '/icons/3d/customs.png',
+  'document-checker': '/icons/3d/doc-checker.png',
 };
 
 // Icons that need larger rendering due to compact illustration
@@ -158,7 +159,12 @@ export default function LandingPage() {
           </Link>
         </div>
 
-        <button className="md:hidden text-text-primary" onClick={() => setMobileMenuOpen(!mobileMenuOpen)}>
+        <button
+          className="md:hidden text-text-primary p-2.5 rounded-lg hover:bg-gray-100 transition-colors"
+          onClick={() => setMobileMenuOpen(!mobileMenuOpen)}
+          aria-label={mobileMenuOpen ? 'Close menu' : 'Open menu'}
+          aria-expanded={mobileMenuOpen}
+        >
           {mobileMenuOpen ? <X size={24} /> : <Menu size={24} />}
         </button>
       </motion.nav>
@@ -231,7 +237,7 @@ export default function LandingPage() {
             </FadeIn>
 
             <FadeIn delay={0.55}>
-              <p className="text-text-secondary/60 text-sm mb-10">
+              <p className="text-text-secondary/80 text-sm mb-10">
                 10 AI tools. Verified marketplace. Hindi & English support.
               </p>
             </FadeIn>

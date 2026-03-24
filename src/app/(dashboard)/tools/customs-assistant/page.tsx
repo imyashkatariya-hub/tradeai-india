@@ -9,7 +9,7 @@ export default function CustomsAssistantPage() {
       toolId="customs-assistant"
       title="Customs Declaration Assistant"
       description="Step-by-step customs declaration guidance. Get HS classification, duty estimation, FTA checks, compliance validation, and a readiness score — all in one analysis."
-      icon={<Image src="/icons/3d/shield-check.png" alt="Customs" width={44} height={44} className="object-contain" />}
+      icon={<Image src="/icons/3d/customs.png" alt="Customs" width={44} height={44} className="object-contain" />}
       fields={[
         {
           name: 'product',

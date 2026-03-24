@@ -10,6 +10,8 @@ export function LogoIcon({ size = 36, className = '' }: { size?: number; classNa
       fill="none"
       xmlns="http://www.w3.org/2000/svg"
       className={className}
+      aria-hidden="true"
+      focusable="false"
     >
       {/* Background rounded square */}
       <rect width="48" height="48" rx="12" fill={`url(#${id})`} />

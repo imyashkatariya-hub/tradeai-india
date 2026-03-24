@@ -34,11 +34,11 @@ const statIconMap: Record<string, string> = {
 
 // ========== Icon map for tool icons in recent queries (3D icons) ==========
 const toolIconMap: Record<string, string> = {
-  Search: '/icons/3d/hscode-search.png',
-  Calculator: '/icons/3d/duty-calculator.png',
-  FileCheck: '/icons/3d/documents.png',
-  Users: '/icons/3d/buyer-card.png',
-  Ship: '/icons/3d/supply-map.png',
+  Search: '/icons/3d/hs-code.png',
+  Calculator: '/icons/3d/duty-calc.png',
+  FileCheck: '/icons/3d/doc-checker.png',
+  Users: '/icons/3d/buyer-finder.png',
+  Ship: '/icons/3d/freight.png',
 };
 
 // ========== Animated count-up component ==========
@@ -800,7 +800,7 @@ export default function DashboardPage() {
               </thead>
               <tbody>
                 {mockRecentQueries.map((query, index) => {
-                  const toolIconSrc = toolIconMap[query.toolIcon] || '/icons/3d/hscode-search.png';
+                  const toolIconSrc = toolIconMap[query.toolIcon] || '/icons/3d/hs-code.png';
                   const confidenceColor =
                     query.confidenceLevel === 'HIGH'
                       ? 'text-green-light bg-green-light/10 border-green-light/20'
@@ -865,7 +865,7 @@ export default function DashboardPage() {
           {/* Mobile Card List */}
           <div className="md:hidden space-y-3">
             {mockRecentQueries.map((query, index) => {
-              const toolIconSrc = toolIconMap[query.toolIcon] || '/icons/3d/hscode-search.png';
+              const toolIconSrc = toolIconMap[query.toolIcon] || '/icons/3d/hs-code.png';
               const confidenceColor =
                 query.confidenceLevel === 'HIGH'
                   ? 'text-green-light bg-green-light/10 border-green-light/20'

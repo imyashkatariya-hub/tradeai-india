@@ -9,7 +9,7 @@ export default function HSCodeClassifierPage() {
       toolId="hs-code"
       title="HS Code Classifier"
       description="Classify your products with accurate HS codes for Indian customs. Describe your product and get the correct tariff classification."
-      icon={<Image src="/icons/3d/hscode-search.png" alt="HS Code" width={44} height={44} className="object-contain" />}
+      icon={<Image src="/icons/3d/hs-code.png" alt="HS Code" width={44} height={44} className="object-contain" />}
       fields={[
         {
           name: 'product',

@@ -9,7 +9,7 @@ export default function ComplianceDashboardPage() {
       toolId="compliance-dashboard"
       title="Compliance Dashboard"
       description="AI-powered compliance health score, deadline calendar, regulatory impact analyzer & audit trail for expert traders"
-      icon={<Image src="/icons/3d/compliance-monitor.png" alt="Compliance" width={44} height={44} className="object-contain" />}
+      icon={<Image src="/icons/3d/compliance.png" alt="Compliance" width={44} height={44} className="object-contain" />}
       fields={[
         {
           name: 'check_type',

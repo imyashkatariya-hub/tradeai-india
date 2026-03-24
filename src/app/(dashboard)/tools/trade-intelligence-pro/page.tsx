@@ -9,7 +9,7 @@ export default function TradeIntelligenceProPage() {
       toolId="trade-intelligence-pro"
       title="Trade Intelligence Pro"
       description="Real-time trade flow analysis, competitor tracking, market opportunity finder & price benchmarking for expert traders"
-      icon={<Image src="/icons/3d/growth-chart.png" alt="Trade Intel Pro" width={44} height={44} className="object-contain" />}
+      icon={<Image src="/icons/3d/trade-intel-pro.png" alt="Trade Intel Pro" width={44} height={44} className="object-contain" />}
       fields={[
         {
           name: 'analysis_type',

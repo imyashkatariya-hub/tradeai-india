@@ -61,37 +61,42 @@ function LoginForm() {
 
           <form onSubmit={handleSubmit} className="space-y-4">
             <div>
-              <label className="text-text-primary text-sm font-medium block mb-1.5">Email</label>
+              <label htmlFor="email" className="text-text-primary text-sm font-medium block mb-1.5">Email</label>
               <input
+                id="email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
                 className="w-full bg-white border border-border-light rounded-xl px-4 py-3 text-text-primary placeholder:text-gray-400 focus:outline-none focus:border-teal/50 transition-colors input-glow"
                 placeholder="you@company.com"
+                autoComplete="email"
                 required
               />
             </div>
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label className="text-text-primary text-sm font-medium">Password</label>
+                <label htmlFor="password" className="text-text-primary text-sm font-medium">Password</label>
                 <Link href="/forgot-password" className="text-teal hover:text-teal-dark text-xs font-medium transition-colors">
                   Forgot Password?
                 </Link>
               </div>
               <div className="relative">
                 <input
+                  id="password"
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full bg-white border border-border-light rounded-xl px-4 py-3 text-text-primary placeholder:text-gray-400 focus:outline-none focus:border-teal/50 transition-colors pr-12 input-glow"
                   placeholder="Enter password"
+                  autoComplete="current-password"
                   required
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-teal"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-teal p-1"
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
                   {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
                 </button>

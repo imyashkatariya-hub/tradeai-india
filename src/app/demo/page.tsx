@@ -20,24 +20,24 @@ import ChatWidget from '@/components/ChatWidget';
 /* ─────────── 3D Icon Map ─────────── */
 
 const demo3dIcons: Record<string, string> = {
-  'hs-code': '/icons/3d/hscode-search.png',
-  'duty-calculator': '/icons/3d/duty-calculator.png',
-  'document-checker': '/icons/3d/document-folder.png',
-  'landed-cost': '/icons/3d/exchange-rate.png',
-  'fta-finder': '/icons/3d/fta-globe.png',
-  'sanctions-checker': '/icons/3d/compliance-shield.png',
-  'freight-predictor': '/icons/3d/globe-network.png',
-  'packaging-compliance': '/icons/3d/market-products.png',
-  'trade-intelligence': '/icons/3d/data-chart.png',
-  'buyer-finder': '/icons/3d/buyer-card.png',
+  'hs-code': '/icons/3d/hs-code.png',
+  'duty-calculator': '/icons/3d/duty-calc.png',
+  'document-checker': '/icons/3d/doc-checker.png',
+  'landed-cost': '/icons/3d/landed-cost.png',
+  'fta-finder': '/icons/3d/fta-finder.png',
+  'sanctions-checker': '/icons/3d/sanctions.png',
+  'freight-predictor': '/icons/3d/freight.png',
+  'packaging-compliance': '/icons/3d/packaging.png',
+  'trade-intelligence': '/icons/3d/trade-intel.png',
+  'buyer-finder': '/icons/3d/buyer-finder.png',
   'document-generator': '/icons/3d/doc-generator.png',
-  'trade-finance': '/icons/3d/pricing-coins.png',
-  'customs-assistant': '/icons/3d/shield-check.png',
-  'compliance-dashboard': '/icons/3d/compliance-monitor.png',
-  'smart-doc-processor': '/icons/3d/ai-scan.png',
-  'icegate-dgft': '/icons/3d/iec-card.png',
-  'supply-chain': '/icons/3d/supply-map.png',
-  'trade-intelligence-pro': '/icons/3d/growth-chart.png',
+  'trade-finance': '/icons/3d/trade-finance.png',
+  'customs-assistant': '/icons/3d/customs.png',
+  'compliance-dashboard': '/icons/3d/compliance.png',
+  'smart-doc-processor': '/icons/3d/smart-doc.png',
+  'icegate-dgft': '/icons/3d/icegate.png',
+  'supply-chain': '/icons/3d/supply-chain.png',
+  'trade-intelligence-pro': '/icons/3d/trade-intel-pro.png',
 };
 
 /* ─────────── Helpers ─────────── */
@@ -1355,7 +1355,7 @@ export default function DemoPage() {
                   </Link>
                 </div>
                 <div className="flex items-start gap-4">
-                  <Image src={demo3dIcons[tool.toolId] || '/icons/3d/hscode-search.png'} alt={tool.title} width={48} height={48} className="object-contain icon-3d flex-shrink-0" />
+                  <Image src={demo3dIcons[tool.toolId] || '/icons/3d/hs-code.png'} alt={tool.title} width={48} height={48} className="object-contain icon-3d flex-shrink-0" />
                   <div className="flex-1 min-w-0">
                     <div className="flex items-center gap-2 mb-1">
                       <h3 className="font-heading font-bold text-text-primary text-base">{tool.title}</h3>

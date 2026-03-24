@@ -9,7 +9,7 @@ export default function FreightPredictorPage() {
       toolId="freight-predictor"
       title="Freight Rate Predictor"
       description="Predict current and future freight rates for shipping routes worldwide. Get estimates for different container types and optimize your logistics costs."
-      icon={<Image src="/icons/3d/globe-network.png" alt="Freight Predictor" width={44} height={44} className="object-contain" />}
+      icon={<Image src="/icons/3d/freight.png" alt="Freight Predictor" width={44} height={44} className="object-contain" />}
       fields={[
         {
           name: 'originPort',

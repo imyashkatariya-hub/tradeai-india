@@ -9,7 +9,7 @@ export default function DutyCalculatorPage() {
       toolId="duty-calculator"
       title="Customs Duty Calculator"
       description="Calculate customs duties, GST, and other levies for importing goods into India. Get a complete breakdown of all applicable charges."
-      icon={<Image src="/icons/3d/duty-calculator.png" alt="Duty Calculator" width={44} height={44} className="object-contain" />}
+      icon={<Image src="/icons/3d/duty-calc.png" alt="Duty Calculator" width={44} height={44} className="object-contain" />}
       fields={[
         {
           name: 'product',

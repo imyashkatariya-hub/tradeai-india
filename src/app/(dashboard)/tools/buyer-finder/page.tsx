@@ -10,7 +10,7 @@ export default function BuyerSupplierFinderPage() {
       toolId="buyer-finder"
       title="Buyer/Supplier Finder"
       description="Find potential buyers and suppliers for your products across global markets. Get matched with verified trade partners based on your requirements."
-      icon={<Image src="/icons/3d/buyer-card.png" alt="Buyer Finder" width={44} height={44} className="object-contain" />}
+      icon={<Image src="/icons/3d/buyer-finder.png" alt="Buyer Finder" width={44} height={44} className="object-contain" />}
       fields={[
         {
           name: 'product',

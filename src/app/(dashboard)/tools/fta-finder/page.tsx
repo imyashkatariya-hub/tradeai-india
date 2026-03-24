@@ -9,7 +9,7 @@ export default function FTAFinderPage() {
       toolId="fta-finder"
       title="FTA / PTA Benefit Finder"
       description="Find duty savings under India's Free Trade Agreements. Compare MFN vs preferential rates, check Rules of Origin, and calculate exact savings for your product."
-      icon={<Image src="/icons/3d/fta-globe.png" alt="FTA Finder" width={44} height={44} className="object-contain" />}
+      icon={<Image src="/icons/3d/fta-finder.png" alt="FTA Finder" width={44} height={44} className="object-contain" />}
       fields={[
         {
           name: 'product',

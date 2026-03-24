@@ -192,7 +192,7 @@ export default function DocumentCheckerPage() {
           transition={{ type: 'spring', stiffness: 400, damping: 17 }}
           className="w-12 h-12 flex items-center justify-center flex-shrink-0"
         >
-          <Image src="/icons/3d/document-folder.png" alt="Document Checker" width={44} height={44} className="object-contain" />
+          <Image src="/icons/3d/doc-checker.png" alt="Document Checker" width={44} height={44} className="object-contain" />
         </motion.div>
         <div>
           <h1 className="font-heading text-2xl font-bold text-text-primary">Document Checker</h1>

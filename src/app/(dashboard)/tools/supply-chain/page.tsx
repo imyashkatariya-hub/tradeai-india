@@ -9,7 +9,7 @@ export default function SupplyChainPage() {
       toolId="supply-chain"
       title="Supply Chain Optimizer"
       description="Port performance comparison, shipping line rates, route optimization, cost savings finder & shipment pipeline manager"
-      icon={<Image src="/icons/3d/supply-map.png" alt="Supply Chain" width={44} height={44} className="object-contain" />}
+      icon={<Image src="/icons/3d/supply-chain.png" alt="Supply Chain" width={44} height={44} className="object-contain" />}
       fields={[
         {
           name: 'analysis_type',
