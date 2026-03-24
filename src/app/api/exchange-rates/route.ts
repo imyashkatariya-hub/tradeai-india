@@ -18,7 +18,37 @@ export async function fetchLiveRates(): Promise<{ rates: Record<string, number>;
     return { rates: cachedRates.rates, source: cachedRates.source };
   }
 
-  // Try primary API: open.er-api.com
+  // Try primary API: exchangerate-api.com (paid key — most reliable)
+  const exchangeRateKey = process.env.EXCHANGE_RATE_API_KEY;
+  if (exchangeRateKey) {
+    try {
+      const res = await fetch(`https://v6.exchangerate-api.com/v6/${exchangeRateKey}/latest/INR`, {
+        cache: 'no-store',
+        signal: AbortSignal.timeout(8000),
+      });
+      if (!res.ok) throw new Error(`exchangerate-api ${res.status}`);
+
+      const data = await res.json();
+      if (data.result === 'success') {
+        const allRates = data.conversion_rates as Record<string, number>;
+        const ratesToINR: Record<string, number> = { INR: 1 };
+        const needed = ['USD', 'EUR', 'GBP', 'AED', 'JPY', 'CNY', 'SAR', 'AUD', 'CAD', 'SGD', 'THB', 'MYR', 'KRW', 'BDT', 'LKR'];
+
+        for (const code of needed) {
+          if (allRates[code]) {
+            ratesToINR[code] = Math.round((1 / allRates[code]) * 100) / 100;
+          }
+        }
+
+        cachedRates = { rates: ratesToINR, timestamp: now, source: 'exchangerate-api.com' };
+        return { rates: ratesToINR, source: 'exchangerate-api.com' };
+      }
+    } catch (err) {
+      console.error('[ExchangeRates] Primary (exchangerate-api.com) failed:', err);
+    }
+  }
+
+  // Fallback 1: open.er-api.com (free)
   try {
     const res = await fetch('https://open.er-api.com/v6/latest/INR', {
       cache: 'no-store',
@@ -40,7 +70,7 @@ export async function fetchLiveRates(): Promise<{ rates: Record<string, number>;
     cachedRates = { rates: ratesToINR, timestamp: now, source: 'open.er-api.com' };
     return { rates: ratesToINR, source: 'open.er-api.com' };
   } catch (err) {
-    console.error('[ExchangeRates] Primary API failed:', err);
+    console.error('[ExchangeRates] Fallback 1 (er-api) failed:', err);
   }
 
   // Try backup: fawazahmed0 currency-api on CDN (very reliable, free, open-source)
