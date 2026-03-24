@@ -140,11 +140,9 @@ For each issue found, provide severity (🔴 Critical / 🟡 Warning / 🟢 Info
         if (file.type === 'application/pdf') {
           // PDF: Extract text using pdf-parse
           const buffer = Buffer.from(await file.arrayBuffer());
-          const { PDFParse } = await import('pdf-parse');
-          const pdf = new PDFParse({ data: new Uint8Array(buffer) });
-          const textResult = await pdf.getText();
-          const extractedText = textResult.text;
-          await pdf.destroy();
+          const pdfParse = (await import('pdf-parse')).default;
+          const pdfData = await pdfParse(buffer);
+          const extractedText = pdfData.text;
 
           if (!extractedText || extractedText.trim().length < 10) {
             // Scanned PDF with no text — show helpful message
