@@ -44,21 +44,21 @@ const lockedToolLinks = [
 ];
 
 const platformLinks = [
-  { href: '/marketplace', icon: Store, label: 'Marketplace' },
-  { href: '/my-listings', icon: Package, label: 'My Listings' },
-  { href: '/messages', icon: MessageSquare, label: 'Messages' },
-  { href: '/profile', icon: UserCircle, label: 'Profile' },
-  { href: '/settings', icon: Settings, label: 'Settings' },
+  { href: '/marketplace', image: '/icons/3d/sidebar-store.png', label: 'Marketplace' },
+  { href: '/my-listings', image: '/icons/3d/my-listings.png', label: 'My Listings' },
+  { href: '/messages', image: '/icons/3d/messages-inbox.png', label: 'Messages' },
+  { href: '/profile', image: '/icons/3d/profile-user.png', label: 'Profile' },
+  { href: '/settings', image: '/icons/3d/settings-gear.png', label: 'Settings' },
 ];
 
 // ── Buyer-specific sidebar links ──
 const buyerPlatformLinks = [
-  { href: '/marketplace', icon: Store, label: 'Marketplace' },
-  { href: '/marketplace/buying-requirements', icon: ClipboardCheck, label: 'Buying Requirements' },
-  { href: '/marketplace/post-requirement', icon: FileText, label: 'Post Requirement' },
-  { href: '/messages', icon: MessageSquare, label: 'Messages' },
-  { href: '/profile', icon: UserCircle, label: 'Profile' },
-  { href: '/settings', icon: Settings, label: 'Settings' },
+  { href: '/marketplace', image: '/icons/3d/sidebar-store.png', label: 'Marketplace' },
+  { href: '/marketplace/buying-requirements', image: '/icons/3d/doc-checker.png', label: 'Buying Requirements' },
+  { href: '/marketplace/post-requirement', image: '/icons/3d/doc-generator.png', label: 'Post Requirement' },
+  { href: '/messages', image: '/icons/3d/messages-inbox.png', label: 'Messages' },
+  { href: '/profile', image: '/icons/3d/profile-user.png', label: 'Profile' },
+  { href: '/settings', image: '/icons/3d/settings-gear.png', label: 'Settings' },
 ];
 
 // ── Upgrade Modal ──
@@ -234,7 +234,7 @@ function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, on
         className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
           pathname === '/dashboard' ? 'bg-white/[0.12] text-white border-l-3 border-saffron' : 'text-white/70 hover:text-white hover:bg-white/[0.06]'
         } ${collapsed ? 'justify-center px-2' : ''}`}>
-        <LayoutDashboard size={18} className="flex-shrink-0 icon-3d" />
+        <Image src="/icons/3d/sidebar-dashboard.png" alt="Dashboard" width={22} height={22} className="flex-shrink-0 drop-shadow-sm" />
         {!collapsed && <span>Dashboard</span>}
       </Link>
 
@@ -244,7 +244,7 @@ function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, on
           className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
             pathname === '/tradeguide' ? 'bg-white/[0.12] text-white border-l-3 border-saffron' : 'text-white/70 hover:text-white hover:bg-white/[0.06]'
           } ${collapsed ? 'justify-center px-2' : ''}`}>
-          <MessageCircle size={18} className="flex-shrink-0 icon-3d" />
+          <Image src="/icons/3d/tradeguide-bot.png" alt="TradeGuide AI" width={22} height={22} className="flex-shrink-0 drop-shadow-sm" />
           {!collapsed && <span>TradeGuide AI</span>}
         </Link>
       )}
@@ -283,13 +283,12 @@ function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, on
       {collapsed && <div className="pt-4 pb-1" />}
       {activePlatformLinks.map((item) => {
         const isActive = pathname === item.href;
-        const Icon = item.icon;
         return (
           <Link key={item.href} href={item.href} onClick={onItemClick}
             className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all relative ${
               isActive ? 'bg-white/[0.12] text-white border-l-3 border-saffron' : 'text-white/70 hover:text-white hover:bg-white/[0.06]'
             } ${collapsed ? 'justify-center px-2' : ''}`}>
-            <Icon size={18} className="flex-shrink-0 icon-3d" />
+            <Image src={item.image} alt={item.label} width={22} height={22} className="flex-shrink-0 drop-shadow-sm" />
             {!collapsed && (
               <>
                 <span className="truncate">{item.label}</span>

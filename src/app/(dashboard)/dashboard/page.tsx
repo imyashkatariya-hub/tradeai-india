@@ -925,7 +925,7 @@ export default function DashboardPage() {
             <div className="dash-card rounded-2xl p-6 h-full">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-xl bg-blue-light/10 flex items-center justify-center">
-                  <Search size={20} className="text-blue-light" />
+                  <Image src="/icons/3d/hs-code.png" alt="HS Code" width={28} height={28} className="object-contain" />
                 </div>
                 <h3 className="font-heading font-bold text-text-primary">Classify a Product</h3>
               </div>
@@ -955,7 +955,7 @@ export default function DashboardPage() {
             <div className="dash-card rounded-2xl p-6 h-full">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-xl bg-saffron/10 flex items-center justify-center">
-                  <Calculator size={20} className="text-saffron" />
+                  <Image src="/icons/3d/duty-calc.png" alt="Duty Calculator" width={28} height={28} className="object-contain" />
                 </div>
                 <h3 className="font-heading font-bold text-text-primary">Calculate Duty</h3>
               </div>
@@ -985,7 +985,7 @@ export default function DashboardPage() {
             <div className="dash-card rounded-2xl p-6 h-full">
               <div className="flex items-center gap-3 mb-3">
                 <div className="w-10 h-10 rounded-xl bg-green-light/10 flex items-center justify-center">
-                  <MessageCircle size={20} className="text-green-light" />
+                  <Image src="/icons/3d/tradeguide-bot.png" alt="TradeGuide" width={28} height={28} className="object-contain" />
                 </div>
                 <h3 className="font-heading font-bold text-text-primary">Ask TradeGuide</h3>
               </div>

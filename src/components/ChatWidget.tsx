@@ -333,7 +333,7 @@ export default function ChatWidget() {
             {/* --- Header --- */}
             <div className="flex items-center justify-between px-5 py-3.5 border-b border-border-light bg-white">
               <span className="font-heading font-bold text-text-primary text-sm flex items-center gap-2">
-                <MessageCircle size={16} className="text-saffron" />
+                <Image src="/icons/3d/tradeguide-bot.png" alt="Support" width={20} height={20} className="object-contain" />
                 TradeAI Support
               </span>
               <button
@@ -416,7 +416,7 @@ export default function ChatWidget() {
                   }
 
                   // whatsapp and email: plain buttons
-                  const Icon = option.action === 'whatsapp' ? MessageCircle : Mail;
+                  const iconSrc = option.action === 'whatsapp' ? '/icons/3d/messages-chat.png' : '/icons/3d/contact-email.png';
 
                   return (
                     <motion.div
@@ -431,7 +431,7 @@ export default function ChatWidget() {
                           className="flex-shrink-0 w-8 h-8 rounded-lg bg-saffron/10 flex items-center justify-center group-hover:bg-saffron/20 transition-colors"
                           aria-hidden="true"
                         >
-                          <Icon size={16} className="text-saffron" />
+                          <Image src={iconSrc} alt={option.label} width={20} height={20} className="object-contain" />
                         </span>
                         <span>{option.emoji} {option.label}</span>
                       </button>
