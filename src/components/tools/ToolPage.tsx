@@ -2,7 +2,7 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, AlertTriangle, CheckCircle, Clock, Database, RefreshCw, Copy, Download, WifiOff, CreditCard, Shield, Zap, ChevronUp, MessageCircle, ArrowUp, History, X } from 'lucide-react';
+import { Send, AlertTriangle, CheckCircle, Clock, Database, RefreshCw, Copy, Download, WifiOff, CreditCard, Shield, Zap, ChevronUp, MessageCircle, ArrowUp, X } from 'lucide-react';
 import toast from 'react-hot-toast';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
@@ -209,7 +209,6 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
   const [followUpText, setFollowUpText] = useState('');
   const [followUpLoading, setFollowUpLoading] = useState(false);
   const [conversation, setConversation] = useState<ConversationTurn[]>([]);
-  const [showHistory, setShowHistory] = useState(false);
   const followUpInputRef = useRef<HTMLInputElement>(null);
   const resultsEndRef = useRef<HTMLDivElement>(null);
 
@@ -247,7 +246,6 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
     // Reset results and conversation on new primary submit
     setResults([]);
     setConversation([]);
-    setShowHistory(false);
 
     try {
       const queryStr = buildQueryString();
@@ -377,7 +375,6 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
     setResults([]);
     setConversation([]);
     setInputCollapsed(false);
-    setShowHistory(false);
     setFollowUpText('');
   };
 

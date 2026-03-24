@@ -3,7 +3,15 @@
 import { motion, useInView, AnimatePresence, type Variants } from 'framer-motion';
 import { useRef, useState, useEffect, useCallback } from 'react';
 
-// ========== Scroll-triggered animation wrapper ==========
+// ========== CSS-based fade-in (SSR-safe, works without rAF) ==========
+const directionCSS: Record<string, string> = {
+  up: 'translateY(28px)',
+  down: 'translateY(-28px)',
+  left: 'translateX(28px)',
+  right: 'translateX(-28px)',
+  none: 'translateY(0)',
+};
+
 export function FadeIn({
   children,
   delay = 0,
@@ -19,31 +27,31 @@ export function FadeIn({
   duration?: number;
   once?: boolean;
 }) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once, margin: '-60px' });
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  const isInView = useInView(ref, { once, margin: '0px' });
 
-  const directionMap = {
-    up: { y: 30 },
-    down: { y: -30 },
-    left: { x: 30 },
-    right: { x: -30 },
-    none: {},
-  };
+  useEffect(() => {
+    // Ensure elements always become visible, even if IntersectionObserver doesn't fire
+    const timer = setTimeout(() => setVisible(true), 100);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const show = isInView || visible;
 
   return (
-    <motion.div
+    <div
       ref={ref}
-      initial={{ opacity: 0, ...directionMap[direction] }}
-      animate={isInView ? { opacity: 1, x: 0, y: 0 } : { opacity: 0, ...directionMap[direction] }}
-      transition={{
-        duration,
-        delay,
-        ease: [0.22, 0.61, 0.36, 1],
-      }}
       className={className}
+      style={{
+        opacity: show ? 1 : 0,
+        transform: show ? 'translate(0,0)' : directionCSS[direction],
+        transition: `opacity ${duration}s cubic-bezier(0.22,0.61,0.36,1) ${delay}s, transform ${duration}s cubic-bezier(0.22,0.61,0.36,1) ${delay}s`,
+        willChange: 'opacity, transform',
+      }}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 
@@ -59,8 +67,16 @@ export function StaggerContainer({
   staggerDelay?: number;
   delay?: number;
 }) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: '-60px' });
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  const isInView = useInView(ref, { once: true, margin: '0px' });
+
+  useEffect(() => {
+    const timer = setTimeout(() => setVisible(true), 300);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const show = isInView || visible;
 
   const containerVariants: Variants = {
     hidden: { opacity: 0 },
@@ -78,7 +94,7 @@ export function StaggerContainer({
       ref={ref}
       variants={containerVariants}
       initial="hidden"
-      animate={isInView ? 'visible' : 'hidden'}
+      animate={show ? 'visible' : 'hidden'}
       className={className}
     >
       {children}
@@ -285,7 +301,7 @@ export function TypewriterText({
   );
 }
 
-// ========== Scroll-triggered reveal (simpler than FadeIn) ==========
+// ========== Scroll-triggered reveal (CSS-based, SSR-safe) ==========
 export function ScrollReveal({
   children,
   className = '',
@@ -295,19 +311,30 @@ export function ScrollReveal({
   className?: string;
   delay?: number;
 }) {
-  const ref = useRef(null);
-  const isInView = useInView(ref, { once: true, margin: '-80px' });
+  const ref = useRef<HTMLDivElement>(null);
+  const [visible, setVisible] = useState(false);
+  const isInView = useInView(ref, { once: true, margin: '0px' });
+
+  useEffect(() => {
+    const timer = setTimeout(() => setVisible(true), 100);
+    return () => clearTimeout(timer);
+  }, []);
+
+  const show = isInView || visible;
 
   return (
-    <motion.div
+    <div
       ref={ref}
-      initial={{ opacity: 0, y: 24 }}
-      animate={isInView ? { opacity: 1, y: 0 } : { opacity: 0, y: 24 }}
-      transition={{ duration: 0.5, delay, ease: [0.22, 0.61, 0.36, 1] }}
       className={className}
+      style={{
+        opacity: show ? 1 : 0,
+        transform: show ? 'translateY(0)' : 'translateY(24px)',
+        transition: `opacity 0.5s cubic-bezier(0.22,0.61,0.36,1) ${delay}s, transform 0.5s cubic-bezier(0.22,0.61,0.36,1) ${delay}s`,
+        willChange: 'opacity, transform',
+      }}
     >
       {children}
-    </motion.div>
+    </div>
   );
 }
 

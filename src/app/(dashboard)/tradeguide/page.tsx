@@ -2,15 +2,26 @@
 
 import { useState, useRef, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Send, Trash2, Sparkles } from 'lucide-react';
+import { Send, Trash2, Sparkles, CheckCircle, AlertTriangle, Zap, ExternalLink } from 'lucide-react';
 import Image from 'next/image';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+
+interface AiMeta {
+  model?: string;
+  category?: string;
+  confidence?: number | null;
+  verified?: boolean;
+  issues?: string[];
+  sources?: string[];
+  responseTimeMs?: number;
+}
 
 interface Message {
   id: string;
   role: 'user' | 'assistant';
   content: string;
+  meta?: AiMeta;
 }
 
 const quickActions = [
@@ -24,6 +35,8 @@ export default function TradeGuidePage() {
   const [messages, setMessages] = useState<Message[]>([]);
   const [input, setInput] = useState('');
   const [loading, setLoading] = useState(false);
+  const [multiModelMode, setMultiModelMode] = useState(true);
+  const [usage, setUsage] = useState<{ used: number; limit: number } | null>(null);
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
@@ -42,6 +55,15 @@ export default function TradeGuidePage() {
             role: m.role,
             content: m.content,
           })));
+        }
+      })
+      .catch(() => {});
+    // Fetch usage
+    fetch('/api/ai/usage')
+      .then(r => r.json())
+      .then(data => {
+        if (data.queriesUsed !== undefined) {
+          setUsage({ used: data.queriesUsed, limit: data.queriesLimit });
         }
       })
       .catch(() => {});
@@ -69,6 +91,66 @@ export default function TradeGuidePage() {
 
     setMessages(prev => [...prev, assistantMessage]);
 
+    // Multi-model pipeline mode
+    if (multiModelMode) {
+      try {
+        const res = await fetch('/api/ai/query', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query: msg }),
+        });
+
+        if (!res.ok) {
+          let errText = 'Something went wrong. Please try again.';
+          try {
+            const err = await res.json();
+            errText = err.error || errText;
+          } catch {
+            if (res.status === 401) errText = 'Please sign in to use TradeGuide.';
+            else if (res.status === 429) errText = 'Query limit reached. Upgrade for more.';
+          }
+          setMessages(prev => prev.map(m =>
+            m.id === assistantMessage.id ? { ...m, content: errText } : m
+          ));
+          setLoading(false);
+          return;
+        }
+
+        const data = await res.json();
+        setMessages(prev => prev.map(m =>
+          m.id === assistantMessage.id ? {
+            ...m,
+            content: data.answer,
+            meta: {
+              model: data.model,
+              category: data.category,
+              confidence: data.confidence,
+              verified: data.verified,
+              issues: data.issues,
+              sources: data.sources,
+              responseTimeMs: data.responseTimeMs,
+            },
+          } : m
+        ));
+
+        // Update usage
+        if (data.usage) {
+          setUsage({ used: data.usage.queriesUsed, limit: data.usage.queriesLimit });
+        }
+      } catch {
+        setMessages(prev => prev.map(m =>
+          m.id === assistantMessage.id
+            ? { ...m, content: 'Network error. Please check your connection and try again.' }
+            : m
+        ));
+      }
+
+      setLoading(false);
+      inputRef.current?.focus();
+      return;
+    }
+
+    // Streaming mode (classic single-model)
     try {
       const res = await fetch('/api/chat', {
         method: 'POST',
@@ -177,20 +259,43 @@ export default function TradeGuidePage() {
             </div>
           </div>
         </div>
-        <AnimatePresence>
-          {messages.length > 0 && (
-            <motion.button
-              initial={{ opacity: 0, scale: 0.8 }}
-              animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.8 }}
-              onClick={clearChat}
-              className="text-text-secondary hover:text-red-400 p-2 rounded-lg hover:bg-gray-100 transition-colors"
-              title="Clear chat"
-            >
-              <Trash2 size={18} />
-            </motion.button>
+        <div className="flex items-center gap-2">
+          {/* Usage counter */}
+          {usage && usage.limit < 999999 && (
+            <span className="text-[10px] text-text-secondary bg-gray-50 border border-border-light px-2 py-1 rounded-full">
+              {usage.used}/{usage.limit} queries
+            </span>
           )}
-        </AnimatePresence>
+
+          {/* Multi-model toggle */}
+          <button
+            onClick={() => setMultiModelMode(!multiModelMode)}
+            className={`flex items-center gap-1.5 text-[10px] font-medium px-2.5 py-1 rounded-full border transition-all ${
+              multiModelMode
+                ? 'bg-teal/10 text-teal border-teal/20'
+                : 'bg-gray-50 text-text-secondary border-border-light'
+            }`}
+            title={multiModelMode ? 'Multi-model: Routes to best AI model + Gemini verification' : 'Classic: Single-model streaming'}
+          >
+            <Zap size={10} />
+            {multiModelMode ? 'Multi-AI' : 'Classic'}
+          </button>
+
+          <AnimatePresence>
+            {messages.length > 0 && (
+              <motion.button
+                initial={{ opacity: 0, scale: 0.8 }}
+                animate={{ opacity: 1, scale: 1 }}
+                exit={{ opacity: 0, scale: 0.8 }}
+                onClick={clearChat}
+                className="text-text-secondary hover:text-red-400 p-2 rounded-lg hover:bg-gray-100 transition-colors"
+                title="Clear chat"
+              >
+                <Trash2 size={18} />
+              </motion.button>
+            )}
+          </AnimatePresence>
+        </div>
       </motion.div>
 
       {/* Chat area */}
@@ -292,6 +397,80 @@ export default function TradeGuidePage() {
                   {message.content}
                 </ReactMarkdown>
               </div>
+
+              {/* Multi-model metadata badges */}
+              {message.role === 'assistant' && message.meta && message.content && (
+                <div className="mt-2.5 pt-2 border-t border-border-light/50 flex flex-wrap gap-1.5">
+                  {/* Confidence badge */}
+                  {message.meta.confidence !== null && message.meta.confidence !== undefined && (
+                    <span className={`inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full font-medium ${
+                      message.meta.confidence >= 80
+                        ? 'bg-green-brand/10 text-green-light border border-green-light/20'
+                        : message.meta.confidence >= 60
+                        ? 'bg-amber-500/10 text-amber-600 border border-amber-500/20'
+                        : 'bg-red-500/10 text-red-500 border border-red-500/20'
+                    }`}>
+                      {message.meta.confidence}% confidence
+                    </span>
+                  )}
+
+                  {/* Verified badge */}
+                  {message.meta.verified && (
+                    <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-teal/10 text-teal border border-teal/20 font-medium">
+                      <CheckCircle size={10} /> Verified by Gemini
+                    </span>
+                  )}
+
+                  {/* Model tag */}
+                  {message.meta.model && (
+                    <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-blue-brand/10 text-blue-light border border-blue-brand/20">
+                      <Zap size={9} /> {message.meta.model.replace('claude-', '').replace('perplexity-', '')}
+                    </span>
+                  )}
+
+                  {/* Category */}
+                  {message.meta.category && (
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-gray-50 text-text-secondary border border-border-light">
+                      {message.meta.category.replace('_', ' ').toLowerCase()}
+                    </span>
+                  )}
+
+                  {/* Response time */}
+                  {message.meta.responseTimeMs && (
+                    <span className="text-[10px] px-2 py-0.5 rounded-full bg-gray-50 text-gray-400 border border-border-light">
+                      {(message.meta.responseTimeMs / 1000).toFixed(1)}s
+                    </span>
+                  )}
+
+                  {/* Issues warning */}
+                  {message.meta.issues && message.meta.issues.length > 0 && (
+                    <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-amber-500/10 text-amber-600 border border-amber-500/20">
+                      <AlertTriangle size={10} /> {message.meta.issues.length} issue{message.meta.issues.length > 1 ? 's' : ''} flagged
+                    </span>
+                  )}
+                </div>
+              )}
+
+              {/* Source links */}
+              {message.role === 'assistant' && message.meta?.sources && message.meta.sources.length > 0 && (
+                <div className="mt-2 pt-1.5">
+                  <p className="text-[10px] text-text-secondary font-medium mb-1">Sources:</p>
+                  <div className="flex flex-wrap gap-1">
+                    {message.meta.sources.slice(0, 5).map((src, i) => (
+                      <a
+                        key={i}
+                        href={src}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="inline-flex items-center gap-0.5 text-[10px] text-teal hover:text-teal-dark px-1.5 py-0.5 rounded bg-teal/5 border border-teal/10 hover:border-teal/20 transition-colors truncate max-w-[200px]"
+                      >
+                        <ExternalLink size={8} />
+                        {(() => { try { return new URL(src).hostname; } catch { return src.slice(0, 30); } })()}
+                      </a>
+                    ))}
+                  </div>
+                </div>
+              )}
             </div>
           </motion.div>
         ))}

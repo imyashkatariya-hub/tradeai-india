@@ -103,6 +103,19 @@ function initDb() {
       FOREIGN KEY (user_id) REFERENCES users(id)
     );
 
+    CREATE TABLE IF NOT EXISTS ai_query_logs (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      query TEXT NOT NULL,
+      category TEXT,
+      model_used TEXT,
+      confidence_score INTEGER,
+      verified INTEGER DEFAULT 0,
+      response_time_ms INTEGER,
+      created_at TEXT DEFAULT (datetime('now')),
+      FOREIGN KEY (user_id) REFERENCES users(id)
+    );
+
     CREATE TABLE IF NOT EXISTS marketplace_listings (
       id TEXT PRIMARY KEY,
       user_id TEXT NOT NULL,
@@ -287,6 +300,8 @@ function initDb() {
     CREATE INDEX IF NOT EXISTS idx_users_is_verified ON users(is_verified);
     CREATE INDEX IF NOT EXISTS idx_query_logs_user_id ON query_logs(user_id);
     CREATE INDEX IF NOT EXISTS idx_query_logs_created_at ON query_logs(created_at);
+    CREATE INDEX IF NOT EXISTS idx_ai_query_logs_user_id ON ai_query_logs(user_id);
+    CREATE INDEX IF NOT EXISTS idx_ai_query_logs_created_at ON ai_query_logs(created_at);
     CREATE INDEX IF NOT EXISTS idx_marketplace_status ON marketplace_listings(status);
     CREATE INDEX IF NOT EXISTS idx_marketplace_type_status ON marketplace_listings(type, status);
     CREATE INDEX IF NOT EXISTS idx_chat_messages_user_id ON chat_messages(user_id);
@@ -744,6 +759,32 @@ export function logQuery(userId: string, toolName: string, inputData: string, ou
 export function getRecentQueries(userId: string, limit = 10) {
   const d = getDb();
   return d.prepare('SELECT * FROM query_logs WHERE user_id = ? ORDER BY created_at DESC LIMIT ?').all(userId, limit);
+}
+
+export function logAiQuery(
+  userId: string,
+  query: string,
+  category: string,
+  modelUsed: string,
+  confidenceScore: number | null,
+  verified: boolean,
+  responseTimeMs: number
+) {
+  const d = getDb();
+  const id = crypto.randomUUID();
+  d.prepare(`
+    INSERT INTO ai_query_logs (id, user_id, query, category, model_used, confidence_score, verified, response_time_ms)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+  `).run(id, userId, query, category, modelUsed, confidenceScore, verified ? 1 : 0, responseTimeMs);
+}
+
+export function getAiQueryCount(userId: string): number {
+  const d = getDb();
+  const today = new Date().toISOString().split('T')[0];
+  const row = d.prepare(
+    "SELECT COUNT(*) as count FROM ai_query_logs WHERE user_id = ? AND created_at >= datetime(?)"
+  ).get(userId, today) as { count: number } | undefined;
+  return row?.count || 0;
 }
 
 export function updateUserKyc(userId: string, gstin?: string, iecCode?: string) {
