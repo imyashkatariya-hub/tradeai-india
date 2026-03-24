@@ -5,7 +5,7 @@ import { saveChatMessage, getChatHistory, incrementQueryCount, getUserQueryCount
 import { getDemoChatResponse } from '@/lib/demo-responses';
 import Anthropic from '@anthropic-ai/sdk';
 
-const MODEL = 'claude-opus-4-5';
+const MODEL = 'claude-opus-4-5-20251101';
 
 export async function POST(req: Request) {
   try {
