@@ -1,17 +1,17 @@
 'use client';
 
 import Link from 'next/link';
+import Image from 'next/image';
 import { usePathname } from 'next/navigation';
 import { useSession, signOut } from 'next-auth/react';
 import { redirect } from 'next/navigation';
 import { motion, AnimatePresence } from 'framer-motion';
 import { LogoIcon, LogoMark } from '@/components/Logo';
 import {
-  Search, Calculator, FileCheck, DollarSign, Users, Ship,
-  Package, Shield, BarChart3, Landmark, MessageCircle,
+  Search, MessageCircle,
   LayoutDashboard, Store, UserCircle, LogOut, Menu, X, Settings, ChevronDown, ChevronLeft,
-  MessageSquare, TrendingUp, FileSearch, Building2, ShieldCheck, Route,
-  FileText, ClipboardCheck, Globe, Lock, Star, Zap
+  MessageSquare, Package,
+  ClipboardCheck, FileText, Globe, Lock, Star, Zap
 } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 import CurrencySelector from '@/components/CurrencySelector';
@@ -19,28 +19,28 @@ import { isFreeTool, TIER_CONFIG, type SubscriptionTier, TOOL_NAMES } from '@/li
 
 // ── Free tools section ──
 const freeToolLinks = [
-  { href: '/tools/hs-code', icon: Search, label: 'HS Code Classifier', toolId: 'hs-code' },
-  { href: '/tools/duty-calculator', icon: Calculator, label: 'Duty Calculator', toolId: 'duty-calculator' },
-  { href: '/tools/document-checker', icon: FileCheck, label: 'Document Checker', toolId: 'document-checker' },
-  { href: '/tools/landed-cost', icon: DollarSign, label: 'Landed Cost', toolId: 'landed-cost' },
-  { href: '/tools/sanctions-checker', icon: Shield, label: 'Sanctions Checker', toolId: 'sanctions-checker' },
-  { href: '/tools/freight-predictor', icon: Ship, label: 'Freight Predictor', toolId: 'freight-predictor' },
-  { href: '/tools/packaging-compliance', icon: Package, label: 'Packaging Compliance', toolId: 'packaging-compliance' },
-  { href: '/tools/trade-intelligence', icon: BarChart3, label: 'Trade Intelligence', toolId: 'trade-intelligence' },
+  { href: '/tools/hs-code', image: '/icons/3d/hs-code.png', label: 'HS Code Classifier', toolId: 'hs-code' },
+  { href: '/tools/duty-calculator', image: '/icons/3d/duty-calc.png', label: 'Duty Calculator', toolId: 'duty-calculator' },
+  { href: '/tools/document-checker', image: '/icons/3d/doc-checker.png', label: 'Document Checker', toolId: 'document-checker' },
+  { href: '/tools/landed-cost', image: '/icons/3d/landed-cost.png', label: 'Landed Cost', toolId: 'landed-cost' },
+  { href: '/tools/sanctions-checker', image: '/icons/3d/sanctions.png', label: 'Sanctions Checker', toolId: 'sanctions-checker' },
+  { href: '/tools/freight-predictor', image: '/icons/3d/freight.png', label: 'Freight Predictor', toolId: 'freight-predictor' },
+  { href: '/tools/packaging-compliance', image: '/icons/3d/packaging.png', label: 'Packaging Compliance', toolId: 'packaging-compliance' },
+  { href: '/tools/trade-intelligence', image: '/icons/3d/trade-intel.png', label: 'Trade Intelligence', toolId: 'trade-intelligence' },
 ];
 
 // ── Locked/PRO tools section ──
 const lockedToolLinks = [
-  { href: '/tools/buyer-finder', icon: Users, label: 'Buyer/Supplier Finder', toolId: 'buyer-finder' },
-  { href: '/tools/trade-finance', icon: Landmark, label: 'Trade Finance', toolId: 'trade-finance' },
-  { href: '/tools/document-generator', icon: FileText, label: 'Document Generator', toolId: 'document-generator' },
-  { href: '/tools/customs-assistant', icon: ClipboardCheck, label: 'Customs Assistant', toolId: 'customs-assistant' },
-  { href: '/tools/fta-finder', icon: Globe, label: 'FTA Benefit Finder', toolId: 'fta-finder' },
-  { href: '/tools/trade-intelligence-pro', icon: TrendingUp, label: 'Trade Intel Pro', toolId: 'trade-intelligence-pro' },
-  { href: '/tools/smart-doc-processor', icon: FileSearch, label: 'Smart Doc Processor', toolId: 'smart-doc-processor' },
-  { href: '/tools/icegate-dgft', icon: Building2, label: 'ICEGATE & DGFT', toolId: 'icegate-dgft' },
-  { href: '/tools/compliance-dashboard', icon: ShieldCheck, label: 'Compliance Dashboard', toolId: 'compliance-dashboard' },
-  { href: '/tools/supply-chain', icon: Route, label: 'Supply Chain', toolId: 'supply-chain' },
+  { href: '/tools/buyer-finder', image: '/icons/3d/buyer-finder.png', label: 'Buyer/Supplier Finder', toolId: 'buyer-finder' },
+  { href: '/tools/trade-finance', image: '/icons/3d/trade-finance.png', label: 'Trade Finance', toolId: 'trade-finance' },
+  { href: '/tools/document-generator', image: '/icons/3d/doc-generator.png', label: 'Document Generator', toolId: 'document-generator' },
+  { href: '/tools/customs-assistant', image: '/icons/3d/customs.png', label: 'Customs Assistant', toolId: 'customs-assistant' },
+  { href: '/tools/fta-finder', image: '/icons/3d/fta-finder.png', label: 'FTA Benefit Finder', toolId: 'fta-finder' },
+  { href: '/tools/trade-intelligence-pro', image: '/icons/3d/trade-intel-pro.png', label: 'Trade Intel Pro', toolId: 'trade-intelligence-pro' },
+  { href: '/tools/smart-doc-processor', image: '/icons/3d/smart-doc.png', label: 'Smart Doc Processor', toolId: 'smart-doc-processor' },
+  { href: '/tools/icegate-dgft', image: '/icons/3d/icegate.png', label: 'ICEGATE & DGFT', toolId: 'icegate-dgft' },
+  { href: '/tools/compliance-dashboard', image: '/icons/3d/compliance.png', label: 'Compliance Dashboard', toolId: 'compliance-dashboard' },
+  { href: '/tools/supply-chain', image: '/icons/3d/supply-chain.png', label: 'Supply Chain', toolId: 'supply-chain' },
 ];
 
 const platformLinks = [
@@ -82,7 +82,7 @@ function UpgradeModal({ toolName, onClose }: { toolName: string; onClose: () => 
         className="relative bg-white border border-border-light rounded-2xl p-8 max-w-md w-full"
         style={{ boxShadow: '0 24px 48px rgba(0,0,0,0.15), 0 4px 24px rgba(0,0,0,0.08)' }}
       >
-        <button onClick={onClose} className="absolute top-4 right-4 text-text-secondary hover:text-teal p-1">
+        <button onClick={onClose} className="absolute top-4 right-4 text-text-secondary hover:text-teal p-2 rounded-lg hover:bg-gray-100 transition-colors" aria-label="Close">
           <X size={18} />
         </button>
 
@@ -140,7 +140,7 @@ function LimitReachedModal({ type, resetDate, onClose }: { type: 'tool' | 'bot';
         className="relative bg-white border border-border-light rounded-2xl p-8 max-w-md w-full"
         style={{ boxShadow: '0 24px 48px rgba(0,0,0,0.15), 0 4px 24px rgba(0,0,0,0.08)' }}
       >
-        <button onClick={onClose} className="absolute top-4 right-4 text-text-secondary hover:text-teal p-1"><X size={18} /></button>
+        <button onClick={onClose} className="absolute top-4 right-4 text-text-secondary hover:text-teal p-2 rounded-lg hover:bg-gray-100 transition-colors" aria-label="Close"><X size={18} /></button>
         <div className="text-center">
           <h3 className="font-heading text-xl font-bold text-text-primary mb-2">
             You&apos;ve used all 10 free {type === 'bot' ? 'conversations' : 'queries'}
@@ -179,9 +179,8 @@ function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, on
     return config.allowedTools.includes(toolId);
   };
 
-  const renderLink = (item: { href: string; icon: React.ComponentType<{ size: number; className?: string }>; label: string; toolId?: string }, locked: boolean) => {
+  const renderLink = (item: { href: string; image: string; label: string; toolId?: string }, locked: boolean) => {
     const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
-    const Icon = item.icon;
 
     if (locked && !userHasAccess(item.toolId || '')) {
       return (
@@ -192,7 +191,7 @@ function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, on
           title={collapsed ? `${item.label} (PRO)` : undefined}
         >
           <div className="relative flex-shrink-0">
-            <Icon size={18} className="opacity-50" />
+            <Image src={item.image} alt={item.label} width={20} height={20} className="opacity-40" />
             <Lock size={8} className="absolute -bottom-0.5 -right-0.5 text-saffron" />
           </div>
           {!collapsed && (
@@ -214,7 +213,7 @@ function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, on
         } ${collapsed ? 'justify-center px-2' : ''}`}
         title={collapsed ? item.label : undefined}
       >
-        <Icon size={18} className="flex-shrink-0 icon-3d" />
+        <Image src={item.image} alt={item.label} width={22} height={22} className="flex-shrink-0 drop-shadow-sm" />
         {!collapsed && <span className="truncate">{item.label}</span>}
         {collapsed && (
           <span className="absolute left-full ml-2 px-2 py-1 rounded-md bg-surface border border-white/10 text-xs text-white whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 shadow-lg">
@@ -496,7 +495,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           {/* Top bar — light glass */}
           <header className="sticky top-0 z-20 h-14 bg-white border-b border-border-light flex items-center justify-between px-4 md:px-6 flex-shrink-0 shadow-sm">
             <div className="flex items-center gap-3">
-              <button className="lg:hidden text-text-secondary hover:text-teal p-1.5 rounded-lg hover:bg-gray-100 transition-colors" onClick={() => setSidebarOpen(true)}>
+              <button
+                className="lg:hidden text-text-secondary hover:text-teal p-2.5 rounded-lg hover:bg-gray-100 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                onClick={() => setSidebarOpen(true)}
+                aria-label="Open navigation"
+              >
                 <Menu size={22} />
               </button>
               <h1 className="font-heading font-bold text-lg text-text-primary hidden sm:block truncate">
