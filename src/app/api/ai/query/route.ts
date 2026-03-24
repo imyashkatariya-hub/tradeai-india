@@ -95,10 +95,21 @@ export async function POST(req: Request) {
       throw error;
     }
   } catch (error) {
-    console.error('[api/ai/query] Error:', error);
-    const message = error instanceof Error && error.name === 'AbortError'
-      ? 'Request timed out. Please try a simpler query.'
-      : 'AI analysis failed. Please try again.';
-    return NextResponse.json({ error: message }, { status: 500 });
+    const errMsg = error instanceof Error ? error.message : String(error);
+    console.error('[api/ai/query] Error:', errMsg, error);
+    const isTimeout = error instanceof Error && error.name === 'AbortError';
+    const isCredits = errMsg.includes('credit balance');
+    const isInvalidKey = errMsg.includes('invalid') && errMsg.includes('api key');
+
+    let message = 'AI analysis failed. Please try again.';
+    if (isTimeout) message = 'Request timed out. Please try a simpler query.';
+    else if (isCredits) message = 'AI credits exhausted. Please contact admin.';
+    else if (isInvalidKey) message = 'AI service misconfigured. API key is invalid.';
+
+    // Include error detail in dev/debug
+    return NextResponse.json({
+      error: message,
+      debug: process.env.NODE_ENV !== 'production' ? errMsg : undefined
+    }, { status: 500 });
   }
 }
