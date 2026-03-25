@@ -378,7 +378,7 @@ export default function MarketOpportunityPage() {
               onChange={e => setHsCode(e.target.value)}
               onKeyDown={e => e.key === 'Enter' && search()}
               placeholder="e.g. 100630, 6109 (2-6 digits, no dots)"
-              className="w-full px-4 py-2.5 rounded-xl border border-border bg-white dark:bg-gray-800 text-text-primary text-sm focus:ring-2 focus:ring-orange-400 focus:border-orange-400 outline-none"
+              className="w-full px-4 py-2.5 rounded-xl border border-border bg-white text-gray-900 text-sm focus:ring-2 focus:ring-orange-400 focus:border-orange-400 outline-none"
             />
           </div>
 
@@ -388,7 +388,7 @@ export default function MarketOpportunityPage() {
             <select
               value={reporterCode}
               onChange={e => setReporterCode(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border border-border bg-white dark:bg-gray-800 text-text-primary text-sm focus:ring-2 focus:ring-orange-400 outline-none"
+              className="w-full px-4 py-2.5 rounded-xl border border-border bg-white text-gray-900 text-sm focus:ring-2 focus:ring-orange-400 outline-none"
             >
               {COUNTRIES.map(c => <option key={c.code} value={c.code}>{c.name}</option>)}
             </select>
@@ -400,7 +400,7 @@ export default function MarketOpportunityPage() {
             <select
               value={year}
               onChange={e => setYear(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border border-border bg-white dark:bg-gray-800 text-text-primary text-sm focus:ring-2 focus:ring-orange-400 outline-none"
+              className="w-full px-4 py-2.5 rounded-xl border border-border bg-white text-gray-900 text-sm focus:ring-2 focus:ring-orange-400 outline-none"
             >
               {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
             </select>
@@ -412,7 +412,7 @@ export default function MarketOpportunityPage() {
             <select
               value={analysisType}
               onChange={e => setAnalysisType(e.target.value)}
-              className="w-full px-4 py-2.5 rounded-xl border border-border bg-white dark:bg-gray-800 text-text-primary text-sm focus:ring-2 focus:ring-orange-400 outline-none"
+              className="w-full px-4 py-2.5 rounded-xl border border-border bg-white text-gray-900 text-sm focus:ring-2 focus:ring-orange-400 outline-none"
             >
               <option value="export">Where to Export (Find Buyers)</option>
               <option value="import">Where to Import From (Find Suppliers)</option>
