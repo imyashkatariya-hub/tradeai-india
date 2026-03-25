@@ -70,6 +70,14 @@ function calculateScore(
   return Math.min(100, Math.round(marketSizeScore + growthScore + shareScore + dutyScore));
 }
 
+// ── Clean HS code: strip dots, truncate to 6 digits (Comtrade max) ──
+function cleanHsCode(raw: string): string {
+  const digits = raw.replace(/[^0-9]/g, '');
+  // Comtrade supports 2, 4, or 6 digit codes
+  if (digits.length <= 6) return digits;
+  return digits.slice(0, 6);
+}
+
 function getMarketStatus(score: number): string {
   if (score >= 75) return 'High Opportunity';
   if (score >= 50) return 'Moderate Opportunity';
@@ -181,13 +189,15 @@ async function handleOpportunityScan(
   tier: string
 ) {
   const year = params.get('year') || '2023';
-  const hsCode = params.get('hsCode');
+  const rawHsCode = params.get('hsCode');
   const reporterCode = params.get('reporterCode') || '356'; // India
   const analysisType = params.get('analysisType') || 'export';
 
-  if (!hsCode) {
+  if (!rawHsCode) {
     throw new Error('Missing required parameter: hsCode');
   }
+
+  const hsCode = cleanHsCode(rawHsCode);
 
   const cacheKey = `opportunity:${year}:${hsCode}:${reporterCode}:${analysisType}`;
   const cached = getCached(cacheKey);
@@ -300,13 +310,14 @@ async function handleOpportunityScan(
 
 // ── Type 2: Growth Trends ──
 async function handleGrowthTrends(params: URLSearchParams, apiKey: string) {
-  const hsCode = params.get('hsCode');
+  const rawHs = params.get('hsCode');
   const countryCode = params.get('countryCode');
 
-  if (!hsCode || !countryCode) {
+  if (!rawHs || !countryCode) {
     throw new Error('Missing required parameters: hsCode, countryCode');
   }
 
+  const hsCode = cleanHsCode(rawHs);
   const cacheKey = `growth:${hsCode}:${countryCode}`;
   const cached = getCached(cacheKey);
   if (cached) return cached;
@@ -341,14 +352,15 @@ async function handleMarketDeepDive(
   params: URLSearchParams,
   apiKey: string
 ) {
-  const hsCode = params.get('hsCode');
+  const rawHs = params.get('hsCode');
   const countryCode = params.get('countryCode');
   const year = params.get('year') || '2023';
 
-  if (!hsCode || !countryCode) {
+  if (!rawHs || !countryCode) {
     throw new Error('Missing required parameters: hsCode, countryCode');
   }
 
+  const hsCode = cleanHsCode(rawHs);
   const cacheKey = `deepdive:${hsCode}:${countryCode}:${year}`;
   const cached = getCached(cacheKey);
   if (cached) return cached;
