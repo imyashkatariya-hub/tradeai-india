@@ -17,7 +17,7 @@ try {
 }
 
 // ── Constants ──
-const BASE = 'https://comtradeapi.un.org/data/v1/get/C/A';
+const BASE = 'https://comtradeapi.un.org/data/v1/get/C/A/HS';
 const CACHE_TTL = 24 * 60 * 60 * 1000; // 24 hours
 
 // ── In-memory cache ──
@@ -191,7 +191,7 @@ async function handleOpportunityScan(
 ) {
   const year = params.get('year') || '2023';
   const rawHsCode = params.get('hsCode');
-  const reporterCode = params.get('reporterCode') || '356'; // India
+  const reporterCode = params.get('reporterCode') || '699'; // India
   const analysisType = params.get('analysisType') || 'export';
 
   if (!rawHsCode) {
@@ -337,7 +337,7 @@ async function handleGrowthTrends(params: URLSearchParams, apiKey: string) {
   for (const year of years) {
     try {
       const data = await comtradeFetch({
-        reporterCode: '356',
+        reporterCode: '699',
         partnerCode: countryCode,
         cmdCode: hsCode,
         period: String(year),
@@ -380,7 +380,7 @@ async function handleMarketDeepDive(
 
   // Fetch bilateral trade: India -> target country
   const bilateralData = await comtradeFetch({
-    reporterCode: '356',
+    reporterCode: '699',
     partnerCode: countryCode,
     cmdCode: hsCode,
     period: year,
@@ -431,7 +431,7 @@ async function handleMarketDeepDive(
       countryCode: code,
       countryName: name,
       exportValue: value,
-      isIndia: code === '356',
+      isIndia: code === '699',
     }))
     .sort((a, b) => b.exportValue - a.exportValue);
 

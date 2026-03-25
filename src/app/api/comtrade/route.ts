@@ -2,7 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 
-const BASE = 'https://comtradeapi.un.org/data/v1/get/C/A';
+const BASE = 'https://comtradeapi.un.org/data/v1/get/C/A/HS';
 
 // In-memory cache (24 hours)
 const cache = new Map<string, { data: unknown; expiresAt: number }>();
@@ -55,7 +55,7 @@ export async function GET(req: NextRequest) {
     // ── TOOL 1: Trade Data Search ──────────────────────────────────────────
     if (type === 'search') {
       const year = searchParams.get('year') || '2023';
-      const reporterCode = searchParams.get('reporterCode') || '356';
+      const reporterCode = searchParams.get('reporterCode') || '699';
       const partnerCode = searchParams.get('partnerCode') || '0';
       const cmdCode = cleanHsCode(searchParams.get('cmdCode') || 'TOTAL');
 
@@ -87,7 +87,7 @@ export async function GET(req: NextRequest) {
       const yearlyResults = await Promise.allSettled(
         years.map(y =>
           comtradeFetch({
-            reporterCode: '356',
+            reporterCode: '699',
             partnerCode: '0',
             cmdCode: hsCode,
             period: y,
@@ -100,7 +100,7 @@ export async function GET(req: NextRequest) {
       // Top partners: fetch 2023 data for major partner codes
       const MAJOR_PARTNERS = '156,840,784,276,826,764,643,36,124,392,410,702,682,528,380';
       const topPartnersResult = await comtradeFetch({
-        reporterCode: '356',
+        reporterCode: '699',
         partnerCode: MAJOR_PARTNERS,
         cmdCode: hsCode,
         period: '2023',
@@ -128,7 +128,7 @@ export async function GET(req: NextRequest) {
 
       const [bilateral, topCmds] = await Promise.allSettled([
         comtradeFetch({
-          reporterCode: '356',
+          reporterCode: '699',
           partnerCode: countryCode,
           cmdCode: 'TOTAL',
           period: year,
@@ -136,7 +136,7 @@ export async function GET(req: NextRequest) {
           maxRecords: '50',
         }, apiKey),
         comtradeFetch({
-          reporterCode: '356',
+          reporterCode: '699',
           partnerCode: countryCode,
           cmdCode: 'AG2',
           period: year,

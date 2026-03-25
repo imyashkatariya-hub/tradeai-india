@@ -21,7 +21,7 @@ interface ComtradeRecord {
 // ── Countries & Years ─────────────────────────────────────────────────────────
 const COUNTRIES = [
   { code: '0',   name: 'World (All Partners)' },
-  { code: '356', name: 'India' },
+  { code: '699', name: 'India' },
   { code: '156', name: 'China' },
   { code: '840', name: 'United States' },
   { code: '784', name: 'UAE' },
@@ -94,7 +94,7 @@ function NoData() {
 // TOOL 1 – Trade Data Search
 // ─────────────────────────────────────────────────────────────────────────────
 function TradeSearch() {
-  const [reporterCode, setReporterCode] = useState('356');
+  const [reporterCode, setReporterCode] = useState('699');
   const [partnerCode, setPartnerCode]   = useState('0');
   const [cmdCode, setCmdCode]           = useState('TOTAL');
   const [year, setYear]                 = useState('2023');
@@ -367,7 +367,7 @@ function CountryProfile() {
           <label className="block text-xs font-semibold text-text-secondary mb-1">Partner Country</label>
           <select value={countryCode} onChange={e => setCountryCode(e.target.value)}
             className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal/40">
-            {COUNTRIES.filter(c => c.code !== '0' && c.code !== '356').map(c => (
+            {COUNTRIES.filter(c => c.code !== '0' && c.code !== '699').map(c => (
               <option key={c.code} value={c.code}>{c.name}</option>
             ))}
           </select>

@@ -52,7 +52,7 @@ interface DeepDive {
 
 // ── Countries ─────────────────────────────────────────────────────────────────
 const COUNTRIES = [
-  { code: '356', name: 'India' },
+  { code: '699', name: 'India' },
   { code: '156', name: 'China' },
   { code: '840', name: 'United States' },
   { code: '784', name: 'UAE' },
@@ -312,7 +312,7 @@ function DeepDivePanel({ opp, hsCode }: { opp: Opportunity; hsCode: string }) {
 export default function MarketOpportunityPage() {
   // Search state
   const [hsCode, setHsCode] = useState('');
-  const [reporterCode, setReporterCode] = useState('356');
+  const [reporterCode, setReporterCode] = useState('699');
   const [year, setYear] = useState('2023');
   const [analysisType, setAnalysisType] = useState('export');
 
