@@ -43,9 +43,10 @@ const TIER_LIMITS: Record<string, number> = {
 };
 
 // ── Comtrade fetch helper ──
-async function comtradeFetch(path: string, apiKey: string) {
-  const separator = path.includes('?') ? '&' : '?';
-  const res = await fetch(`${BASE}/${path}${separator}includeDesc=true`, {
+async function comtradeFetch(params: Record<string, string>, apiKey: string) {
+  const qs = new URLSearchParams({ ...params, includeDesc: 'true' });
+  const url = `${BASE}?${qs.toString()}`;
+  const res = await fetch(url, {
     headers: { 'Ocp-Apim-Subscription-Key': apiKey },
   });
   if (!res.ok) {
@@ -213,16 +214,24 @@ async function handleOpportunityScan(
   }
 
   // Fetch world imports of this product (who imports it globally)
-  const worldImportsData = await comtradeFetch(
-    `${year}/0/0/${hsCode}?limit=500`,
-    apiKey
-  );
+  const worldImportsData = await comtradeFetch({
+    reporterCode: '0',
+    partnerCode: '0',
+    cmdCode: hsCode,
+    period: year,
+    flowCode: 'M',
+    maxRecords: '500',
+  }, apiKey);
 
   // Fetch India's exports to the world for this product
-  const indiaExportsData = await comtradeFetch(
-    `${year}/${reporterCode}/0/${hsCode}?limit=500`,
-    apiKey
-  );
+  const indiaExportsData = await comtradeFetch({
+    reporterCode,
+    partnerCode: '0',
+    cmdCode: hsCode,
+    period: year,
+    flowCode: 'X',
+    maxRecords: '500',
+  }, apiKey);
 
   const worldRecords: Array<Record<string, unknown>> = worldImportsData?.data || [];
   const indiaRecords: Array<Record<string, unknown>> = indiaExportsData?.data || [];
@@ -327,10 +336,14 @@ async function handleGrowthTrends(params: URLSearchParams, apiKey: string) {
 
   for (const year of years) {
     try {
-      const data = await comtradeFetch(
-        `${year}/356/${countryCode}/${hsCode}?limit=100`,
-        apiKey
-      );
+      const data = await comtradeFetch({
+        reporterCode: '356',
+        partnerCode: countryCode,
+        cmdCode: hsCode,
+        period: String(year),
+        flowCode: 'X',
+        maxRecords: '100',
+      }, apiKey);
       const records: Array<Record<string, unknown>> = data?.data || [];
       let total = 0;
       for (const rec of records) {
@@ -366,16 +379,24 @@ async function handleMarketDeepDive(
   if (cached) return cached;
 
   // Fetch bilateral trade: India -> target country
-  const bilateralData = await comtradeFetch(
-    `${year}/356/${countryCode}/${hsCode}?limit=100`,
-    apiKey
-  );
+  const bilateralData = await comtradeFetch({
+    reporterCode: '356',
+    partnerCode: countryCode,
+    cmdCode: hsCode,
+    period: year,
+    flowCode: 'X',
+    maxRecords: '100',
+  }, apiKey);
 
   // Fetch who else supplies this country (all reporters to this country)
-  const competitorsData = await comtradeFetch(
-    `${year}/0/${countryCode}/${hsCode}?limit=500`,
-    apiKey
-  );
+  const competitorsData = await comtradeFetch({
+    reporterCode: '0',
+    partnerCode: countryCode,
+    cmdCode: hsCode,
+    period: year,
+    flowCode: 'M',
+    maxRecords: '500',
+  }, apiKey);
 
   const bilateralRecords: Array<Record<string, unknown>> = bilateralData?.data || [];
   const competitorRecords: Array<Record<string, unknown>> = competitorsData?.data || [];

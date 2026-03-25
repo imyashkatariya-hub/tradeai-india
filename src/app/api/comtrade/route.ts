@@ -18,8 +18,19 @@ function toCache(key: string, data: unknown) {
   cache.set(key, { data, expiresAt: Date.now() + CACHE_TTL });
 }
 
-async function comtradeFetch(path: string, apiKey: string) {
-  const res = await fetch(`${BASE}/${path}&includeDesc=true`, {
+// Clean HS code: strip dots, truncate to 6 digits
+function cleanHsCode(raw: string): string {
+  if (raw === 'TOTAL' || raw === 'AG2') return raw;
+  const digits = raw.replace(/[^0-9]/g, '');
+  if (digits.length <= 6) return digits;
+  return digits.slice(0, 6);
+}
+
+async function comtradeFetch(params: Record<string, string>, apiKey: string) {
+  const qs = new URLSearchParams({ ...params, includeDesc: 'true' });
+  const url = `${BASE}?${qs.toString()}`;
+  console.log('[Comtrade] Fetching:', url);
+  const res = await fetch(url, {
     headers: { 'Ocp-Apim-Subscription-Key': apiKey },
     next: { revalidate: 0 },
   });
@@ -46,23 +57,27 @@ export async function GET(req: NextRequest) {
       const year = searchParams.get('year') || '2023';
       const reporterCode = searchParams.get('reporterCode') || '356';
       const partnerCode = searchParams.get('partnerCode') || '0';
-      const cmdCode = searchParams.get('cmdCode') || 'TOTAL';
+      const cmdCode = cleanHsCode(searchParams.get('cmdCode') || 'TOTAL');
 
       const key = `search:${year}:${reporterCode}:${partnerCode}:${cmdCode}`;
       const cached = fromCache(key);
       if (cached) return NextResponse.json({ ...cached as object, cached: true });
 
-      const data = await comtradeFetch(
-        `${year}/${reporterCode}/${partnerCode}/${cmdCode}?limit=500`,
-        apiKey
-      );
+      const data = await comtradeFetch({
+        reporterCode,
+        partnerCode,
+        cmdCode,
+        period: year,
+        flowCode: 'M,X',
+        maxRecords: '500',
+      }, apiKey);
       toCache(key, data);
       return NextResponse.json(data);
     }
 
     // ── TOOL 2: HS Code Trade Values ────────────────────────────────────────
     if (type === 'hs-lookup') {
-      const hsCode = searchParams.get('hsCode') || 'TOTAL';
+      const hsCode = cleanHsCode(searchParams.get('hsCode') || 'TOTAL');
       const key = `hs-lookup:${hsCode}`;
       const cached = fromCache(key);
       if (cached) return NextResponse.json({ ...cached as object, cached: true });
@@ -70,15 +85,28 @@ export async function GET(req: NextRequest) {
       // Year-over-year: 2021, 2022, 2023
       const years = ['2021', '2022', '2023'];
       const yearlyResults = await Promise.allSettled(
-        years.map(y => comtradeFetch(`${y}/356/0/${hsCode}?limit=50`, apiKey).then(d => ({ year: y, data: d.data || [] })))
+        years.map(y =>
+          comtradeFetch({
+            reporterCode: '356',
+            partnerCode: '0',
+            cmdCode: hsCode,
+            period: y,
+            flowCode: 'M,X',
+            maxRecords: '50',
+          }, apiKey).then(d => ({ year: y, data: d.data || [] }))
+        )
       );
 
       // Top partners: fetch 2023 data for major partner codes
       const MAJOR_PARTNERS = '156,840,784,276,826,764,643,36,124,392,410,702,682,528,380';
-      const topPartnersResult = await comtradeFetch(
-        `2023/356/${MAJOR_PARTNERS}/${hsCode}?limit=100`,
-        apiKey
-      ).catch(() => ({ data: [] }));
+      const topPartnersResult = await comtradeFetch({
+        reporterCode: '356',
+        partnerCode: MAJOR_PARTNERS,
+        cmdCode: hsCode,
+        period: '2023',
+        flowCode: 'M,X',
+        maxRecords: '100',
+      }, apiKey).catch(() => ({ data: [] }));
 
       const result = {
         yearlyData: yearlyResults
@@ -98,10 +126,23 @@ export async function GET(req: NextRequest) {
       const cached = fromCache(key);
       if (cached) return NextResponse.json({ ...cached as object, cached: true });
 
-      // India (356) ↔ selected country trade (reporter = India)
       const [bilateral, topCmds] = await Promise.allSettled([
-        comtradeFetch(`${year}/356/${countryCode}/TOTAL?limit=50`, apiKey),
-        comtradeFetch(`${year}/356/${countryCode}/AG2?limit=30`, apiKey),
+        comtradeFetch({
+          reporterCode: '356',
+          partnerCode: countryCode,
+          cmdCode: 'TOTAL',
+          period: year,
+          flowCode: 'M,X',
+          maxRecords: '50',
+        }, apiKey),
+        comtradeFetch({
+          reporterCode: '356',
+          partnerCode: countryCode,
+          cmdCode: 'AG2',
+          period: year,
+          flowCode: 'M,X',
+          maxRecords: '30',
+        }, apiKey),
       ]);
 
       const result = {
