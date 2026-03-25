@@ -9,6 +9,7 @@ import { LogoFull } from '@/components/Logo';
 import DashboardPreview from '@/components/DashboardPreview';
 import ChatWidget from '@/components/ChatWidget';
 import { TrustLogosBar, DataSourcesBar, DemoBanner } from '@/components/TrustBar';
+import { EnterpriseDataSources, TrustedDataTrio } from '@/components/trust';
 import {
   Search, Calculator, FileCheck, DollarSign, Users, Ship,
   Package, Shield, BarChart3, Landmark, ArrowRight, CheckCircle,
@@ -238,7 +239,8 @@ export default function LandingPage() {
 
             <FadeIn delay={0.55}>
               <p className="text-text-secondary/80 text-sm mb-10">
-                10 AI tools. Verified marketplace. Hindi & English support.
+                10 AI tools. Verified marketplace. Hindi & English support.<br />
+                <span className="italic text-xs text-text-secondary/60">The only Indian trade platform using UN-verified official customs data</span>
               </p>
             </FadeIn>
 
@@ -412,6 +414,9 @@ export default function LandingPage() {
               </StaggerContainer>
             </div>
           ))}
+          <div className="mt-12">
+            <EnterpriseDataSources />
+          </div>
         </div>
       </section>
 
@@ -447,6 +452,11 @@ export default function LandingPage() {
             ))}
           </StaggerContainer>
         </div>
+      </section>
+
+      {/* ===================== TRUSTED DATA SOURCES ===================== */}
+      <section className="relative z-10 section-padding">
+        <TrustedDataTrio />
       </section>
 
       {/* ===================== DASHBOARD PREVIEW ===================== */}

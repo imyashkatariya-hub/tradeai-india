@@ -4,6 +4,7 @@ import PublicPageLayout from '@/components/PublicPageLayout';
 import { CheckCircle, Star, X, ArrowRight } from 'lucide-react';
 import { FadeIn, StaggerContainer, StaggerItem, HoverScale, ScrollReveal, Accordion } from '@/components/motion';
 import { TrustLogosBar } from '@/components/TrustBar';
+import { DataSourceBadge } from '@/components/trust';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState } from 'react';
@@ -96,6 +97,17 @@ export default function PricingPage() {
   return (
     <PublicPageLayout title="Simple, Transparent Pricing" subtitle="Start free, scale as you grow. No hidden fees. Cancel anytime.">
       <div className="max-w-6xl mx-auto px-6 pb-20">
+        {/* Value statement */}
+        <div className="max-w-2xl mx-auto mt-8 rounded-2xl p-6 bg-gradient-to-r from-saffron/5 to-orange-500/5 border border-saffron/20">
+          <p className="font-heading font-bold text-lg text-text-primary mb-3">💎 What Makes TradeAI India Worth It?</p>
+          <p className="text-sm text-text-secondary mb-3">Other platforms give you opinions. We give you United Nations verified facts.</p>
+          <div className="grid grid-cols-2 gap-2 text-xs">
+            <span className="flex items-center gap-1.5 text-green-700 dark:text-green-400"><span className="text-green-600">✓</span> UN Comtrade official trade data</span>
+            <span className="flex items-center gap-1.5 text-green-700 dark:text-green-400"><span className="text-green-600">✓</span> Indian government API integrations</span>
+            <span className="flex items-center gap-1.5 text-green-700 dark:text-green-400"><span className="text-green-600">✓</span> Real customs declaration data</span>
+            <span className="flex items-center gap-1.5 text-green-700 dark:text-green-400"><span className="text-green-600">✓</span> Same data used by World Bank & IMF</span>
+          </div>
+        </div>
         {/* Plans Grid */}
         <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-10" staggerDelay={0.1}>
           {plans.map((plan) => (
@@ -126,6 +138,14 @@ export default function PricingPage() {
                       </li>
                     ))}
                   </ul>
+                  <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-800">
+                    <span className="text-[11px] text-text-secondary">
+                      {plan.name === 'Free' && '📊 Preview trade data • Top 3 results'}
+                      {plan.name === 'Starter' && '📊 Full tool access • 50 chats/month'}
+                      {plan.name === 'Pro' && '📊 Full UN Comtrade access • 2019-2023'}
+                      {plan.name === 'Enterprise' && '📊 Complete UN Comtrade • From 2010 + Priority updates'}
+                    </span>
+                  </div>
                   <Link href={plan.name === 'Enterprise' ? '/contact' : '/register'} className={`block text-center py-2.5 rounded-xl font-semibold text-sm transition-all ${
                     plan.popular
                       ? 'bg-saffron hover:bg-saffron-light text-white shadow-lg shadow-saffron/20'

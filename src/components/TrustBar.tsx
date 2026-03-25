@@ -87,6 +87,7 @@ export function TrustLogosBar() {
 /* -------------------------------------------------------------------------- */
 
 const dataSources = [
+  { abbr: 'UN Comtrade', full: 'United Nations Trade Statistics' },
   { abbr: 'CBIC', full: 'Central Board of Indirect Taxes & Customs' },
   { abbr: 'DGFT', full: 'Directorate General of Foreign Trade' },
   { abbr: 'RBI', full: 'Reserve Bank of India' },
@@ -127,9 +128,9 @@ export function TrustTextBar() {
   return (
     <div className="bg-gray-50 border-y border-border-light py-4">
       <p className="text-center text-xs text-text-secondary/60">
-        Powered by CBIC Data{' '}
+        UN Comtrade Data{' '}
         <span className="mx-1.5">&bull;</span>
-        DGFT Verified
+        CBIC &amp; DGFT Verified
         <span className="mx-1.5">&bull;</span>
         256-bit Encrypted
         <span className="mx-1.5">&bull;</span>

@@ -7,6 +7,7 @@ import {
   LineChart, Line, PieChart, Pie, Cell,
 } from 'recharts';
 import { Lock, ChevronDown, ChevronUp, ExternalLink, Download, TrendingUp, TrendingDown, Minus } from 'lucide-react';
+import { DataSourceBadge, DataDisclaimer } from '@/components/trust';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
 interface Opportunity {
@@ -361,6 +362,7 @@ export default function MarketOpportunityPage() {
             <span className="px-2.5 py-0.5 bg-orange-100 text-orange-700 rounded-full text-xs font-semibold">Powered by UN Comtrade</span>
           </div>
           <p className="text-text-secondary mt-1">Discover the best global markets for your product using real UN trade data</p>
+          <DataSourceBadge variant="standard" year={parseInt(year) || 2023} className="mt-2" />
         </div>
       </div>
 
@@ -559,12 +561,10 @@ export default function MarketOpportunityPage() {
           )}
 
           {/* Data Source & Disclaimer */}
-          <div className="bg-gray-50 dark:bg-gray-800/50 rounded-xl p-4 text-xs text-text-secondary space-y-1">
-            <p>📊 Data sourced from <a href="https://comtradeapi.un.org" target="_blank" rel="noopener" className="underline hover:text-orange-600">UN Comtrade Database</a></p>
-            <p>💱 Trade values in USD. INR conversion at approximate rate. Figures may be in USD thousands per Comtrade standards.</p>
-            <p>⚠️ This is AI-assisted analysis for reference only. Verify with official trade databases before making business decisions.</p>
-            {result.cached && <p>📦 Data cached — faster response. Updated within last 24 hours.</p>}
-          </div>
+          <DataDisclaimer year={parseInt(year) || 2023} />
+          {result.cached && (
+            <p className="text-xs text-text-secondary mt-2">📦 Data cached — faster response. Updated within last 24 hours.</p>
+          )}
         </>
       )}
     </div>

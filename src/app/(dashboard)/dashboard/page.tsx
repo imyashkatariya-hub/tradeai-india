@@ -23,6 +23,7 @@ import {
 import {
   FadeIn, StaggerContainer, StaggerItem, ScrollReveal, HoverScale,
 } from '@/components/motion';
+import { DataSourceBadge } from '@/components/trust';
 
 // ========== Icon map for stat cards (3D icons) ==========
 const statIconMap: Record<string, string> = {
@@ -245,6 +246,12 @@ function BuyerDashboard({ firstName }: { firstName: string }) {
               <p className="text-text-secondary text-sm mt-1">
                 Find verified Indian exporters and source products directly.
               </p>
+              <div className="flex flex-wrap items-center gap-1.5 mt-2">
+                <span className="text-[11px] text-text-secondary">Powered by</span>
+                {['UN Comtrade', 'CBIC', 'DGFT', 'ICEGATE'].map((s) => (
+                  <span key={s} className="inline-flex items-center rounded-full px-2 py-0.5 text-[10px] font-medium bg-teal/10 text-teal border border-teal/20">{s}</span>
+                ))}
+              </div>
             </div>
             <div className="flex gap-3">
               <Link href="/marketplace/post-requirement"

@@ -950,6 +950,11 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                     <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-blue-brand/10 text-blue-light border border-blue-light/20">
                       <Database size={12} /> {entry.data.source}
                     </span>
+                    {entry.data.source?.includes('Comtrade') && (
+                      <span className="inline-flex items-center gap-1 text-[10px] px-2 py-0.5 rounded-full bg-sky-50 dark:bg-sky-950 text-sky-700 dark:text-sky-300 border border-sky-200 dark:border-sky-800">
+                        📊 UN Verified
+                      </span>
+                    )}
                     <span className="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-gray-50 text-text-secondary border border-border-light">
                       <Clock size={12} /> {new Date(entry.data.timestamp).toLocaleString('en-IN')}
                     </span>
