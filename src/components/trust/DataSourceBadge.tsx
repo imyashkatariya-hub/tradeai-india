@@ -202,15 +202,15 @@ export function TrustedDataTrio({ className = '' }: { className?: string }) {
 
   return (
     <div className={className}>
-      <p className="text-center font-heading text-xl md:text-2xl font-bold text-text-primary mb-8">
+      <p className="text-center font-heading text-xl md:text-2xl font-bold text-gray-900 mb-8">
         Trusted data. Trusted platform.
       </p>
       <div className="grid md:grid-cols-3 gap-6 max-w-3xl mx-auto">
         {items.map((item) => (
           <div key={item.title} className="text-center">
             <span className="text-3xl block mb-2">{item.emoji}</span>
-            <p className="font-semibold text-text-primary text-sm">{item.title}</p>
-            <p className="text-text-secondary text-xs mt-1">{item.desc}</p>
+            <p className="font-semibold text-gray-900 text-sm">{item.title}</p>
+            <p className="text-gray-600 text-xs mt-1">{item.desc}</p>
           </div>
         ))}
       </div>
