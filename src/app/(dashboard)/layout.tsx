@@ -188,11 +188,11 @@ function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, on
         <button
           key={item.href}
           onClick={() => onLockedClick(item.label)}
-          className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all w-full text-white/40 hover:text-white/60 hover:bg-white/[0.04] ${collapsed ? 'justify-center px-2' : ''}`}
+          className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all w-full text-white/40 hover:text-white/60 hover:bg-white/[0.04] ${collapsed ? 'justify-center px-1.5' : ''}`}
           title={collapsed ? `${item.label} (PRO)` : undefined}
         >
           <div className="relative flex-shrink-0">
-            <Image src={item.image} alt={item.label} width={20} height={20} className="opacity-40" />
+            <Image src={item.image} alt={item.label} width={collapsed ? 24 : 20} height={collapsed ? 24 : 20} className="opacity-40" />
             <Lock size={8} className="absolute -bottom-0.5 -right-0.5 text-saffron" />
           </div>
           {!collapsed && (
@@ -211,10 +211,10 @@ function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, on
           isActive
             ? 'bg-white/[0.12] text-white border-l-3 border-saffron'
             : 'text-white/70 hover:text-white hover:bg-white/[0.06]'
-        } ${collapsed ? 'justify-center px-2' : ''}`}
+        } ${collapsed ? 'justify-center px-1.5' : ''}`}
         title={collapsed ? item.label : undefined}
       >
-        <Image src={item.image} alt={item.label} width={22} height={22} className="flex-shrink-0 drop-shadow-sm" />
+        <Image src={item.image} alt={item.label} width={collapsed ? 26 : 22} height={collapsed ? 26 : 22} className="flex-shrink-0 drop-shadow-sm" />
         {!collapsed && <span className="truncate">{item.label}</span>}
         {collapsed && (
           <span className="absolute left-full ml-2 px-2 py-1 rounded-md bg-surface border border-white/10 text-xs text-white whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 shadow-lg">
@@ -229,13 +229,14 @@ function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, on
   const activePlatformLinks = isBuyer ? buyerPlatformLinks : platformLinks;
 
   return (
-    <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto">
+    <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto scrollbar-hide">
       {/* Dashboard */}
       <Link href="/dashboard" onClick={onItemClick}
         className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
           pathname === '/dashboard' ? 'bg-white/[0.12] text-white border-l-3 border-saffron' : 'text-white/70 hover:text-white hover:bg-white/[0.06]'
-        } ${collapsed ? 'justify-center px-2' : ''}`}>
-        <Image src="/icons/3d/sidebar-dashboard.png" alt="Dashboard" width={22} height={22} className="flex-shrink-0 drop-shadow-sm" />
+        } ${collapsed ? 'justify-center px-1.5' : ''}`}
+        title={collapsed ? 'Dashboard' : undefined}>
+        <Image src="/icons/3d/sidebar-dashboard.png" alt="Dashboard" width={collapsed ? 26 : 22} height={collapsed ? 26 : 22} className="flex-shrink-0 drop-shadow-sm" />
         {!collapsed && <span>Dashboard</span>}
       </Link>
 
@@ -244,8 +245,9 @@ function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, on
         <Link href="/tradeguide" onClick={onItemClick}
           className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
             pathname === '/tradeguide' ? 'bg-white/[0.12] text-white border-l-3 border-saffron' : 'text-white/70 hover:text-white hover:bg-white/[0.06]'
-          } ${collapsed ? 'justify-center px-2' : ''}`}>
-          <Image src="/icons/3d/tradeguide-bot.png" alt="TradeGuide AI" width={22} height={22} className="flex-shrink-0 drop-shadow-sm" />
+          } ${collapsed ? 'justify-center px-1.5' : ''}`}
+          title={collapsed ? 'TradeGuide AI' : undefined}>
+          <Image src="/icons/3d/tradeguide-bot.png" alt="TradeGuide AI" width={collapsed ? 26 : 22} height={collapsed ? 26 : 22} className="flex-shrink-0 drop-shadow-sm" />
           {!collapsed && <span>TradeGuide AI</span>}
         </Link>
       )}
@@ -258,7 +260,7 @@ function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, on
               <span className="text-white/40 text-[10px] font-bold uppercase tracking-widest">AI Tools</span>
             </div>
           )}
-          {collapsed && <div className="pt-4 pb-1" />}
+          {collapsed && <div className="pt-3 pb-1 mx-auto w-6 border-t border-white/10" />}
           {freeToolLinks.map(item => renderLink(item, false))}
 
           {!collapsed && (
@@ -268,7 +270,7 @@ function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, on
               </span>
             </div>
           )}
-          {collapsed && <div className="pt-4 pb-1" />}
+          {collapsed && <div className="pt-3 pb-1 mx-auto w-6 border-t border-white/10" />}
           {lockedToolLinks.map(item => renderLink(item, true))}
         </>
       )}
@@ -281,15 +283,16 @@ function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, on
           </span>
         </div>
       )}
-      {collapsed && <div className="pt-4 pb-1" />}
+      {collapsed && <div className="pt-3 pb-1 mx-auto w-6 border-t border-white/10" />}
       {activePlatformLinks.map((item) => {
         const isActive = pathname === item.href;
         return (
           <Link key={item.href} href={item.href} onClick={onItemClick}
             className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all relative ${
               isActive ? 'bg-white/[0.12] text-white border-l-3 border-saffron' : 'text-white/70 hover:text-white hover:bg-white/[0.06]'
-            } ${collapsed ? 'justify-center px-2' : ''}`}>
-            <Image src={item.image} alt={item.label} width={22} height={22} className="flex-shrink-0 drop-shadow-sm" />
+            } ${collapsed ? 'justify-center px-1.5' : ''}`}
+            title={collapsed ? item.label : undefined}>
+            <Image src={item.image} alt={item.label} width={collapsed ? 26 : 22} height={collapsed ? 26 : 22} className="flex-shrink-0 drop-shadow-sm" />
             {!collapsed && (
               <>
                 <span className="truncate">{item.label}</span>
@@ -461,7 +464,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
         {/* ═══ DESKTOP SIDEBAR (≥ lg) — Dark teal sidebar ═══ */}
         <aside
           className={`hidden lg:flex flex-col bg-surface flex-shrink-0 transition-all duration-300 ${
-            sidebarCollapsed ? 'w-[60px]' : 'w-[240px] 2xl:w-[280px]'
+            sidebarCollapsed ? 'w-[72px]' : 'w-[240px] 2xl:w-[280px]'
           }`}
         >
           <div className={`flex items-center h-14 border-b border-white/10 px-4 ${sidebarCollapsed ? 'justify-center' : 'justify-between'}`}>
@@ -481,7 +484,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           <div className="p-3 border-t border-white/10">
             <button
               onClick={() => signOut({ callbackUrl: '/' })}
-              className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-white/60 hover:text-red-400 hover:bg-red-400/10 w-full transition-all ${sidebarCollapsed ? 'justify-center px-2' : ''}`}
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-white/60 hover:text-red-400 hover:bg-red-400/10 w-full transition-all ${sidebarCollapsed ? 'justify-center px-1.5' : ''}`}
               title={sidebarCollapsed ? 'Sign Out' : undefined}
             >
               <LogOut size={18} />
