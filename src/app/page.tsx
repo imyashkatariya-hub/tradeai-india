@@ -494,7 +494,7 @@ export default function LandingPage() {
                       ))}
                     </div>
                     <motion.div whileHover={{ scale: 1.03, y: -2 }} whileTap={{ scale: 0.97 }} className="inline-block mt-8">
-                      <Link href="/register" className="inline-flex items-center gap-2 bg-gradient-to-r from-saffron to-saffron-light text-white px-6 py-3 rounded-full font-semibold transition-all btn-glow shadow-lg shadow-saffron/20">
+                      <Link href="/tradeguide" className="inline-flex items-center gap-2 bg-gradient-to-r from-saffron to-saffron-light text-white px-6 py-3 rounded-full font-semibold transition-all btn-glow shadow-lg shadow-saffron/20">
                         Try TradeGuide Free <ChevronRight size={18} />
                       </Link>
                     </motion.div>
@@ -670,24 +670,81 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* ===================== CTA BANNER ===================== */}
+      {/* ===================== CHOOSE YOUR PATH ===================== */}
       <section className="relative z-10 section-padding">
-        <FadeIn>
-          <div className="max-w-3xl mx-auto text-center bg-white rounded-3xl p-12 border border-border-light shadow-lg" style={{ background: 'linear-gradient(135deg, rgba(255,111,0,0.05), rgba(26,188,156,0.05))' }}>
-            <Image src="/icons/3d/upgrade-rocket.png" alt="Launch" width={80} height={80} className="mx-auto mb-6 icon-3d animate-float" />
-            <h2 className="font-heading text-3xl md:text-4xl font-extrabold text-text-primary">
-              Ready to Trade Smarter?
-            </h2>
-            <p className="text-text-secondary mt-4 mb-8">
-              Join 8,000+ Indian traders. Start free, no credit card required.
+        <div className="max-w-4xl mx-auto">
+          <FadeIn className="text-center mb-10">
+            <span className="text-saffron text-sm font-semibold tracking-wider uppercase">Get Started</span>
+            <h2 className="font-heading text-3xl md:text-5xl font-extrabold mt-3 text-text-primary">Choose Your Path</h2>
+            <p className="text-text-secondary mt-4">Join 8,000+ traders. Free to start, no credit card required.</p>
+          </FadeIn>
+
+          <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 gap-6" staggerDelay={0.15}>
+            {/* Exporter Card */}
+            <StaggerItem>
+              <HoverScale scale={1.02}>
+                <div className="relative bg-white rounded-2xl p-7 border-2 border-saffron/20 shadow-lg hover:border-saffron/40 transition-all h-full">
+                  <div className="absolute -top-3 left-6">
+                    <span className="text-[10px] font-bold tracking-wider px-2.5 py-1 rounded-full bg-saffron text-white shadow-sm">POPULAR</span>
+                  </div>
+                  <div className="flex items-center gap-3 mb-4">
+                    <Image src="/icons/3d/auth-exporter.png" alt="Exporter" width={48} height={48} className="object-contain" />
+                    <div>
+                      <h3 className="font-heading font-bold text-lg text-text-primary">Indian Exporter / Seller</h3>
+                      <p className="text-text-secondary text-xs">List products, access AI tools, connect with buyers</p>
+                    </div>
+                  </div>
+                  <ul className="space-y-2 mb-6">
+                    {['18 AI-powered trade tools', 'List products on marketplace', 'Get buyer leads from 50+ countries', 'Verified exporter badge', 'Free to start'].map((f) => (
+                      <li key={f} className="flex items-center gap-2 text-sm text-text-secondary">
+                        <CheckCircle size={14} className="text-teal flex-shrink-0" />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                  <Link href="/register/exporter" className="flex items-center justify-between w-full bg-gradient-to-r from-saffron to-saffron-light text-white px-5 py-3 rounded-xl font-semibold text-sm shadow-md shadow-saffron/20 hover:shadow-lg hover:shadow-saffron/30 transition-all">
+                    Register as Exporter <ArrowRight size={16} />
+                  </Link>
+                </div>
+              </HoverScale>
+            </StaggerItem>
+
+            {/* Buyer Card */}
+            <StaggerItem>
+              <HoverScale scale={1.02}>
+                <div className="relative bg-white rounded-2xl p-7 border-2 border-teal/20 shadow-lg hover:border-teal/40 transition-all h-full">
+                  <div className="absolute -top-3 left-6">
+                    <span className="text-[10px] font-bold tracking-wider px-2.5 py-1 rounded-full bg-teal text-white shadow-sm">FREE FOREVER</span>
+                  </div>
+                  <div className="flex items-center gap-3 mb-4">
+                    <Image src="/icons/3d/auth-buyer.png" alt="Global Buyer" width={48} height={48} className="object-contain" />
+                    <div>
+                      <h3 className="font-heading font-bold text-lg text-text-primary">Global Buyer</h3>
+                      <p className="text-text-secondary text-xs">Browse exporters, post requirements, send inquiries</p>
+                    </div>
+                  </div>
+                  <ul className="space-y-2 mb-6">
+                    {['Browse verified Indian exporters', 'Post buying requirements', 'Send inquiries directly', 'AI-matched supplier suggestions', 'Completely free — forever'].map((f) => (
+                      <li key={f} className="flex items-center gap-2 text-sm text-text-secondary">
+                        <CheckCircle size={14} className="text-teal flex-shrink-0" />
+                        {f}
+                      </li>
+                    ))}
+                  </ul>
+                  <Link href="/register/buyer" className="flex items-center justify-between w-full bg-gradient-to-r from-teal to-teal-light text-white px-5 py-3 rounded-xl font-semibold text-sm shadow-md shadow-teal/20 hover:shadow-lg hover:shadow-teal/30 transition-all">
+                    Register as Buyer <ArrowRight size={16} />
+                  </Link>
+                </div>
+              </HoverScale>
+            </StaggerItem>
+          </StaggerContainer>
+
+          <FadeIn delay={0.4}>
+            <p className="text-center text-text-secondary text-sm mt-6">
+              Already have an account? <Link href="/login" className="text-teal font-medium hover:underline">Sign In</Link>
             </p>
-            <motion.div whileHover={{ scale: 1.05, y: -2 }} whileTap={{ scale: 0.97 }} className="inline-block">
-              <Link href="/register" className="inline-flex items-center gap-2 bg-gradient-to-br from-saffron to-saffron-light text-white px-10 py-4 rounded-full font-semibold text-lg shadow-lg shadow-saffron/35 transition-all btn-glow animate-glow-pulse">
-                Get Started Free <ArrowRight size={20} />
-              </Link>
-            </motion.div>
-          </div>
-        </FadeIn>
+          </FadeIn>
+        </div>
       </section>
 
       {/* Chat Widget */}
