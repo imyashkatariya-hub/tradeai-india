@@ -27,11 +27,12 @@ export const LOCKED_TOOLS = [
   'icegate-dgft',
   'compliance-dashboard',
   'supply-chain',
+  'shipment-search',
 ] as const;
 
 // Legacy aliases
 export const BASIC_TOOLS = [...FREE_TOOLS, 'buyer-finder', 'trade-finance', 'document-generator', 'customs-assistant', 'fta-finder'] as const;
-export const PRO_TOOLS = ['trade-intelligence-pro', 'smart-doc-processor', 'icegate-dgft', 'compliance-dashboard', 'supply-chain'] as const;
+export const PRO_TOOLS = ['trade-intelligence-pro', 'smart-doc-processor', 'icegate-dgft', 'compliance-dashboard', 'supply-chain', 'shipment-search'] as const;
 export const ALL_TOOLS = [...FREE_TOOLS, ...LOCKED_TOOLS] as const;
 
 // Tool display names for UI
@@ -55,6 +56,7 @@ export const TOOL_NAMES: Record<string, string> = {
   'customs-assistant': 'Customs Declaration Assistant',
   'fta-finder': 'FTA / PTA Benefit Finder',
   'market-opportunity': 'Market Opportunity Finder',
+  'shipment-search': 'Shipment Search',
 };
 
 // ── Subscription tiers & their permissions ──

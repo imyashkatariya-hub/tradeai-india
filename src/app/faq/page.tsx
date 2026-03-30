@@ -2,8 +2,7 @@
 
 import { useState, useMemo } from 'react';
 import PublicPageLayout from '@/components/PublicPageLayout';
-import { FadeIn, ScrollReveal, Accordion } from '@/components/motion';
-import { Search, ArrowRight } from 'lucide-react';
+import { Search, ArrowRight, ChevronDown } from 'lucide-react';
 import Link from 'next/link';
 
 const categories = ['All', 'Getting Started', 'AI Tools', 'Pricing & Plans', 'Data & Security', 'Trade & Compliance'] as const;
@@ -44,6 +43,7 @@ const faqs: { category: string; question: string; answer: string }[] = [
 export default function FAQPage() {
   const [search, setSearch] = useState('');
   const [activeCategory, setActiveCategory] = useState<string>('All');
+  const [openFaq, setOpenFaq] = useState<number | null>(null);
 
   const filteredFaqs = useMemo(() => {
     return faqs.filter((faq) => {
@@ -55,74 +55,75 @@ export default function FAQPage() {
     });
   }, [search, activeCategory]);
 
-  const [openFaq, setOpenFaq] = useState<number | null>(null);
-
   return (
     <PublicPageLayout title="Frequently Asked Questions" subtitle="Everything you need to know about TradeAI India. Can't find an answer? Contact us.">
-      <div className="max-w-3xl mx-auto px-6 pb-20">
+      <div className="max-w-[800px] mx-auto px-6 pb-20">
         {/* Search */}
-        <FadeIn>
-          <div className="relative mb-8">
-            <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-text-secondary" />
-            <input
-              type="text"
-              placeholder="Search questions..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="w-full pl-11 pr-4 py-3 bg-gray-50 border border-border-light rounded-xl text-text-primary placeholder:text-text-secondary/50 focus:border-blue-brand/50 focus:outline-none transition-colors text-sm"
-            />
-          </div>
-        </FadeIn>
+        <div className="relative mb-8">
+          <Search size={18} className="absolute left-4 top-1/2 -translate-y-1/2 text-[#64748B]" />
+          <input
+            type="text"
+            placeholder="Search questions..."
+            value={search}
+            onChange={(e) => setSearch(e.target.value)}
+            className="w-full pl-11 pr-4 py-3 bg-white border border-gray-300 rounded-lg text-[#1E293B] placeholder:text-gray-400 focus:border-[#2563EB] focus:outline-none transition-colors text-sm"
+          />
+        </div>
 
         {/* Category Tabs */}
-        <FadeIn delay={0.1}>
-          <div className="flex flex-wrap gap-2 mb-10">
-            {categories.map((cat) => (
-              <button
-                key={cat}
-                onClick={() => { setActiveCategory(cat); setOpenFaq(null); }}
-                className={`px-4 py-2 rounded-lg text-sm font-medium transition-all ${
-                  activeCategory === cat
-                    ? 'bg-saffron/15 text-saffron border border-saffron/30'
-                    : 'bg-gray-50 text-text-secondary border border-border-light hover:bg-gray-100'
-                }`}
-              >
-                {cat}
-              </button>
-            ))}
-          </div>
-        </FadeIn>
+        <div className="flex flex-wrap gap-2 mb-10">
+          {categories.map((cat) => (
+            <button
+              key={cat}
+              onClick={() => { setActiveCategory(cat); setOpenFaq(null); }}
+              className={`px-4 py-2 rounded-lg text-sm font-medium transition-colors ${
+                activeCategory === cat
+                  ? 'bg-[#2563EB] text-white'
+                  : 'bg-white text-[#64748B] border border-gray-200 hover:bg-gray-50'
+              }`}
+            >
+              {cat}
+            </button>
+          ))}
+        </div>
 
         {/* FAQ List */}
         <div className="space-y-3">
           {filteredFaqs.map((faq, i) => (
-            <ScrollReveal key={faq.question} delay={i * 0.03}>
-              <Accordion
-                question={faq.question}
-                answer={faq.answer}
-                isOpen={openFaq === i}
-                onToggle={() => setOpenFaq(openFaq === i ? null : i)}
-              />
-            </ScrollReveal>
+            <div key={faq.question} className="bg-white border border-gray-200 rounded-xl overflow-hidden shadow-sm">
+              <button
+                onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                className="w-full flex items-center justify-between px-6 py-4 text-left hover:bg-gray-50 transition-colors"
+              >
+                <span className="font-medium text-[#1E293B] pr-4 text-[15px]">{faq.question}</span>
+                <ChevronDown
+                  size={18}
+                  className={`text-[#64748B] flex-shrink-0 transition-transform duration-200 ${openFaq === i ? 'rotate-180' : ''}`}
+                />
+              </button>
+              {openFaq === i && (
+                <div className="px-6 pb-5 text-[15px] text-[#64748B] leading-relaxed border-t border-gray-100">
+                  <p className="pt-4">{faq.answer}</p>
+                </div>
+              )}
+            </div>
           ))}
         </div>
 
         {filteredFaqs.length === 0 && (
-          <div className="text-center py-12 text-text-secondary">
+          <div className="text-center py-12 text-[#64748B]">
             <p>No questions match your search. Try different keywords.</p>
           </div>
         )}
 
         {/* CTA */}
-        <ScrollReveal delay={0.2}>
-          <div className="mt-16 text-center bg-white border border-border-light rounded-2xl shadow-sm rounded-2xl p-8">
-            <h3 className="font-heading text-xl font-bold text-text-primary mb-2">Still have questions?</h3>
-            <p className="text-text-secondary text-sm mb-6">Our team is here to help. Reach out and we&apos;ll respond within 24 hours.</p>
-            <Link href="/contact" className="inline-flex items-center gap-2 bg-saffron hover:bg-saffron-light text-white px-6 py-3 rounded-xl font-semibold transition-all btn-glow">
-              Contact Us <ArrowRight size={16} />
-            </Link>
-          </div>
-        </ScrollReveal>
+        <div className="mt-16 text-center bg-white border border-gray-200 rounded-xl shadow-sm p-8">
+          <h3 className="font-heading text-[24px] font-bold text-[#1E293B] mb-2">Still have questions?</h3>
+          <p className="text-[15px] text-[#64748B] mb-6">Our team is here to help. Reach out and we&apos;ll respond within 24 hours.</p>
+          <Link href="/contact" className="inline-flex items-center gap-2 bg-[#F5BA31] hover:bg-[#e5ad2e] text-black px-6 py-3 rounded-lg font-bold transition-colors">
+            Contact Us <ArrowRight size={16} />
+          </Link>
+        </div>
       </div>
     </PublicPageLayout>
   );

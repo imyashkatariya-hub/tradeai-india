@@ -1199,6 +1199,87 @@ export const TOOL_DETAILS: Record<string, ToolDetail> = {
     metaTitle: "Supply Chain Optimizer | Port & Shipping Comparison | TradeAI India",
     metaDescription: "Compare Indian ports, shipping lines, and routes. AI finds cost savings across your supply chain. Save ₹3-8 lakh annually on logistics.",
   },
+
+  "shipment-search": {
+    slug: "shipment-search",
+    toolId: "shipment-search",
+    title: "Shipment Search",
+    subtitle: "Search India's complete import and export customs database — 600M+ Bill of Lading records — by company, product, HS code, or port. The same data global trade intelligence firms charge ₹50,000/year for.",
+    icon: "Database",
+    color: "teal",
+    problem: {
+      headline: "Indian traders pay ₹50,000/year for customs data that should be accessible to everyone",
+      description: "Import/export shipment records are public government data — yet global firms like ImportGenius, Seair, and Panjiva charge enormous fees to access them. Indian SMEs have no affordable way to verify supplier claims, track competitor imports, or find active buyers of their products. TradeAI Phase 1 changes that.",
+    },
+    howItWorks: [
+      {
+        step: "Enter any company, HS code, or product",
+        description: "Type a company name like 'Reliance Industries', an HS code like '1006.30', or a product like 'crude petroleum'. The search runs across 600M+ India customs records in real time.",
+      },
+      {
+        step: "AI searches 600M shipment records",
+        description: "Our indexed database of India's import and export shipments — sourced from Bills of Lading, shipping bills, and customs data — returns exact matches with intelligent fuzzy matching for company name variations.",
+      },
+      {
+        step: "See full shipment history, partners & trends",
+        description: "View every shipment record: date, port, quantity, declared value, counterparty. Click any company to see their full trade profile. Export results to CSV for further analysis.",
+      },
+    ],
+    features: [
+      {
+        title: "Company Shipment History",
+        description: "Full import and export record for any company in India — every shipment, counterparty, HS code, port, and declared value going back years.",
+        icon: "Database",
+      },
+      {
+        title: "Competitor Intelligence",
+        description: "See exactly what your competitors import, who supplies them, at what price, and from which countries. Stop guessing — know.",
+        icon: "Eye",
+      },
+      {
+        title: "HS Code Shipment Search",
+        description: "Find every shipment under any HS code in India. Identify the largest importers and exporters for your product category.",
+        icon: "Hash",
+      },
+      {
+        title: "Port & Route Analysis",
+        description: "Which ports handle your product? Which shipping lanes are most used? Which carriers do your competitors use?",
+        icon: "MapPin",
+      },
+      {
+        title: "Price Benchmarking",
+        description: "Real declared values from customs records show min, median, and max price per unit for any HS code. Know if your price is competitive.",
+        icon: "Percent",
+      },
+      {
+        title: "Trade Partner Network",
+        description: "See the network of companies connected through shipment records — find hidden buyer relationships and alternative supplier options.",
+        icon: "Globe",
+      },
+    ],
+    faqs: [
+      {
+        question: "Where does the shipment data come from?",
+        answer: "Data is sourced from India's customs Bill of Lading records, shipping bills, and import/export declarations filed with CBIC and port authorities. Sources include billofladingdata.com and Seair Exim Solutions, who aggregate official customs filing data.",
+      },
+      {
+        question: "How current is the data?",
+        answer: "The database is updated monthly with new shipment records. The most recent records are typically 30-60 days old, as customs data has a standard processing lag. We clearly show the shipment date on every record.",
+      },
+      {
+        question: "Which companies are covered?",
+        answer: "All companies that have filed import or export declarations with Indian Customs are covered. This includes virtually all formal importers and exporters with an IEC code. Very small informal traders or those using consolidation services under a freight forwarder's IEC may not appear individually.",
+      },
+      {
+        question: "Which plan do I need to access Shipment Search?",
+        answer: "Shipment Search requires a Pro plan (₹2,999/month). Free and Starter users can see a preview of the interface. The Pro plan also includes Trade Intel Pro, Smart Doc Processor, ICEGATE Hub, and Compliance Dashboard.",
+      },
+    ],
+    demoQuery: "Reliance Industries crude petroleum imports",
+    demoResult: "Found 1,247 shipments for RELIANCE INDUSTRIES. Top import: HS 2709.00 (Petroleum oils, crude) — 847 shipments, $2.1B declared value. Primary suppliers: Sinopec Corp (CN), Saudi Aramco (SA), ONGC Videsh (IN). Primary port: Kandla, Gujarat.",
+    metaTitle: "Shipment Search — India Customs & BoL Database | TradeAI",
+    metaDescription: "Search 600M+ India import and export shipment records by company, HS code, or product. Find real buyers, verify supplier claims, and track competitor imports. Pro plan.",
+  },
 };
 
 export function getToolBySlug(slug: string): ToolDetail | undefined {

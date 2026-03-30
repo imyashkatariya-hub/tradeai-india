@@ -3,8 +3,7 @@
 import { signIn } from 'next-auth/react';
 import Link from 'next/link';
 import { useState, Suspense } from 'react';
-import { Eye, EyeOff, ArrowLeft } from 'lucide-react';
-import Image from 'next/image';
+import { Eye, EyeOff } from 'lucide-react';
 import { LogoFull } from '@/components/Logo';
 import { useRouter, useSearchParams } from 'next/navigation';
 import toast from 'react-hot-toast';
@@ -41,33 +40,29 @@ function LoginForm() {
   };
 
   return (
-    <div className="min-h-screen bg-content-bg flex items-center justify-center px-6">
-      <div className="absolute inset-0 pointer-events-none" style={{
-        backgroundImage: 'linear-gradient(rgba(226,232,240,0.5) 1px, transparent 1px), linear-gradient(90deg, rgba(226,232,240,0.5) 1px, transparent 1px)',
-        backgroundSize: '48px 48px',
-      }} />
+    <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center px-6">
+      <div className="w-full max-w-md">
+        {/* Logo */}
+        <div className="flex justify-center mb-8">
+          <LogoFull />
+        </div>
 
-      <div className="relative z-10 w-full max-w-md">
-        <Link href="/" className="inline-flex items-center gap-2 text-text-secondary hover:text-teal text-sm mb-8 transition-colors">
-          <ArrowLeft size={16} /> Back to home
-        </Link>
+        {/* Card */}
+        <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-8">
+          <h1 className="text-[22px] font-bold text-[#1a1a1a] mb-1">Sign in</h1>
+          <p className="text-[14px] text-[#6b6b6b] mb-6">Enter your credentials to access your account</p>
 
-        <div className="bg-white border border-border-light rounded-2xl p-8" style={{ boxShadow: '0 4px 24px rgba(0,0,0,0.08), 0 1px 4px rgba(0,0,0,0.04)' }}>
-          <div className="flex items-center gap-3 mb-2">
-            <Image src="/icons/3d/auth-login.png" alt="Login" width={48} height={48} className="object-contain" />
-            <LogoFull />
-          </div>
-          <p className="text-text-secondary text-sm mb-8">Sign in to your account</p>
-
-          <form onSubmit={handleSubmit} className="space-y-4">
+          <form onSubmit={handleSubmit} className="space-y-5">
             <div>
-              <label htmlFor="email" className="text-text-primary text-sm font-medium block mb-1.5">Email</label>
+              <label htmlFor="email" className="text-[13px] font-semibold text-[#373737] block mb-1.5">
+                Email Address
+              </label>
               <input
                 id="email"
                 type="email"
                 value={email}
                 onChange={(e) => setEmail(e.target.value)}
-                className="w-full bg-white border border-border-light rounded-xl px-4 py-3 text-text-primary placeholder:text-gray-400 focus:outline-none focus:border-teal/50 transition-colors input-glow"
+                className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-[14px] text-[#1a1a1a] placeholder:text-gray-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition-colors"
                 placeholder="you@company.com"
                 autoComplete="email"
                 required
@@ -76,8 +71,10 @@ function LoginForm() {
 
             <div>
               <div className="flex items-center justify-between mb-1.5">
-                <label htmlFor="password" className="text-text-primary text-sm font-medium">Password</label>
-                <Link href="/forgot-password" className="text-teal hover:text-teal-dark text-xs font-medium transition-colors">
+                <label htmlFor="password" className="text-[13px] font-semibold text-[#373737]">
+                  Password
+                </label>
+                <Link href="/forgot-password" className="text-[#2563EB] hover:underline text-[12px] font-medium">
                   Forgot Password?
                 </Link>
               </div>
@@ -87,7 +84,7 @@ function LoginForm() {
                   type={showPassword ? 'text' : 'password'}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="w-full bg-white border border-border-light rounded-xl px-4 py-3 text-text-primary placeholder:text-gray-400 focus:outline-none focus:border-teal/50 transition-colors pr-12 input-glow"
+                  className="w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-[14px] text-[#1a1a1a] placeholder:text-gray-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition-colors pr-10"
                   placeholder="Enter password"
                   autoComplete="current-password"
                   required
@@ -95,10 +92,10 @@ function LoginForm() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-teal p-1"
+                  className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 hover:text-[#373737] p-0.5"
                   aria-label={showPassword ? 'Hide password' : 'Show password'}
                 >
-                  {showPassword ? <EyeOff size={18} /> : <Eye size={18} />}
+                  {showPassword ? <EyeOff size={16} /> : <Eye size={16} />}
                 </button>
               </div>
             </div>
@@ -106,24 +103,24 @@ function LoginForm() {
             <button
               type="submit"
               disabled={loading}
-              className="w-full bg-gradient-to-r from-saffron to-saffron-light hover:from-saffron-light hover:to-saffron text-white py-3 rounded-full font-semibold flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed hover:-translate-y-0.5 hover:shadow-lg hover:shadow-saffron/30 btn-glow"
+              className="w-full bg-[#F5BA31] hover:bg-[#E5AC25] text-black py-2.5 rounded-lg font-bold text-[14px] flex items-center justify-center gap-2 transition-colors disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {loading ? (
-                <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                <span className="w-5 h-5 border-2 border-black/20 border-t-black rounded-full animate-spin" />
               ) : (
-                <>
-                  Sign In
-                </>
+                'Sign In'
               )}
             </button>
           </form>
 
-          <p className="text-text-secondary text-sm text-center mt-6">
-            Don&apos;t have an account?{' '}
-            <Link href="/register" className="text-teal hover:text-teal-dark font-medium">
-              Register Free
-            </Link>
-          </p>
+          <div className="border-t border-gray-200 mt-6 pt-5">
+            <p className="text-[14px] text-[#6b6b6b] text-center">
+              Don&apos;t have an account?{' '}
+              <Link href="/register" className="text-[#2563EB] hover:underline font-medium">
+                Register Free
+              </Link>
+            </p>
+          </div>
         </div>
       </div>
     </div>
@@ -133,8 +130,8 @@ function LoginForm() {
 export default function LoginPage() {
   return (
     <Suspense fallback={
-      <div className="min-h-screen bg-content-bg flex items-center justify-center">
-        <div className="w-8 h-8 border-2 border-teal/30 border-t-teal rounded-full animate-spin" />
+      <div className="min-h-screen bg-[#FAFAFA] flex items-center justify-center">
+        <div className="w-8 h-8 border-2 border-gray-300 border-t-[#2563EB] rounded-full animate-spin" />
       </div>
     }>
       <LoginForm />

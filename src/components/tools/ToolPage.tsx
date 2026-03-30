@@ -609,45 +609,42 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
   return (
     <ToolAccessGate toolId={toolId} toolName={TOOL_NAMES[toolId] || title}>
     <div className="max-w-6xl mx-auto">
-      {/* Header */}
+      {/* Page Header */}
       <motion.div
-        initial={{ opacity: 0, y: 12 }}
+        initial={{ opacity: 0, y: 10 }}
         animate={{ opacity: 1, y: 0 }}
-        className="flex items-start gap-4 mb-8"
+        className="flex items-center gap-3 mb-6"
       >
-        <motion.div
-          whileHover={{ scale: 1.1, rotate: 3 }}
-          transition={{ type: 'spring', stiffness: 400, damping: 17 }}
-          className="w-12 h-12 flex items-center justify-center flex-shrink-0 icon-3d"
-        >
+        <div className="w-10 h-10 flex items-center justify-center flex-shrink-0 rounded-xl bg-gray-50 border border-gray-100">
           {icon}
-        </motion.div>
+        </div>
         <div>
-          <h1 className="font-heading text-2xl font-bold text-text-primary">{title}</h1>
-          <p className="text-text-secondary text-sm mt-1">{description}</p>
+          <h1 className="text-xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-heading)' }}>{title}</h1>
+          <p className="text-gray-500 text-sm mt-0.5">{description}</p>
         </div>
       </motion.div>
 
-      <div className="space-y-6">
-        {/* Input Panel — compact, full width */}
+      <div className="space-y-5">
+        {/* Input Panel */}
         <motion.div
-          initial={{ opacity: 0, y: -12 }}
+          initial={{ opacity: 0, y: -10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.1 }}
-          className="dash-card rounded-2xl p-6"
+          transition={{ delay: 0.08 }}
+          className="bg-white rounded-xl border border-gray-100 shadow-sm"
         >
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-heading font-semibold text-lg text-text-primary">Input</h2>
+          <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+            <h2 className="text-sm font-semibold text-gray-800" style={{ fontFamily: 'var(--font-heading)' }}>Input</h2>
             {results.length > 0 && (
               <button
                 onClick={() => setInputCollapsed(!inputCollapsed)}
-                className="text-xs text-text-secondary hover:text-teal flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-gray-50 transition-colors"
+                className="text-xs text-gray-500 hover:text-teal flex items-center gap-1.5 px-2.5 py-1 rounded-lg hover:bg-gray-50 transition-colors"
               >
                 {inputCollapsed ? 'Expand' : 'Collapse'}
-                <ChevronUp size={14} className={`transition-transform duration-200 ${inputCollapsed ? 'rotate-180' : ''}`} />
+                <ChevronUp size={13} className={`transition-transform duration-200 ${inputCollapsed ? 'rotate-180' : ''}`} />
               </button>
             )}
           </div>
+          <div className="p-5">
 
           <AnimatePresence initial={false}>
             {!inputCollapsed && (
@@ -655,26 +652,23 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                 initial={{ height: 0, opacity: 0 }}
                 animate={{ height: 'auto', opacity: 1 }}
                 exit={{ height: 0, opacity: 0 }}
-                transition={{ duration: 0.25, ease: 'easeInOut' }}
+                transition={{ duration: 0.22, ease: 'easeInOut' }}
                 className="overflow-hidden"
               >
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="grid md:grid-cols-2 gap-4">
                     {fields.map((field, i) => (
-                      <motion.div
+                      <div
                         key={field.name}
-                        initial={{ opacity: 0, y: 8 }}
-                        animate={{ opacity: 1, y: 0 }}
-                        transition={{ delay: 0.15 + i * 0.05 }}
                         className={field.type === 'textarea' ? 'md:col-span-2' : ''}
                       >
-                        <label className="text-text-primary text-sm font-medium block mb-1.5">{field.label}</label>
+                        <label className="text-gray-700 text-sm font-medium block mb-1.5">{field.label}</label>
                         {field.type === 'textarea' ? (
                           <textarea
                             name={field.name}
                             value={formData[field.name] || ''}
                             onChange={handleChange}
-                            className="w-full bg-white border border-border-light rounded-xl px-4 py-3 text-text-primary placeholder:text-gray-400 focus:outline-none focus:border-teal/50 input-glow min-h-[80px] resize-y transition-all"
+                            className="w-full bg-white border border-gray-200 rounded-lg px-4 py-3 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal/20 min-h-[80px] resize-y transition-all text-sm"
                             placeholder={field.placeholder}
                             required={field.required}
                           />
@@ -683,7 +677,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                             name={field.name}
                             value={formData[field.name] || ''}
                             onChange={handleChange}
-                            className="w-full bg-white border border-border-light rounded-xl px-4 py-3 text-text-primary focus:outline-none focus:border-teal/50 input-glow transition-all"
+                            className="w-full bg-white border border-gray-200 rounded-lg px-4 py-3 text-gray-900 focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal/20 transition-all text-sm"
                             required={field.required}
                           >
                             <option value="">{field.placeholder}</option>
@@ -701,7 +695,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                               type="text"
                               value={formData[field.name] || ''}
                               onChange={handleChange}
-                              className="w-full bg-white border border-border-light rounded-xl pl-10 pr-16 py-3 text-text-primary placeholder:text-gray-400 focus:outline-none focus:border-teal/50 input-glow transition-all"
+                              className="w-full bg-white border border-gray-200 rounded-lg pl-10 pr-16 py-3 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal/20 transition-all text-sm"
                               placeholder={field.placeholder?.replace(/\(.*?\)/, `(${currency})`)}
                               required={field.required}
                             />
@@ -715,49 +709,43 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                             type={field.type}
                             value={formData[field.name] || ''}
                             onChange={handleChange}
-                            className="w-full bg-white border border-border-light rounded-xl px-4 py-3 text-text-primary placeholder:text-gray-400 focus:outline-none focus:border-teal/50 input-glow transition-all"
+                            className="w-full bg-white border border-gray-200 rounded-lg px-4 py-3 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal/20 transition-all text-sm"
                             placeholder={field.placeholder}
                             required={field.required}
                           />
                         )}
-                      </motion.div>
+                      </div>
                     ))}
                   </div>
 
-                  <div className="flex items-center gap-4">
+                  <div className="flex flex-wrap items-center gap-3 pt-1">
                     <motion.button
                       type="submit"
                       disabled={loading}
                       whileHover={!loading ? { scale: 1.01, y: -1 } : {}}
                       whileTap={!loading ? { scale: 0.98 } : {}}
-                      className="bg-gradient-to-r from-saffron to-saffron-light text-white py-3 px-8 rounded-full font-semibold flex items-center justify-center gap-2 transition-all disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-saffron/20 btn-glow"
+                      className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg font-semibold text-sm text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                      style={{ background: 'linear-gradient(135deg,#1ABC9C,#16A085)', boxShadow: '0 4px 14px rgba(26,188,156,0.3)' }}
                     >
                       {loading ? (
-                        <>
-                          <RefreshCw size={18} className="animate-spin" /> Analysing...
-                        </>
+                        <><RefreshCw size={16} className="animate-spin" /> Analysing…</>
                       ) : (
-                        <>
-                          <Send size={18} /> Analyse with AI
-                        </>
+                        <><Send size={16} /> Analyse with AI</>
                       )}
                     </motion.button>
 
-                    {/* Inline examples */}
                     {examples && examples.length > 0 && (
                       <div className="flex flex-wrap gap-2 flex-1">
                         <span className="text-gray-400 text-xs self-center">Try:</span>
                         {examples.map((ex) => (
-                          <motion.button
+                          <button
                             key={ex}
                             type="button"
-                            whileHover={{ scale: 1.03 }}
-                            whileTap={{ scale: 0.97 }}
                             onClick={() => handleExample(ex)}
-                            className="text-xs bg-gray-50 text-text-secondary hover:text-teal hover:bg-gray-100 px-3 py-1.5 rounded-lg border border-border-light transition-colors"
+                            className="text-xs bg-gray-50 text-gray-600 hover:text-teal hover:bg-gray-100 px-3 py-1.5 rounded-lg border border-gray-200 transition-colors"
                           >
                             {ex}
-                          </motion.button>
+                          </button>
                         ))}
                       </div>
                     )}
@@ -766,34 +754,36 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
               </motion.div>
             )}
           </AnimatePresence>
+          </div>{/* end p-5 */}
         </motion.div>
 
-        {/* Results Panel — full width below */}
+        {/* Results Panel */}
         <motion.div
-          initial={{ opacity: 0, y: 12 }}
+          initial={{ opacity: 0, y: 10 }}
           animate={{ opacity: 1, y: 0 }}
-          transition={{ delay: 0.2 }}
-          className="dash-card rounded-2xl p-6 relative"
+          transition={{ delay: 0.15 }}
+          className="bg-white rounded-xl border border-gray-100 shadow-sm"
         >
-          <div className="flex items-center justify-between mb-4">
-            <h2 className="font-heading font-semibold text-lg text-text-primary">Results</h2>
+          <div className="flex items-center justify-between px-5 py-4 border-b border-gray-100">
+            <h2 className="text-sm font-semibold text-gray-800" style={{ fontFamily: 'var(--font-heading)' }}>Results</h2>
             <AnimatePresence>
               {latestResult && (
                 <motion.div
-                  initial={{ opacity: 0, scale: 0.8 }}
+                  initial={{ opacity: 0, scale: 0.85 }}
                   animate={{ opacity: 1, scale: 1 }}
-                  className="flex gap-1.5"
+                  className="flex gap-1"
                 >
-                  <button onClick={copyResult} className="text-text-secondary hover:text-teal p-1.5 rounded-lg hover:bg-gray-50 transition-colors" title="Copy latest">
-                    <Copy size={16} />
+                  <button onClick={copyResult} className="text-gray-400 hover:text-teal p-1.5 rounded-lg hover:bg-gray-50 transition-colors" title="Copy">
+                    <Copy size={15} />
                   </button>
-                  <button onClick={downloadPDF} className="text-text-secondary hover:text-teal p-1.5 rounded-lg hover:bg-gray-50 transition-colors" title="Download PDF">
-                    <Download size={16} />
+                  <button onClick={downloadPDF} className="text-gray-400 hover:text-teal p-1.5 rounded-lg hover:bg-gray-50 transition-colors" title="Download PDF">
+                    <Download size={15} />
                   </button>
                 </motion.div>
               )}
             </AnimatePresence>
           </div>
+          <div className="p-5">
 
           {/* Error state */}
           <AnimatePresence>

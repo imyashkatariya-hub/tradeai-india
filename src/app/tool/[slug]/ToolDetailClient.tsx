@@ -42,6 +42,7 @@ const tool3dIcons: Record<string, string> = {
   'document-generator': '/icons/3d/doc-generator.png',
   'fta-finder': '/icons/3d/fta-finder.png',
   'customs-assistant': '/icons/3d/customs.png',
+  'shipment-search': '/icons/3d/trade-intel-pro.png',
 };
 
 export default function ToolDetailClient({ slug }: { slug: string }) {

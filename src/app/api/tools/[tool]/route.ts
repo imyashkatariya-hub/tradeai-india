@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { queryTool, queryToolWithContext, getToolPrompt, AIServiceError } from '@/lib/anthropic';
-import { incrementQueryCount, getUserQueryCount, logQuery } from '@/lib/db';
+import { incrementQueryCount, getUserQueryCount, logQuery, getCompanyBySlug, getRealImportersByHSCode, normalizeCompanyName } from '@/lib/db';
 import { getDemoResponse } from '@/lib/demo-responses';
 import { fetchLiveRates } from '@/app/api/exchange-rates/route';
 import { canAccessTool, type SubscriptionTier } from '@/lib/access-control';
@@ -130,6 +130,38 @@ export async function POST(req: Request, { params }: { params: Promise<{ tool: s
     const body = await req.json();
     const userQuery = body.query || JSON.stringify(body);
     const conversationHistory: { role: 'user' | 'assistant'; content: string }[] = body.messages || [];
+
+    // ── Phase 1: Inject BoL data for Trade Intelligence Pro (competitor tracking) ──
+    if (tool === 'trade-intelligence-pro' && body.analysis_type === 'competitor' && body.hs_code_or_product) {
+      try {
+        const slug = normalizeCompanyName(body.hs_code_or_product).toLowerCase().replace(/[^a-z0-9]+/g, '-');
+        const company = getCompanyBySlug(slug);
+        if (company) {
+          systemPrompt += `\n\n📦 REAL SHIPMENT DATABASE DATA — Use this actual customs data in your analysis:\n` +
+            `Company: ${company.canonical_name}\n` +
+            `Total Shipments: ${company.total_shipments}\n` +
+            `Total Import Value: $${company.total_import_value_usd.toLocaleString()}\n` +
+            `Total Export Value: $${company.total_export_value_usd.toLocaleString()}\n` +
+            `Top HS Codes: ${company.top_hs_codes.join(', ')}\n` +
+            `Top Trading Partners: ${company.top_trade_partners.join(', ')}\n` +
+            `Active Since: ${company.first_seen_date || 'Unknown'} — Last Shipment: ${company.last_seen_date || 'Unknown'}\n` +
+            `INSTRUCTION: Present this as verified real shipment data from India customs records. This is NOT AI-estimated data.`;
+        }
+      } catch { /* BoL DB may be empty — proceed with AI-only */ }
+    }
+
+    // ── Phase 1: Inject real importer data for Buyer Finder ──
+    if (tool === 'buyer-finder' && body.hsCode) {
+      try {
+        const realImporters = getRealImportersByHSCode(body.hsCode, 20);
+        if (realImporters.length > 0) {
+          const importerList = realImporters.slice(0, 15).map((imp, i) =>
+            `${i + 1}. ${imp.canonical_name} — ${imp.shipment_count} shipments, $${Math.round(imp.total_value_usd).toLocaleString()} total value, last imported ${imp.last_shipment}, sources: ${imp.source_countries}`
+          ).join('\n');
+          systemPrompt += `\n\n📦 REAL BUYER DATA FROM INDIA CUSTOMS RECORDS — These are ACTUAL importers of HS code ${body.hsCode}:\n${importerList}\n\nINSTRUCTION: Use these real company names as your primary buyer suggestions. Present them as verified customs data, not AI estimates. Add your analysis on top of these real records.`;
+        }
+      } catch { /* BoL DB may be empty — proceed with AI-only */ }
+    }
     const isFollowUp = conversationHistory.length > 0;
 
     // Try real AI first, fallback to demo

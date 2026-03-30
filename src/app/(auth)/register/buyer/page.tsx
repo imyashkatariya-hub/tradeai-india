@@ -3,11 +3,10 @@
 import { signIn } from 'next-auth/react';
 import Link from 'next/link';
 import { useState } from 'react';
-import { motion } from 'framer-motion';
 import { UserPlus, ArrowLeft, CheckCircle, Globe, Shield, Cpu, Search, MessageSquare } from 'lucide-react';
-import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import toast from 'react-hot-toast';
+import { LogoFull } from '@/components/Logo';
 
 const COUNTRIES = [
   'UAE', 'China', 'USA', 'UK', 'Germany', 'France', 'Brazil', 'Japan',
@@ -124,46 +123,37 @@ export default function BuyerRegisterPage() {
   };
 
   const inputClass =
-    'w-full bg-gray-50 border border-border-light rounded-xl px-4 py-3 text-text-primary placeholder:text-text-secondary/50 focus:border-saffron/50 focus:outline-none transition-colors';
+    'w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-[14px] text-[#1a1a1a] placeholder:text-gray-400 focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition-colors';
   const selectClass =
-    'w-full bg-gray-50 border border-border-light rounded-xl px-4 py-3 text-text-primary focus:border-saffron/50 focus:outline-none transition-colors appearance-none cursor-pointer';
-  const labelClass = 'text-text-primary text-sm font-medium block mb-1.5';
+    'w-full border border-gray-300 rounded-lg px-3.5 py-2.5 text-[14px] text-[#1a1a1a] focus:outline-none focus:border-[#2563EB] focus:ring-2 focus:ring-[#2563EB]/20 transition-colors appearance-none cursor-pointer bg-white';
+  const labelClass = 'text-[13px] font-semibold text-[#373737] block mb-1.5';
 
   return (
-    <div className="min-h-screen bg-content-bg px-6 py-12">
-      <div className="absolute inset-0 pointer-events-none" style={{
-        backgroundImage: 'linear-gradient(rgba(26,94,255,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(26,94,255,0.04) 1px, transparent 1px)',
-        backgroundSize: '48px 48px',
-      }} />
-
-      <div className="relative z-10 max-w-5xl mx-auto">
+    <div className="min-h-screen bg-[#FAFAFA] px-6 py-12">
+      <div className="max-w-5xl mx-auto">
         <Link
-          href="/"
-          className="inline-flex items-center gap-2 text-text-secondary hover:text-teal text-sm mb-8 transition-colors"
+          href="/register"
+          className="inline-flex items-center gap-2 text-[#6b6b6b] hover:text-[#2563EB] text-[13px] mb-8 transition-colors"
         >
-          <ArrowLeft size={16} /> Back to home
+          <ArrowLeft size={16} /> Back to registration options
         </Link>
 
         <div className="grid grid-cols-1 lg:grid-cols-5 gap-8">
           {/* Form section */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="lg:col-span-3"
-          >
-            <div className="bg-white border border-border-light rounded-2xl p-8 shadow-sm">
-              <div className="flex items-center gap-3 mb-2">
-                <Image src="/icons/3d/auth-buyer.png" alt="Buyer" width={48} height={48} className="object-contain" />
-                <h1 className="text-2xl font-heading font-bold text-text-primary">
-                  Register as a Global Buyer
-                </h1>
+          <div className="lg:col-span-3">
+            <div className="bg-white border border-gray-200 rounded-xl p-8 shadow-sm">
+              <div className="mb-6">
+                <LogoFull size="small" />
               </div>
-              <p className="text-text-secondary text-sm mb-8">
+              <h1 className="text-[22px] font-bold text-[#1a1a1a] mb-1">
+                Register as a Global Buyer
+              </h1>
+              <p className="text-[14px] text-[#6b6b6b] mb-6">
                 Create a free account to connect with verified Indian exporters. No payment required.
               </p>
 
               {error && (
-                <div className="bg-red-500/10 border border-red-500/20 rounded-xl p-4 mb-6 text-red-400 text-sm">
+                <div className="bg-red-50 border border-red-200 rounded-lg p-3 mb-5 text-red-500 text-[12px]">
                   {error}
                 </div>
               )}
@@ -265,7 +255,7 @@ export default function BuyerRegisterPage() {
                 {/* Company Website */}
                 <div>
                   <label className={labelClass}>
-                    Company Website <span className="text-text-secondary font-normal">(optional)</span>
+                    Company Website <span className="text-[#6b6b6b] font-normal">(optional)</span>
                   </label>
                   <input
                     name="companyWebsite"
@@ -280,16 +270,16 @@ export default function BuyerRegisterPage() {
                 {/* Languages */}
                 <div>
                   <label className={labelClass}>
-                    Languages <span className="text-text-secondary font-normal">(select all that apply)</span>
+                    Languages <span className="text-[#6b6b6b] font-normal">(select all that apply)</span>
                   </label>
                   <div className="flex flex-wrap gap-2 mt-1">
                     {LANGUAGES.map((lang) => (
                       <label
                         key={lang}
-                        className={`inline-flex items-center gap-2 px-3 py-2 rounded-lg border cursor-pointer transition-colors text-sm ${
+                        className={`inline-flex items-center gap-2 px-3 py-1.5 rounded-lg border cursor-pointer transition-colors text-[13px] ${
                           languages.includes(lang)
-                            ? 'bg-saffron/10 border-saffron/40 text-saffron'
-                            : 'bg-gray-50 border-border-light text-text-secondary hover:border-gray-300'
+                            ? 'bg-[#EFF6FF] border-[#2563EB]/40 text-[#2563EB] font-medium'
+                            : 'bg-white border-gray-300 text-[#6b6b6b] hover:border-gray-400'
                         }`}
                       >
                         <input
@@ -308,72 +298,69 @@ export default function BuyerRegisterPage() {
                 <button
                   type="submit"
                   disabled={loading}
-                  className="w-full bg-saffron hover:bg-saffron-light text-white py-3.5 rounded-xl font-semibold flex items-center justify-center gap-2 transition-all disabled:opacity-50 mt-2"
+                  className="w-full bg-[#F5BA31] hover:bg-[#E5AC25] text-black py-2.5 rounded-lg font-bold text-[14px] flex items-center justify-center gap-2 transition-colors disabled:opacity-50 mt-2"
                 >
                   {loading ? (
-                    <span className="w-5 h-5 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                    <span className="w-5 h-5 border-2 border-black/20 border-t-black rounded-full animate-spin" />
                   ) : (
                     <>
-                      <UserPlus size={18} /> Create Free Account
+                      <UserPlus size={16} /> Create Free Account
                     </>
                   )}
                 </button>
               </form>
 
-              <p className="text-text-secondary text-sm text-center mt-6">
-                Already have an account?{' '}
-                <Link href="/login" className="text-saffron hover:text-saffron-light font-medium transition-colors">
-                  Sign In
-                </Link>
-              </p>
+              <div className="border-t border-gray-200 mt-6 pt-5">
+                <p className="text-[14px] text-[#6b6b6b] text-center">
+                  Already have an account?{' '}
+                  <Link href="/login" className="text-[#2563EB] hover:underline font-medium">
+                    Sign In
+                  </Link>
+                </p>
+              </div>
             </div>
-          </motion.div>
+          </div>
 
           {/* Benefits sidebar */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.15 }}
-            className="lg:col-span-2"
-          >
-            <div className="bg-gray-50 border border-border-light rounded-2xl p-8 sticky top-8">
+          <div className="lg:col-span-2">
+            <div className="bg-white border border-gray-200 rounded-xl p-7 shadow-sm sticky top-8">
               <div className="flex items-center gap-3 mb-6">
-                <div className="w-10 h-10 rounded-xl bg-saffron/10 flex items-center justify-center">
-                  <Search size={20} className="text-saffron" />
+                <div className="w-9 h-9 rounded-lg bg-[#EFF6FF] flex items-center justify-center">
+                  <Search size={18} className="text-[#2563EB]" />
                 </div>
-                <h2 className="text-lg font-heading font-bold text-text-primary">
+                <h2 className="text-[16px] font-bold text-[#1a1a1a]">
                   Why Source from India?
                 </h2>
               </div>
 
-              <div className="space-y-5">
+              <div className="space-y-4">
                 {BENEFITS.map((benefit) => (
                   <div key={benefit.text} className="flex items-start gap-3">
-                    <div className="w-8 h-8 rounded-lg bg-saffron/10 flex items-center justify-center flex-shrink-0 mt-0.5">
-                      <benefit.icon size={16} className="text-saffron" />
+                    <div className="w-8 h-8 rounded-lg bg-[#EFF6FF] flex items-center justify-center flex-shrink-0 mt-0.5">
+                      <benefit.icon size={15} className="text-[#2563EB]" />
                     </div>
-                    <p className="text-text-secondary text-sm leading-relaxed">{benefit.text}</p>
+                    <p className="text-[13px] text-[#6b6b6b] leading-relaxed">{benefit.text}</p>
                   </div>
                 ))}
               </div>
 
-              <div className="mt-8 pt-6 border-t border-border-light">
-                <p className="text-text-primary text-xs font-semibold mb-2 uppercase tracking-wide">
+              <div className="mt-7 pt-5 border-t border-gray-200">
+                <p className="text-[#1a1a1a] text-[11px] font-semibold mb-1.5 uppercase tracking-wide">
                   Trusted by buyers in
                 </p>
-                <p className="text-text-secondary text-xs leading-relaxed">
+                <p className="text-[#6b6b6b] text-[12px] leading-relaxed">
                   UAE, USA, UK, Germany, Saudi Arabia, Australia, Japan, Singapore and 50+ other countries.
                 </p>
               </div>
 
-              <div className="mt-6 bg-white border border-border-light rounded-xl p-4">
-                <p className="text-text-primary text-xs font-semibold mb-1">100% Free to Register</p>
-                <p className="text-text-secondary text-xs leading-relaxed">
+              <div className="mt-5 bg-[#FAFAFA] border border-gray-200 rounded-lg p-4">
+                <p className="text-[#1a1a1a] text-[12px] font-semibold mb-1">100% Free to Register</p>
+                <p className="text-[#6b6b6b] text-[12px] leading-relaxed">
                   No subscription, no hidden fees. Post requirements and connect with exporters at no cost.
                 </p>
               </div>
             </div>
-          </motion.div>
+          </div>
         </div>
       </div>
     </div>

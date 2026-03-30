@@ -11,7 +11,7 @@ import {
   Search, MessageCircle,
   LayoutDashboard, Store, UserCircle, LogOut, Menu, X, Settings, ChevronDown, ChevronLeft,
   MessageSquare, Package,
-  ClipboardCheck, FileText, Globe, Lock, Star, Zap
+  ClipboardCheck, FileText, Globe, Lock, Star, Zap, Bell
 } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 import CurrencySelector from '@/components/CurrencySelector';
@@ -37,6 +37,7 @@ const lockedToolLinks = [
   { href: '/tools/document-generator', image: '/icons/3d/doc-generator.png', label: 'Document Generator', toolId: 'document-generator' },
   { href: '/tools/customs-assistant', image: '/icons/3d/customs.png', label: 'Customs Assistant', toolId: 'customs-assistant' },
   { href: '/tools/fta-finder', image: '/icons/3d/fta-finder.png', label: 'FTA Benefit Finder', toolId: 'fta-finder' },
+  { href: '/tools/shipment-search', image: '/icons/3d/trade-intel-pro.png', label: 'Shipment Search', toolId: 'shipment-search', badge: 'NEW' },
   { href: '/tools/trade-intelligence-pro', image: '/icons/3d/trade-intel-pro.png', label: 'Trade Intel Pro', toolId: 'trade-intelligence-pro' },
   { href: '/tools/smart-doc-processor', image: '/icons/3d/smart-doc.png', label: 'Smart Doc Processor', toolId: 'smart-doc-processor' },
   { href: '/tools/icegate-dgft', image: '/icons/3d/icegate.png', label: 'ICEGATE & DGFT', toolId: 'icegate-dgft' },
@@ -75,47 +76,46 @@ function UpgradeModal({ toolName, onClose }: { toolName: string; onClose: () => 
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/30" onClick={onClose} />
       <motion.div
         initial={{ opacity: 0, scale: 0.95, y: 10 }}
         animate={{ opacity: 1, scale: 1, y: 0 }}
         exit={{ opacity: 0, scale: 0.95, y: 10 }}
-        className="relative bg-white border border-border-light rounded-2xl p-8 max-w-md w-full"
-        style={{ boxShadow: '0 24px 48px rgba(0,0,0,0.15), 0 4px 24px rgba(0,0,0,0.08)' }}
+        className="relative bg-white rounded-xl p-8 max-w-md w-full shadow-xl"
       >
-        <button onClick={onClose} className="absolute top-4 right-4 text-text-secondary hover:text-teal p-2 rounded-lg hover:bg-gray-100 transition-colors" aria-label="Close">
+        <button onClick={onClose} className="absolute top-4 right-4 text-[#999] hover:text-[#373737] p-2 rounded-lg hover:bg-[#F5F5F5] transition-colors" aria-label="Close">
           <X size={18} />
         </button>
 
         <div className="text-center">
-          <div className="w-14 h-14 rounded-2xl bg-gradient-to-br from-teal to-teal-dark flex items-center justify-center mx-auto mb-4 icon-3d-teal">
+          <div className="w-14 h-14 rounded-xl bg-[#2563EB] flex items-center justify-center mx-auto mb-4">
             <Star size={26} className="text-white" />
           </div>
-          <h3 className="font-heading text-xl font-bold text-text-primary mb-2">Upgrade to Pro</h3>
-          <p className="text-text-secondary text-sm mb-5">
-            <strong className="text-text-primary">{toolName}</strong> is a Pro feature. Upgrade to get:
+          <h3 className="text-xl font-bold text-[#373737] mb-2">Upgrade to Pro</h3>
+          <p className="text-[#999] text-sm mb-5">
+            <strong className="text-[#373737]">{toolName}</strong> is a Pro feature. Upgrade to get:
           </p>
 
           <div className="text-left space-y-2.5 mb-6">
             {benefits.map(b => (
-              <div key={b} className="flex items-center gap-2.5 text-sm text-text-secondary">
-                <span className="text-teal text-xs">&#10003;</span>
+              <div key={b} className="flex items-center gap-2.5 text-sm text-[#666]">
+                <span className="text-[#2563EB] text-xs">&#10003;</span>
                 <span>{b}</span>
               </div>
             ))}
           </div>
 
-          <p className="text-text-primary text-sm font-semibold mb-4">Starting at ₹999/month</p>
+          <p className="text-[#373737] text-sm font-semibold mb-4">Starting at ₹999/month</p>
 
           <div className="space-y-2.5">
             <Link
               href="/pricing"
-              className="flex items-center justify-center gap-2 bg-gradient-to-br from-saffron to-saffron-light text-white px-6 py-3 rounded-full font-semibold shadow-lg shadow-saffron/25 hover:shadow-xl hover:-translate-y-0.5 transition-all w-full btn-glow"
+              className="flex items-center justify-center gap-2 bg-[#2563EB] text-white px-6 py-3 rounded-lg font-semibold hover:bg-[#1d4ed8] transition-colors w-full"
               onClick={onClose}
             >
               <Zap size={18} /> Upgrade Now
             </Link>
-            <button onClick={onClose} className="w-full text-text-secondary text-sm py-2 hover:text-teal transition-colors">
+            <button onClick={onClose} className="w-full text-[#999] text-sm py-2 hover:text-[#2563EB] transition-colors">
               Maybe Later
             </button>
           </div>
@@ -133,29 +133,28 @@ function LimitReachedModal({ type, resetDate, onClose }: { type: 'tool' | 'bot';
 
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/40 backdrop-blur-sm" onClick={onClose} />
+      <div className="absolute inset-0 bg-black/30" onClick={onClose} />
       <motion.div
         initial={{ opacity: 0, scale: 0.95 }}
         animate={{ opacity: 1, scale: 1 }}
         exit={{ opacity: 0, scale: 0.95 }}
-        className="relative bg-white border border-border-light rounded-2xl p-8 max-w-md w-full"
-        style={{ boxShadow: '0 24px 48px rgba(0,0,0,0.15), 0 4px 24px rgba(0,0,0,0.08)' }}
+        className="relative bg-white rounded-xl p-8 max-w-md w-full shadow-xl"
       >
-        <button onClick={onClose} className="absolute top-4 right-4 text-text-secondary hover:text-teal p-2 rounded-lg hover:bg-gray-100 transition-colors" aria-label="Close"><X size={18} /></button>
+        <button onClick={onClose} className="absolute top-4 right-4 text-[#999] hover:text-[#2563EB] p-2 rounded-lg hover:bg-[#F5F5F5] transition-colors" aria-label="Close"><X size={18} /></button>
         <div className="text-center">
-          <h3 className="font-heading text-xl font-bold text-text-primary mb-2">
+          <h3 className="text-xl font-bold text-[#373737] mb-2">
             You&apos;ve used all 10 free {type === 'bot' ? 'conversations' : 'queries'}
           </h3>
-          <p className="text-text-secondary text-sm mb-5">
-            Your queries reset in <strong className="text-text-primary">{daysLeft} days</strong> ({formattedDate})
+          <p className="text-[#999] text-sm mb-5">
+            Your queries reset in <strong className="text-[#373737]">{daysLeft} days</strong> ({formattedDate})
           </p>
-          <p className="text-text-secondary text-sm mb-5">Don&apos;t want to wait? Upgrade to Pro for unlimited queries.</p>
+          <p className="text-[#999] text-sm mb-5">Don&apos;t want to wait? Upgrade to Pro for unlimited queries.</p>
           <div className="space-y-2.5">
             <Link href="/pricing" onClick={onClose}
-              className="flex items-center justify-center gap-2 bg-gradient-to-br from-saffron to-saffron-light text-white px-6 py-3 rounded-full font-semibold shadow-lg shadow-saffron/25 hover:shadow-xl hover:-translate-y-0.5 transition-all w-full btn-glow">
+              className="flex items-center justify-center gap-2 bg-[#2563EB] text-white px-6 py-3 rounded-lg font-semibold hover:bg-[#1d4ed8] transition-colors w-full">
               <Zap size={18} /> Upgrade Now — ₹999/month
             </Link>
-            <button onClick={onClose} className="w-full text-text-secondary text-sm py-2 hover:text-teal transition-colors">
+            <button onClick={onClose} className="w-full text-[#999] text-sm py-2 hover:text-[#2563EB] transition-colors">
               I&apos;ll Wait
             </button>
           </div>
@@ -188,17 +187,17 @@ function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, on
         <button
           key={item.href}
           onClick={() => onLockedClick(item.label)}
-          className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all w-full text-white/40 hover:text-white/60 hover:bg-white/[0.04] ${collapsed ? 'justify-center px-1.5' : ''}`}
+          className={`group flex items-center gap-3 px-3 py-2 rounded-lg text-[14px] font-medium transition-all w-full text-[#999] hover:text-[#666] hover:bg-[#F5F5F5] ${collapsed ? 'justify-center px-1.5' : ''}`}
           title={collapsed ? `${item.label} (PRO)` : undefined}
         >
           <div className="relative flex-shrink-0">
             <Image src={item.image} alt={item.label} width={collapsed ? 24 : 20} height={collapsed ? 24 : 20} className="opacity-40" />
-            <Lock size={8} className="absolute -bottom-0.5 -right-0.5 text-saffron" />
+            <Lock size={8} className="absolute -bottom-0.5 -right-0.5 text-[#F59E0B]" />
           </div>
           {!collapsed && (
             <>
               <span className="truncate opacity-60">{item.label}</span>
-              <span className="ml-auto text-[9px] font-bold text-saffron bg-saffron/15 px-1.5 py-0.5 rounded-full border border-saffron/25">PRO</span>
+              <span className="ml-auto text-[9px] font-bold text-[#F59E0B] bg-[#FEF3C7] px-1.5 py-0.5 rounded-full">PRO</span>
             </>
           )}
         </button>
@@ -207,17 +206,17 @@ function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, on
 
     return (
       <Link key={item.href} href={item.href} onClick={onItemClick}
-        className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all relative ${
+        className={`group flex items-center gap-3 px-3 py-2 rounded-lg text-[14px] font-medium transition-all relative ${
           isActive
-            ? 'bg-white/[0.12] text-white border-l-3 border-saffron'
-            : 'text-white/70 hover:text-white hover:bg-white/[0.06]'
+            ? 'bg-[#2563EB]/10 text-[#2563EB] font-semibold'
+            : 'text-[#373737] hover:bg-[#F5F5F5]'
         } ${collapsed ? 'justify-center px-1.5' : ''}`}
         title={collapsed ? item.label : undefined}
       >
-        <Image src={item.image} alt={item.label} width={collapsed ? 26 : 22} height={collapsed ? 26 : 22} className="flex-shrink-0 drop-shadow-sm" />
+        <Image src={item.image} alt={item.label} width={collapsed ? 24 : 20} height={collapsed ? 24 : 20} className="flex-shrink-0" />
         {!collapsed && <span className="truncate">{item.label}</span>}
         {collapsed && (
-          <span className="absolute left-full ml-2 px-2 py-1 rounded-md bg-surface border border-white/10 text-xs text-white whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 shadow-lg">
+          <span className="absolute left-full ml-2 px-2 py-1 rounded-md bg-[#373737] text-xs text-white whitespace-nowrap opacity-0 group-hover:opacity-100 pointer-events-none transition-opacity z-50 shadow-lg">
             {item.label}
           </span>
         )}
@@ -229,25 +228,25 @@ function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, on
   const activePlatformLinks = isBuyer ? buyerPlatformLinks : platformLinks;
 
   return (
-    <nav className="flex-1 py-4 px-3 space-y-1 overflow-y-auto scrollbar-hide">
+    <nav className="flex-1 py-3 px-3 space-y-0.5 overflow-y-auto scrollbar-hide">
       {/* Dashboard */}
       <Link href="/dashboard" onClick={onItemClick}
-        className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
-          pathname === '/dashboard' ? 'bg-white/[0.12] text-white border-l-3 border-saffron' : 'text-white/70 hover:text-white hover:bg-white/[0.06]'
+        className={`group flex items-center gap-3 px-3 py-2 rounded-lg text-[14px] font-medium transition-all ${
+          pathname === '/dashboard' ? 'bg-[#2563EB]/10 text-[#2563EB] font-semibold' : 'text-[#373737] hover:bg-[#F5F5F5]'
         } ${collapsed ? 'justify-center px-1.5' : ''}`}
         title={collapsed ? 'Dashboard' : undefined}>
-        <Image src="/icons/3d/sidebar-dashboard.png" alt="Dashboard" width={collapsed ? 26 : 22} height={collapsed ? 26 : 22} className="flex-shrink-0 drop-shadow-sm" />
+        <Image src="/icons/3d/sidebar-dashboard.png" alt="Dashboard" width={collapsed ? 24 : 20} height={collapsed ? 24 : 20} className="flex-shrink-0" />
         {!collapsed && <span>Dashboard</span>}
       </Link>
 
       {/* TradeGuide AI — only for exporters */}
       {!isBuyer && (
         <Link href="/tradeguide" onClick={onItemClick}
-          className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all ${
-            pathname === '/tradeguide' ? 'bg-white/[0.12] text-white border-l-3 border-saffron' : 'text-white/70 hover:text-white hover:bg-white/[0.06]'
+          className={`group flex items-center gap-3 px-3 py-2 rounded-lg text-[14px] font-medium transition-all ${
+            pathname === '/tradeguide' ? 'bg-[#2563EB]/10 text-[#2563EB] font-semibold' : 'text-[#373737] hover:bg-[#F5F5F5]'
           } ${collapsed ? 'justify-center px-1.5' : ''}`}
           title={collapsed ? 'TradeGuide AI' : undefined}>
-          <Image src="/icons/3d/tradeguide-bot.png" alt="TradeGuide AI" width={collapsed ? 26 : 22} height={collapsed ? 26 : 22} className="flex-shrink-0 drop-shadow-sm" />
+          <Image src="/icons/3d/tradeguide-bot.png" alt="TradeGuide AI" width={collapsed ? 24 : 20} height={collapsed ? 24 : 20} className="flex-shrink-0" />
           {!collapsed && <span>TradeGuide AI</span>}
         </Link>
       )}
@@ -257,20 +256,20 @@ function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, on
         <>
           {!collapsed && (
             <div className="pt-5 pb-1.5 px-3">
-              <span className="text-white/40 text-[10px] font-bold uppercase tracking-widest">AI Tools</span>
+              <span className="text-[11px] text-[#999] uppercase tracking-wider font-semibold">AI Tools</span>
             </div>
           )}
-          {collapsed && <div className="pt-3 pb-1 mx-auto w-6 border-t border-white/10" />}
+          {collapsed && <div className="pt-3 pb-1 mx-auto w-6 border-t border-gray-200" />}
           {freeToolLinks.map(item => renderLink(item, false))}
 
           {!collapsed && (
             <div className="pt-5 pb-1.5 px-3">
-              <span className="text-white/40 text-[10px] font-bold uppercase tracking-widest flex items-center gap-1.5">
-                PRO Tools <Lock size={9} className="text-saffron/60" />
+              <span className="text-[11px] text-[#999] uppercase tracking-wider font-semibold flex items-center gap-1.5">
+                PRO Tools <Lock size={9} className="text-[#F59E0B]" />
               </span>
             </div>
           )}
-          {collapsed && <div className="pt-3 pb-1 mx-auto w-6 border-t border-white/10" />}
+          {collapsed && <div className="pt-3 pb-1 mx-auto w-6 border-t border-gray-200" />}
           {lockedToolLinks.map(item => renderLink(item, true))}
         </>
       )}
@@ -278,33 +277,33 @@ function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, on
       {/* Platform */}
       {!collapsed && (
         <div className="pt-5 pb-1.5 px-3">
-          <span className="text-white/40 text-[10px] font-bold uppercase tracking-widest">
+          <span className="text-[11px] text-[#999] uppercase tracking-wider font-semibold">
             {isBuyer ? 'Buyer Hub' : 'Platform'}
           </span>
         </div>
       )}
-      {collapsed && <div className="pt-3 pb-1 mx-auto w-6 border-t border-white/10" />}
+      {collapsed && <div className="pt-3 pb-1 mx-auto w-6 border-t border-gray-200" />}
       {activePlatformLinks.map((item) => {
         const isActive = pathname === item.href;
         return (
           <Link key={item.href} href={item.href} onClick={onItemClick}
-            className={`group flex items-center gap-3 px-3 py-2.5 rounded-xl text-sm font-medium transition-all relative ${
-              isActive ? 'bg-white/[0.12] text-white border-l-3 border-saffron' : 'text-white/70 hover:text-white hover:bg-white/[0.06]'
+            className={`group flex items-center gap-3 px-3 py-2 rounded-lg text-[14px] font-medium transition-all relative ${
+              isActive ? 'bg-[#2563EB]/10 text-[#2563EB] font-semibold' : 'text-[#373737] hover:bg-[#F5F5F5]'
             } ${collapsed ? 'justify-center px-1.5' : ''}`}
             title={collapsed ? item.label : undefined}>
-            <Image src={item.image} alt={item.label} width={collapsed ? 26 : 22} height={collapsed ? 26 : 22} className="flex-shrink-0 drop-shadow-sm" />
+            <Image src={item.image} alt={item.label} width={collapsed ? 24 : 20} height={collapsed ? 24 : 20} className="flex-shrink-0" />
             {!collapsed && (
               <>
                 <span className="truncate">{item.label}</span>
                 {item.href === '/messages' && unreadMessages > 0 && (
-                  <span className="ml-auto min-w-[18px] h-[18px] rounded-full bg-saffron text-white text-[10px] font-bold flex items-center justify-center px-1">
+                  <span className="ml-auto min-w-[18px] h-[18px] rounded-full bg-red-500 text-white text-[10px] font-bold flex items-center justify-center px-1">
                     {unreadMessages > 9 ? '9+' : unreadMessages}
                   </span>
                 )}
               </>
             )}
             {collapsed && item.href === '/messages' && unreadMessages > 0 && (
-              <span className="absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] rounded-full bg-saffron text-white text-[8px] font-bold flex items-center justify-center px-0.5">
+              <span className="absolute -top-0.5 -right-0.5 min-w-[14px] h-[14px] rounded-full bg-red-500 text-white text-[8px] font-bold flex items-center justify-center px-0.5">
                 {unreadMessages > 9 ? '9+' : unreadMessages}
               </span>
             )}
@@ -316,7 +315,7 @@ function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, on
       {!isBuyer && !collapsed && (
         <div className="px-3 pt-3">
           <Link href="/register/buyer" onClick={onItemClick}
-            className="flex items-center gap-2.5 px-3 py-2.5 rounded-xl text-sm font-medium text-teal/80 hover:text-teal hover:bg-teal/10 transition-all border border-teal/20 hover:border-teal/40">
+            className="flex items-center gap-2.5 px-3 py-2 rounded-lg text-sm font-medium text-[#2563EB] hover:bg-[#2563EB]/10 transition-all border border-[#2563EB]/20 hover:border-[#2563EB]/40">
             <Globe size={16} className="flex-shrink-0" />
             <span>Register as Global Buyer</span>
           </Link>
@@ -387,15 +386,11 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
   if (status === 'loading') {
     return (
-      <div className="min-h-screen bg-content-bg flex items-center justify-center">
-        <motion.div
-          initial={{ opacity: 0, scale: 0.8 }}
-          animate={{ opacity: 1, scale: 1 }}
-          className="flex flex-col items-center gap-4"
-        >
-          <div className="w-10 h-10 border-2 border-teal/30 border-t-teal rounded-full animate-spin" />
-          <span className="text-text-secondary text-sm">Loading TradeAI...</span>
-        </motion.div>
+      <div className="min-h-screen bg-[#F5F7FA] flex items-center justify-center">
+        <div className="flex flex-col items-center gap-4">
+          <div className="w-8 h-8 border-2 border-[#2563EB]/30 border-t-[#2563EB] rounded-full animate-spin" />
+          <span className="text-[#999] text-sm">Loading TradeAI...</span>
+        </div>
       </div>
     );
   }
@@ -411,11 +406,16 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const isUnlimited = queryStatus?.isUnlimited || false;
 
   const kycBadge = tier !== 'FREE' && TIER_CONFIG[tier].badge
-    ? { label: TIER_CONFIG[tier].badge, color: tier === 'PRO' || tier === 'ENTERPRISE' ? 'text-white bg-gradient-to-r from-teal to-teal-dark border-0' : 'text-teal bg-teal/10 border border-teal/20' }
-    : { label: 'Free', color: 'text-text-secondary bg-gray-100 border border-border-light' };
+    ? { label: TIER_CONFIG[tier].badge, color: 'text-white bg-[#2563EB] border-0' }
+    : { label: 'Free', color: 'text-[#999] bg-[#F5F5F5] border border-gray-200' };
+
+  // Derive page title from pathname
+  const pageTitle = [...freeToolLinks, ...lockedToolLinks].find(l => l.href === pathname)?.label
+    || platformLinks.find(l => l.href === pathname)?.label
+    || (pathname === '/tradeguide' ? 'TradeGuide AI' : 'Dashboard');
 
   return (
-    <div className="min-h-screen bg-content-bg font-body">
+    <div className="min-h-screen bg-[#F5F7FA]">
       {/* ═══ MODALS ═══ */}
       <AnimatePresence>
         {upgradeModal && <UpgradeModal toolName={upgradeModal} onClose={() => setUpgradeModal(null)} />}
@@ -429,7 +429,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               initial={{ opacity: 0 }}
               animate={{ opacity: 1 }}
               exit={{ opacity: 0 }}
-              className="absolute inset-0 bg-black/40 backdrop-blur-sm"
+              className="absolute inset-0 bg-black/30"
               onClick={() => setSidebarOpen(false)}
             />
             <motion.aside
@@ -437,19 +437,19 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               animate={{ x: 0 }}
               exit={{ x: -300 }}
               transition={{ type: 'spring', stiffness: 300, damping: 30 }}
-              className="relative w-72 h-full bg-surface flex flex-col overflow-y-auto shadow-2xl shadow-black/40"
+              className="relative w-[280px] h-full bg-white flex flex-col overflow-y-auto shadow-xl border-r border-gray-200"
             >
-              <div className="flex items-center justify-between px-5 h-14 border-b border-white/10">
+              <div className="flex items-center justify-between px-5 h-[56px] border-b border-gray-200">
                 <LogoMark />
-                <button onClick={() => setSidebarOpen(false)} className="text-white/60 hover:text-white p-1.5 rounded-lg hover:bg-white/5 transition-colors">
+                <button onClick={() => setSidebarOpen(false)} className="text-[#999] hover:text-[#373737] p-1.5 rounded-lg hover:bg-[#F5F5F5] transition-colors">
                   <X size={20} />
                 </button>
               </div>
               <SidebarNav pathname={pathname} unreadMessages={unreadMessages} onItemClick={() => setSidebarOpen(false)} tier={tier} onLockedClick={(name) => { setSidebarOpen(false); setUpgradeModal(name); }} userType={userType} />
-              <div className="p-3 border-t border-white/10">
+              <div className="p-3 border-t border-gray-200">
                 <button
                   onClick={() => signOut({ callbackUrl: '/' })}
-                  className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-white/60 hover:text-red-400 hover:bg-red-400/10 w-full transition-all"
+                  className="flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#999] hover:text-red-500 hover:bg-red-50 w-full transition-all"
                 >
                   <LogOut size={18} /> Sign Out
                 </button>
@@ -461,18 +461,18 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
       {/* ═══ MAIN LAYOUT ═══ */}
       <div className="flex h-screen overflow-hidden">
-        {/* ═══ DESKTOP SIDEBAR (≥ lg) — Dark teal sidebar ═══ */}
+        {/* ═══ DESKTOP SIDEBAR (>= lg) — White, clean ═══ */}
         <aside
-          className={`hidden lg:flex flex-col bg-surface flex-shrink-0 transition-all duration-300 ${
-            sidebarCollapsed ? 'w-[72px]' : 'w-[240px] 2xl:w-[280px]'
+          className={`hidden lg:flex flex-col bg-white border-r border-gray-200 flex-shrink-0 transition-all duration-300 ${
+            sidebarCollapsed ? 'w-[72px]' : 'w-[240px]'
           }`}
         >
-          <div className={`flex items-center h-14 border-b border-white/10 px-4 ${sidebarCollapsed ? 'justify-center' : 'justify-between'}`}>
+          <div className={`flex items-center h-[56px] border-b border-gray-200 px-4 ${sidebarCollapsed ? 'justify-center' : 'justify-between'}`}>
             {!sidebarCollapsed && <LogoMark />}
             {sidebarCollapsed && <LogoIcon />}
             <button
               onClick={() => setSidebarCollapsed(!sidebarCollapsed)}
-              className="text-white/60 hover:text-white p-1 rounded-lg hover:bg-white/5 transition-colors"
+              className="text-[#999] hover:text-[#373737] p-1 rounded-lg hover:bg-[#F5F5F5] transition-colors"
               title={sidebarCollapsed ? 'Expand sidebar' : 'Collapse sidebar'}
             >
               <ChevronLeft size={16} className={`transition-transform duration-300 ${sidebarCollapsed ? 'rotate-180' : ''}`} />
@@ -481,10 +481,10 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
           <SidebarNav pathname={pathname} unreadMessages={unreadMessages} collapsed={sidebarCollapsed} tier={tier} onLockedClick={(name) => setUpgradeModal(name)} userType={userType} />
 
-          <div className="p-3 border-t border-white/10">
+          <div className="p-3 border-t border-gray-200">
             <button
               onClick={() => signOut({ callbackUrl: '/' })}
-              className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-white/60 hover:text-red-400 hover:bg-red-400/10 w-full transition-all ${sidebarCollapsed ? 'justify-center px-1.5' : ''}`}
+              className={`flex items-center gap-3 px-3 py-2 rounded-lg text-sm text-[#999] hover:text-red-500 hover:bg-red-50 w-full transition-all ${sidebarCollapsed ? 'justify-center px-1.5' : ''}`}
               title={sidebarCollapsed ? 'Sign Out' : undefined}
             >
               <LogOut size={18} />
@@ -493,53 +493,60 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           </div>
         </aside>
 
-        {/* ═══ CONTENT AREA (light background) ═══ */}
+        {/* ═══ CONTENT AREA ═══ */}
         <div className="flex-1 flex flex-col min-w-0 overflow-hidden">
-          {/* Top bar — light glass */}
-          <header className="sticky top-0 z-20 h-14 bg-white border-b border-border-light flex items-center justify-between px-4 md:px-6 flex-shrink-0 shadow-sm">
+          {/* Top header — White, clean, h-[56px] */}
+          <header className="sticky top-0 z-20 h-[56px] bg-white border-b border-gray-200 flex items-center justify-between px-4 md:px-6 flex-shrink-0">
             <div className="flex items-center gap-3">
               <button
-                className="lg:hidden text-text-secondary hover:text-teal p-2.5 rounded-lg hover:bg-gray-100 transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
+                className="lg:hidden text-[#999] hover:text-[#373737] p-2.5 rounded-lg hover:bg-[#F5F5F5] transition-colors min-w-[44px] min-h-[44px] flex items-center justify-center"
                 onClick={() => setSidebarOpen(true)}
                 aria-label="Open navigation"
               >
                 <Menu size={22} />
               </button>
-              <h1 className="font-heading font-bold text-lg text-text-primary hidden sm:block truncate">
-                {[...freeToolLinks, ...lockedToolLinks].find(l => l.href === pathname)?.label
-                  || platformLinks.find(l => l.href === pathname)?.label
-                  || (pathname === '/tradeguide' ? 'TradeGuide AI' : 'Dashboard')}
+              <h1 className="font-semibold text-[16px] text-[#373737] hidden sm:block truncate">
+                {pageTitle}
               </h1>
             </div>
 
             <div className="flex items-center gap-3">
               {/* Query counter for free users */}
               {queryStatus && !isUnlimited && (
-                <div className="hidden md:flex items-center gap-2 text-[11px] text-text-secondary bg-gray-50 border border-border-light rounded-lg px-2.5 py-1.5">
+                <div className="hidden md:flex items-center gap-2 text-[11px] text-[#999] bg-[#F5F5F5] border border-gray-200 rounded-lg px-2.5 py-1.5">
                   <span title="Tool queries remaining">
                     <Search size={11} className="inline mr-0.5" />
                     {queryStatus.toolQueries.remaining ?? 0}/{queryStatus.toolQueries.limit ?? 10}
                   </span>
-                  <span className="text-border-light">|</span>
+                  <span className="text-gray-300">|</span>
                   <span title="Bot conversations remaining">
                     <MessageCircle size={11} className="inline mr-0.5" />
                     {queryStatus.botQueries.remaining ?? 0}/{queryStatus.botQueries.limit ?? 10}
                   </span>
                   {queryStatus.daysUntilReset != null && (
                     <>
-                      <span className="text-border-light">|</span>
-                      <span className="text-text-secondary/70">{queryStatus.daysUntilReset}d</span>
+                      <span className="text-gray-300">|</span>
+                      <span className="text-[#999]">{queryStatus.daysUntilReset}d</span>
                     </>
                   )}
                 </div>
               )}
               {queryStatus && isUnlimited && (
-                <span className="hidden md:inline-flex text-[11px] text-teal bg-teal/10 border border-teal/20 rounded-lg px-2.5 py-1.5 font-medium">
+                <span className="hidden md:inline-flex text-[11px] text-[#2563EB] bg-[#2563EB]/10 border border-[#2563EB]/20 rounded-lg px-2.5 py-1.5 font-medium">
                   Unlimited
                 </span>
               )}
 
               <CurrencySelector />
+
+              {/* Notifications bell */}
+              <button className="relative text-[#999] hover:text-[#373737] p-2 rounded-lg hover:bg-[#F5F5F5] transition-colors">
+                <Bell size={18} />
+                {unreadMessages > 0 && (
+                  <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-red-500 rounded-full" />
+                )}
+              </button>
+
               <span className={`text-xs px-2.5 py-1 rounded-full font-medium hidden sm:inline-flex ${kycBadge.color}`}>
                 {kycBadge.label}
               </span>
@@ -547,12 +554,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               <div className="relative">
                 <button
                   onClick={() => setUserMenuOpen(!userMenuOpen)}
-                  className="flex items-center gap-2 text-text-secondary hover:text-teal transition-colors p-1 rounded-lg hover:bg-gray-100"
+                  className="flex items-center gap-2 text-[#999] hover:text-[#373737] transition-colors p-1 rounded-lg hover:bg-[#F5F5F5]"
                 >
-                  <div className="w-8 h-8 rounded-full bg-gradient-to-br from-teal to-teal-dark flex items-center justify-center text-sm font-semibold text-white shadow-md shadow-teal/20">
+                  <div className="w-8 h-8 rounded-full bg-[#2563EB] flex items-center justify-center text-sm font-semibold text-white">
                     {(user?.name as string)?.[0]?.toUpperCase() || 'U'}
                   </div>
-                  <span className="hidden md:block text-sm font-medium text-text-primary">
+                  <span className="hidden md:block text-sm font-medium text-[#373737]">
                     {user?.name as string || 'User'}
                   </span>
                   <ChevronDown size={14} className={`transition-transform duration-200 ${userMenuOpen ? 'rotate-180' : ''}`} />
@@ -567,24 +574,24 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                         animate={{ opacity: 1, y: 0, scale: 1 }}
                         exit={{ opacity: 0, y: -8, scale: 0.95 }}
                         transition={{ duration: 0.15 }}
-                        className="absolute right-0 mt-2 w-52 bg-white rounded-2xl shadow-xl border border-border-light py-2 z-20"
+                        className="absolute right-0 mt-2 w-52 bg-white rounded-xl shadow-lg border border-gray-200 py-2 z-20"
                       >
-                        <div className="px-4 py-2.5 border-b border-border-light">
-                          <p className="text-text-primary text-sm font-medium">{user?.name as string}</p>
-                          <p className="text-text-secondary text-xs mt-0.5">{user?.email as string}</p>
+                        <div className="px-4 py-2.5 border-b border-gray-200">
+                          <p className="text-[#373737] text-sm font-medium">{user?.name as string}</p>
+                          <p className="text-[#999] text-xs mt-0.5">{user?.email as string}</p>
                         </div>
-                        <Link href="/profile" className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-text-secondary hover:text-teal hover:bg-gray-50 transition-colors" onClick={() => setUserMenuOpen(false)}>
+                        <Link href="/profile" className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-[#666] hover:text-[#2563EB] hover:bg-[#F5F5F5] transition-colors" onClick={() => setUserMenuOpen(false)}>
                           <UserCircle size={16} /> Profile
                         </Link>
-                        <Link href="/settings" className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-text-secondary hover:text-teal hover:bg-gray-50 transition-colors" onClick={() => setUserMenuOpen(false)}>
+                        <Link href="/settings" className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-[#666] hover:text-[#2563EB] hover:bg-[#F5F5F5] transition-colors" onClick={() => setUserMenuOpen(false)}>
                           <Settings size={16} /> Settings
                         </Link>
                         {tier === 'FREE' && (
-                          <Link href="/pricing" className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-saffron hover:bg-saffron/5 transition-colors" onClick={() => setUserMenuOpen(false)}>
+                          <Link href="/pricing" className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-[#2563EB] hover:bg-[#2563EB]/5 transition-colors" onClick={() => setUserMenuOpen(false)}>
                             <Zap size={16} /> Upgrade Plan
                           </Link>
                         )}
-                        <div className="my-1 border-t border-border-light" />
+                        <div className="my-1 border-t border-gray-200" />
                         <button onClick={() => signOut({ callbackUrl: '/' })} className="flex items-center gap-2.5 px-4 py-2.5 text-sm text-red-500 hover:bg-red-50 w-full transition-colors">
                           <LogOut size={16} /> Sign Out
                         </button>
@@ -596,8 +603,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             </div>
           </header>
 
-          {/* Page content — scrollable, light bg */}
-          <main className="flex-1 overflow-y-auto p-6">
+          {/* Page content — scrollable, light gray bg */}
+          <main className="flex-1 overflow-y-auto bg-[#F5F7FA] p-6">
             {/* Welcome banner for free users */}
             <AnimatePresence>
               {showWelcome && (
@@ -605,17 +612,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                   initial={{ opacity: 0, y: -10 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0, y: -10, height: 0 }}
-                  className="mb-4 bg-gradient-to-r from-teal/10 to-blue-brand/10 border border-teal/20 rounded-2xl p-4 flex items-start gap-3"
+                  className="mb-4 bg-[#EFF6FF] border border-[#2563EB]/20 rounded-xl p-4 flex items-start gap-3"
                 >
-                  <Star size={20} className="text-teal flex-shrink-0 mt-0.5" />
+                  <Star size={20} className="text-[#2563EB] flex-shrink-0 mt-0.5" />
                   <div className="flex-1 min-w-0">
-                    <p className="text-text-primary text-sm font-semibold">Welcome to TradeAI India!</p>
-                    <p className="text-text-secondary text-xs mt-1">
-                      You have <strong className="text-text-primary">10 free queries</strong> across tools + <strong className="text-text-primary">10 TradeGuide conversations</strong> every 15 days.
+                    <p className="text-[#373737] text-sm font-semibold">Welcome to TradeAI India!</p>
+                    <p className="text-[#666] text-xs mt-1">
+                      You have <strong className="text-[#373737]">10 free queries</strong> across tools + <strong className="text-[#373737]">10 TradeGuide conversations</strong> every 15 days.
                       Upgrade anytime for unlimited access.
                     </p>
                   </div>
-                  <button onClick={dismissWelcome} className="text-text-secondary hover:text-teal p-1 flex-shrink-0">
+                  <button onClick={dismissWelcome} className="text-[#999] hover:text-[#2563EB] p-1 flex-shrink-0">
                     <X size={16} />
                   </button>
                 </motion.div>

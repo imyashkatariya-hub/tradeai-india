@@ -36,7 +36,7 @@ const plans = [
     period: '/month',
     desc: 'For serious traders scaling their business',
     recommended: 'Growing businesses with 10+ shipments/month',
-    features: ['Everything in Starter', 'All 18 tools unlocked', 'Unlimited TradeGuide', 'Trade Intel Pro', 'Compliance Dashboard', 'Priority support', 'API access'],
+    features: ['Everything in Starter', 'All 19 tools unlocked', 'Shipment Search (600M+ records)', 'Unlimited TradeGuide', 'Trade Intel Pro', 'Compliance Dashboard', 'Priority support', 'API access'],
     cta: 'Go Pro',
     popular: true,
   },
@@ -73,6 +73,9 @@ const comparisonFeatures = [
   { feature: 'ICEGATE & DGFT Hub', free: false, starter: false, pro: true, enterprise: true },
   { feature: 'Compliance Dashboard', free: false, starter: false, pro: true, enterprise: true },
   { feature: 'Supply Chain Optimizer', free: false, starter: false, pro: true, enterprise: true },
+  { feature: 'Shipment Search (600M+ records)', free: false, starter: false, pro: true, enterprise: true },
+  { feature: 'Company Trade Profiles', free: false, starter: false, pro: true, enterprise: true },
+  { feature: 'Competitor Monitoring Alerts', free: false, starter: false, pro: true, enterprise: true },
   { feature: 'PDF Reports', free: true, starter: true, pro: true, enterprise: true },
   { feature: 'API Access', free: false, starter: false, pro: true, enterprise: true },
   { feature: 'White-label Reports', free: false, starter: false, pro: false, enterprise: true },
@@ -95,160 +98,195 @@ export default function PricingPage() {
   const [showComparison, setShowComparison] = useState(false);
 
   return (
-    <PublicPageLayout title="Simple, Transparent Pricing" subtitle="Start free, scale as you grow. No hidden fees. Cancel anytime.">
-      <div className="max-w-6xl mx-auto px-6 pb-20">
-        {/* Value statement */}
-        <div className="max-w-2xl mx-auto mt-8 rounded-2xl p-6 bg-gradient-to-r from-saffron/5 to-orange-500/5 border border-saffron/20">
-          <p className="font-heading font-bold text-lg text-text-primary mb-3">💎 What Makes TradeAI India Worth It?</p>
-          <p className="text-sm text-text-secondary mb-3">Other platforms give you opinions. We give you United Nations verified facts.</p>
-          <div className="grid grid-cols-2 gap-2 text-xs">
-            <span className="flex items-center gap-1.5 text-green-700 dark:text-green-400"><span className="text-green-600">✓</span> UN Comtrade official trade data</span>
-            <span className="flex items-center gap-1.5 text-green-700 dark:text-green-400"><span className="text-green-600">✓</span> Indian government API integrations</span>
-            <span className="flex items-center gap-1.5 text-green-700 dark:text-green-400"><span className="text-green-600">✓</span> Real customs declaration data</span>
-            <span className="flex items-center gap-1.5 text-green-700 dark:text-green-400"><span className="text-green-600">✓</span> Same data used by World Bank & IMF</span>
-          </div>
-        </div>
-        {/* Plans Grid */}
-        <StaggerContainer className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5 mb-10" staggerDelay={0.1}>
+    <PublicPageLayout title="Plans and Pricing" subtitle="Start free, scale as you grow. No hidden fees. Cancel anytime.">
+      {/* Pricing Cards */}
+      <section className="max-w-[1200px] mx-auto px-6 pt-10 pb-16">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
           {plans.map((plan) => (
-            <StaggerItem key={plan.name}>
-              <HoverScale scale={1.03}>
-                <div className={`relative rounded-2xl p-6 border transition-all h-full ${
-                  plan.popular
-                    ? 'bg-saffron/10 border-saffron/30 shadow-lg shadow-saffron/10'
-                    : 'bg-white border border-border-light rounded-2xl shadow-sm'
-                }`}>
-                  {plan.popular && (
-                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 bg-gradient-to-r from-saffron to-saffron-light text-white text-xs font-semibold px-3 py-1 rounded-full flex items-center gap-1 shadow-md">
-                      <Image src="/icons/3d/pricing-star.png" alt="Popular" width={32} height={32} className="object-contain" /> Most Popular
-                    </div>
-                  )}
-                  <h3 className="font-heading font-bold text-xl text-text-primary">{plan.name}</h3>
-                  <p className="text-text-secondary text-xs mt-1 mb-1">{plan.desc}</p>
-                  <p className="text-blue-light text-xs mb-3">{plan.recommended}</p>
-                  <div className="mb-5">
-                    <span className="font-heading text-4xl font-extrabold text-text-primary">{plan.price}</span>
-                    <span className="text-text-secondary text-sm">{plan.period}</span>
-                  </div>
-                  <ul className="space-y-2.5 mb-6">
-                    {plan.features.map((f) => (
-                      <li key={f} className="flex items-center gap-2 text-sm text-text-secondary">
-                        <CheckCircle size={14} className="text-green-light flex-shrink-0" />
-                        {f}
-                      </li>
-                    ))}
-                  </ul>
-                  <div className="mt-3 pt-3 border-t border-gray-100 dark:border-gray-800">
-                    <span className="text-[11px] text-text-secondary">
-                      {plan.name === 'Free' && '📊 Preview trade data • Top 3 results'}
-                      {plan.name === 'Starter' && '📊 Full tool access • 50 chats/month'}
-                      {plan.name === 'Pro' && '📊 Full UN Comtrade access • 2019-2023'}
-                      {plan.name === 'Enterprise' && '📊 Complete UN Comtrade • From 2010 + Priority updates'}
-                    </span>
-                  </div>
-                  <Link href={plan.name === 'Enterprise' ? '/contact' : '/register'} className={`block text-center py-2.5 rounded-xl font-semibold text-sm transition-all ${
-                    plan.popular
-                      ? 'bg-saffron hover:bg-saffron-light text-white shadow-lg shadow-saffron/20'
-                      : 'bg-gray-50 hover:bg-gray-100 text-text-primary border border-border-light'
-                  }`}>
-                    {plan.cta}
-                  </Link>
-                </div>
-              </HoverScale>
-            </StaggerItem>
-          ))}
-        </StaggerContainer>
-
-        {/* Daily cost note */}
-        <FadeIn>
-          <div className="bg-white border border-border-light rounded-2xl shadow-sm rounded-2xl p-6 mb-12 text-center">
-            <p className="text-text-secondary text-sm">
-              That&apos;s just <span className="text-saffron font-bold">₹33/day</span> for Starter — less than a cup of chai.
-              <br />All plans include Hindi/English support and live exchange rates.
-            </p>
-          </div>
-        </FadeIn>
-
-        {/* Comparison Table Toggle */}
-        <ScrollReveal>
-          <div className="text-center mb-8">
-            <button
-              onClick={() => setShowComparison(!showComparison)}
-              className="inline-flex items-center gap-2 bg-gray-50 hover:bg-gray-100 border border-border-light text-text-primary px-6 py-3 rounded-xl font-medium text-sm transition-all"
+            <div
+              key={plan.name}
+              className={`relative flex flex-col bg-white rounded-xl ${
+                plan.popular
+                  ? 'border-2 border-[#2563EB] shadow-lg'
+                  : 'border border-gray-200'
+              }`}
             >
-              {showComparison ? 'Hide' : 'Show'} Full Feature Comparison <ArrowRight size={14} className={`transition-transform ${showComparison ? 'rotate-90' : ''}`} />
-            </button>
-          </div>
-        </ScrollReveal>
+              {/* Most Popular badge */}
+              {plan.popular && (
+                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2 bg-[#2563EB] text-white text-[11px] font-bold uppercase tracking-wider px-4 py-1 rounded-full whitespace-nowrap">
+                  Most Popular
+                </div>
+              )}
 
-        {/* Comparison Table */}
-        {showComparison && (
-          <FadeIn>
-            <div className="overflow-x-auto mb-12">
-              <table className="w-full comparison-table text-sm">
-                <thead>
-                  <tr>
-                    <th className="text-left p-3 text-text-primary font-heading font-bold border border-border-light rounded-tl-lg">Feature</th>
-                    <th className="p-3 text-text-primary font-heading font-bold border border-border-light">Free</th>
-                    <th className="p-3 text-text-primary font-heading font-bold border border-border-light">Starter</th>
-                    <th className="p-3 text-saffron font-heading font-bold border border-saffron/30 bg-saffron/5">Pro</th>
-                    <th className="p-3 text-text-primary font-heading font-bold border border-border-light rounded-tr-lg">Enterprise</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  {comparisonFeatures.map((row) => (
-                    <tr key={row.feature}>
-                      <td className="text-left p-3 text-text-secondary border border-border-light font-medium">{row.feature}</td>
-                      {(['free', 'starter', 'pro', 'enterprise'] as const).map((plan) => {
-                        const val = row[plan];
-                        return (
-                          <td key={plan} className={`p-3 border border-border-light ${plan === 'pro' ? 'bg-saffron/3 border-saffron/15' : ''}`}>
-                            {typeof val === 'boolean' ? (
-                              val ? <CheckCircle size={16} className="text-green-light mx-auto" /> : <X size={16} className="text-text-secondary/30 mx-auto" />
-                            ) : (
-                              <span className="text-text-secondary text-xs">{val}</span>
-                            )}
-                          </td>
-                        );
-                      })}
-                    </tr>
+              <div className="flex flex-col flex-1 p-6">
+                {/* Plan name */}
+                <p className="text-[14px] font-bold uppercase tracking-wide text-[#1E293B]">
+                  {plan.name}
+                </p>
+
+                {/* Description */}
+                <p className="text-[12px] text-[#999] mt-1">
+                  {plan.desc}
+                </p>
+
+                {/* Price */}
+                <div className="mt-4 mb-5">
+                  <span className="text-[36px] font-bold text-[#1E293B] leading-none">
+                    {plan.price}
+                  </span>
+                  {plan.period && (
+                    <span className="text-[14px] text-[#64748B] ml-1">
+                      {plan.period}
+                    </span>
+                  )}
+                </div>
+
+                {/* Features */}
+                <ul className="space-y-2.5 flex-1">
+                  {plan.features.map((f) => (
+                    <li key={f} className="flex items-start gap-2 text-[13px] text-[#1E293B]">
+                      <CheckCircle size={14} className="text-green-500 flex-shrink-0 mt-0.5" />
+                      <span>{f}</span>
+                    </li>
                   ))}
-                </tbody>
-              </table>
-            </div>
-          </FadeIn>
-        )}
+                </ul>
 
-        {/* FAQs */}
-        <FadeIn className="text-center mb-8">
-          <h2 className="font-heading text-2xl font-bold text-text-primary">Pricing FAQ</h2>
-        </FadeIn>
-        <div className="max-w-3xl mx-auto space-y-3 mb-12">
-          {faqs.map((faq, i) => (
-            <ScrollReveal key={i} delay={i * 0.05}>
-              <Accordion
-                question={faq.q}
-                answer={faq.a}
-                isOpen={openFaq === i}
-                onToggle={() => setOpenFaq(openFaq === i ? null : i)}
-              />
-            </ScrollReveal>
+                {/* CTA */}
+                <Link
+                  href={plan.name === 'Enterprise' ? '/contact' : '/register'}
+                  className={`block text-center py-2.5 rounded-lg font-bold text-[13px] mt-6 transition-colors ${
+                    plan.popular
+                      ? 'bg-[#F5BA31] hover:bg-[#e5ac2a] text-black'
+                      : 'bg-white border border-[#2563EB] text-[#2563EB] hover:bg-[#2563EB]/5'
+                  }`}
+                >
+                  {plan.cta}
+                </Link>
+              </div>
+            </div>
           ))}
         </div>
+      </section>
 
-        {/* Enterprise CTA */}
-        <ScrollReveal>
-          <div className="text-center bg-white border border-border-light rounded-2xl shadow-sm rounded-2xl p-8 gradient-border border-0">
-            <h3 className="font-heading text-xl font-bold text-text-primary mb-2">Need a Custom Plan?</h3>
-            <p className="text-text-secondary text-sm mb-6">For teams, CHAs, and enterprises with specific requirements.</p>
-            <Link href="/contact" className="inline-flex items-center gap-2 bg-saffron hover:bg-saffron-light text-white px-6 py-3 rounded-xl font-semibold transition-all btn-glow">
-              Contact Sales <ArrowRight size={16} />
-            </Link>
+      {/* Comparison Table Toggle */}
+      <section className="max-w-[1200px] mx-auto px-6 pb-4">
+        <div className="text-center">
+          <button
+            onClick={() => setShowComparison(!showComparison)}
+            className="inline-flex items-center gap-2 text-[#2563EB] hover:text-[#1d4ed8] font-semibold text-[14px] transition-colors"
+          >
+            {showComparison ? 'Hide' : 'Show'} Full Feature Comparison
+            <ArrowRight size={14} className={`transition-transform ${showComparison ? 'rotate-90' : ''}`} />
+          </button>
+        </div>
+      </section>
+
+      {/* Comparison Table */}
+      {showComparison && (
+        <section className="max-w-[1200px] mx-auto px-6 pb-16">
+          <div className="bg-white rounded-xl border border-gray-200 overflow-hidden overflow-x-auto">
+            <table className="w-full text-[13px]">
+              <thead>
+                <tr className="bg-gray-50">
+                  <th className="text-left px-5 py-3.5 font-bold text-[#1E293B] border-b border-gray-200">
+                    Feature
+                  </th>
+                  <th className="px-5 py-3.5 font-bold text-[#1E293B] border-b border-gray-200 text-center">
+                    Free
+                  </th>
+                  <th className="px-5 py-3.5 font-bold text-[#1E293B] border-b border-gray-200 text-center">
+                    Starter
+                  </th>
+                  <th className="px-5 py-3.5 font-bold text-[#2563EB] border-b border-gray-200 text-center">
+                    Pro
+                  </th>
+                  <th className="px-5 py-3.5 font-bold text-[#1E293B] border-b border-gray-200 text-center">
+                    Enterprise
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                {comparisonFeatures.map((row, i) => (
+                  <tr key={row.feature} className={i % 2 === 0 ? 'bg-white' : 'bg-gray-50/50'}>
+                    <td className="text-left px-5 py-3 text-[#64748B] font-medium border-b border-gray-100">
+                      {row.feature}
+                    </td>
+                    {(['free', 'starter', 'pro', 'enterprise'] as const).map((plan) => {
+                      const val = row[plan];
+                      return (
+                        <td key={plan} className="px-5 py-3 text-center border-b border-gray-100">
+                          {typeof val === 'boolean' ? (
+                            val ? (
+                              <CheckCircle size={16} className="text-green-500 mx-auto" />
+                            ) : (
+                              <X size={16} className="text-gray-300 mx-auto" />
+                            )
+                          ) : (
+                            <span className="text-[#1E293B] text-[12px] font-medium">{val}</span>
+                          )}
+                        </td>
+                      );
+                    })}
+                  </tr>
+                ))}
+              </tbody>
+            </table>
           </div>
-        </ScrollReveal>
-      </div>
+        </section>
+      )}
 
-      {/* Trust Logos Below Pricing */}
+      {/* FAQ Section */}
+      <section className="max-w-[1200px] mx-auto px-6 pb-16">
+        <h2 className="text-center text-[24px] font-bold text-[#1E293B] mb-8">
+          Frequently Asked Questions
+        </h2>
+        <div className="max-w-3xl mx-auto space-y-3">
+          {faqs.map((faq, i) => (
+            <div
+              key={i}
+              className="bg-white border border-gray-200 rounded-xl overflow-hidden"
+            >
+              <button
+                onClick={() => setOpenFaq(openFaq === i ? null : i)}
+                className="w-full flex items-center justify-between px-5 py-4 text-left text-[14px] font-semibold text-[#1E293B] hover:bg-gray-50 transition-colors"
+              >
+                {faq.q}
+                <ArrowRight
+                  size={14}
+                  className={`text-[#64748B] flex-shrink-0 ml-4 transition-transform ${
+                    openFaq === i ? 'rotate-90' : ''
+                  }`}
+                />
+              </button>
+              {openFaq === i && (
+                <div className="px-5 pb-4 text-[13px] text-[#64748B] leading-relaxed">
+                  {faq.a}
+                </div>
+              )}
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Bottom CTA */}
+      <section className="bg-[#2563EB] py-16 px-6">
+        <div className="max-w-[1200px] mx-auto text-center">
+          <h3 className="text-white text-[28px] font-bold mb-3">
+            Need a Custom Plan?
+          </h3>
+          <p className="text-white/80 text-[14px] mb-8">
+            For teams, CHAs, and enterprises with specific requirements.
+          </p>
+          <Link
+            href="/contact"
+            className="inline-flex items-center gap-2 bg-[#F5BA31] hover:bg-[#e5ac2a] text-black px-8 py-3 rounded-lg font-bold text-[14px] transition-colors"
+          >
+            Contact Sales <ArrowRight size={16} />
+          </Link>
+        </div>
+      </section>
+
+      {/* Trust Logos */}
       <TrustLogosBar />
     </PublicPageLayout>
   );

@@ -1,8 +1,7 @@
 'use client';
 
 import PublicPageLayout from '@/components/PublicPageLayout';
-import { FadeIn, StaggerContainer, StaggerItem, HoverScale, ScrollReveal } from '@/components/motion';
-import { Users, Truck, BookOpen, CheckCircle, ArrowRight, Gift, Headphones, Code, BarChart3, Mail } from 'lucide-react';
+import { CheckCircle, ArrowRight, Gift, Headphones, Code, BarChart3, Mail } from 'lucide-react';
 import Link from 'next/link';
 import Image from 'next/image';
 
@@ -43,75 +42,65 @@ const steps = [
 export default function PartnersPage() {
   return (
     <PublicPageLayout title="Partner Program" subtitle="Grow your business with TradeAI. Earn revenue while helping your clients trade smarter.">
-      <div className="max-w-5xl mx-auto px-6 pb-20">
+      <div className="max-w-[1200px] mx-auto px-6 pb-20">
         {/* Partner Types */}
-        <StaggerContainer className="grid md:grid-cols-3 gap-6 mb-20" staggerDelay={0.1}>
+        <div className="grid md:grid-cols-3 gap-6 mb-20">
           {partnerTypes.map((type) => (
-            <StaggerItem key={type.title}>
-              <HoverScale>
-                <div className="bg-white border border-border-light rounded-2xl shadow-sm rounded-2xl p-6 h-full">
-                  <Image src={type.iconSrc} alt={type.title} width={40} height={40} className="object-contain mb-4" />
-                  <h3 className="font-heading font-bold text-lg text-text-primary mb-2">{type.title}</h3>
-                  <p className="text-text-secondary text-sm mb-4 leading-relaxed">{type.desc}</p>
-                  <ul className="space-y-2">
-                    {type.benefits.map((b) => (
-                      <li key={b} className="flex items-center gap-2 text-sm text-text-secondary">
-                        <CheckCircle size={14} className="text-green-light flex-shrink-0" />
-                        {b}
-                      </li>
-                    ))}
-                  </ul>
-                </div>
-              </HoverScale>
-            </StaggerItem>
+            <div key={type.title} className="bg-white border border-gray-200 rounded-xl shadow-sm p-6 h-full">
+              <Image src={type.iconSrc} alt={type.title} width={40} height={40} className="object-contain mb-4" />
+              <h3 className="font-heading font-bold text-[18px] text-[#1E293B] mb-2">{type.title}</h3>
+              <p className="text-[15px] text-[#64748B] mb-4 leading-relaxed">{type.desc}</p>
+              <ul className="space-y-2">
+                {type.benefits.map((b) => (
+                  <li key={b} className="flex items-center gap-2 text-[15px] text-[#64748B]">
+                    <CheckCircle size={14} className="text-green-600 flex-shrink-0" />
+                    {b}
+                  </li>
+                ))}
+              </ul>
+            </div>
           ))}
-        </StaggerContainer>
+        </div>
 
         {/* Benefits */}
-        <FadeIn className="text-center mb-10">
-          <h2 className="font-heading text-3xl font-extrabold text-text-primary">Why Partner with Us?</h2>
-        </FadeIn>
-        <StaggerContainer className="grid grid-cols-2 md:grid-cols-4 gap-5 mb-20" staggerDelay={0.08}>
+        <div className="text-center mb-10">
+          <h2 className="font-heading text-[32px] font-bold text-[#1E293B]">Why Partner with Us?</h2>
+        </div>
+        <div className="grid grid-cols-2 md:grid-cols-4 gap-6 mb-20">
           {benefits.map((b) => (
-            <StaggerItem key={b.title}>
-              <div className="bg-white border border-border-light rounded-2xl shadow-sm rounded-xl p-5 text-center h-full">
-                <b.icon size={24} className="text-blue-light mx-auto mb-3" />
-                <h3 className="font-heading font-bold text-text-primary text-sm mb-1">{b.title}</h3>
-                <p className="text-text-secondary text-xs">{b.desc}</p>
-              </div>
-            </StaggerItem>
+            <div key={b.title} className="bg-white border border-gray-200 rounded-xl shadow-sm p-5 text-center h-full">
+              <b.icon size={24} className="text-[#2563EB] mx-auto mb-3" />
+              <h3 className="font-heading font-bold text-[#1E293B] text-sm mb-1">{b.title}</h3>
+              <p className="text-[#64748B] text-xs">{b.desc}</p>
+            </div>
           ))}
-        </StaggerContainer>
+        </div>
 
         {/* How It Works */}
-        <FadeIn className="text-center mb-10">
-          <h2 className="font-heading text-3xl font-extrabold text-text-primary">How It Works</h2>
-        </FadeIn>
+        <div className="text-center mb-10">
+          <h2 className="font-heading text-[32px] font-bold text-[#1E293B]">How It Works</h2>
+        </div>
         <div className="flex flex-col md:flex-row items-center gap-8 mb-20">
-          {steps.map((step, i) => (
-            <ScrollReveal key={step.num} delay={i * 0.1}>
-              <div className="text-center flex-1">
-                <div className="w-14 h-14 rounded-full bg-saffron/10 border border-saffron/20 flex items-center justify-center mx-auto mb-4">
-                  <span className="text-saffron font-heading font-bold text-xl">{step.num}</span>
-                </div>
-                <h3 className="font-heading font-bold text-lg text-text-primary mb-2">{step.title}</h3>
-                <p className="text-text-secondary text-sm">{step.desc}</p>
+          {steps.map((step) => (
+            <div key={step.num} className="text-center flex-1">
+              <div className="w-14 h-14 rounded-full bg-[#EFF6FF] border border-[#BFDBFE] flex items-center justify-center mx-auto mb-4">
+                <span className="text-[#2563EB] font-heading font-bold text-xl">{step.num}</span>
               </div>
-            </ScrollReveal>
+              <h3 className="font-heading font-bold text-[18px] text-[#1E293B] mb-2">{step.title}</h3>
+              <p className="text-[15px] text-[#64748B]">{step.desc}</p>
+            </div>
           ))}
         </div>
 
         {/* CTA */}
-        <ScrollReveal>
-          <div className="text-center bg-white border border-border-light rounded-2xl shadow-sm rounded-2xl p-10 gradient-border border-0">
-            <Mail size={32} className="text-saffron mx-auto mb-4" />
-            <h3 className="font-heading text-2xl font-bold text-text-primary mb-3">Ready to Partner?</h3>
-            <p className="text-text-secondary mb-6 max-w-md mx-auto">Apply today and start earning within 48 hours. Our partner team will reach out with everything you need.</p>
-            <Link href="/contact" className="inline-flex items-center gap-2 bg-gradient-to-br from-saffron to-saffron-light text-white px-8 py-3.5 rounded-xl font-semibold shadow-lg shadow-saffron/30 transition-all btn-glow">
-              Apply Now <ArrowRight size={18} />
-            </Link>
-          </div>
-        </ScrollReveal>
+        <div className="text-center bg-white border border-gray-200 rounded-xl shadow-sm p-10">
+          <Mail size={32} className="text-[#2563EB] mx-auto mb-4" />
+          <h3 className="font-heading text-[28px] font-bold text-[#1E293B] mb-3">Ready to Partner?</h3>
+          <p className="text-[15px] text-[#64748B] mb-6 max-w-md mx-auto">Apply today and start earning within 48 hours. Our partner team will reach out with everything you need.</p>
+          <Link href="/contact" className="inline-flex items-center gap-2 bg-[#F5BA31] hover:bg-[#e5ad2e] text-black px-8 py-3.5 rounded-lg font-bold transition-colors">
+            Apply Now <ArrowRight size={18} />
+          </Link>
+        </div>
       </div>
     </PublicPageLayout>
   );

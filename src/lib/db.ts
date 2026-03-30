@@ -324,6 +324,97 @@ function initDb() {
     CREATE INDEX IF NOT EXISTS idx_inquiry_msgs_inquiry ON inquiry_messages(inquiry_id);
     CREATE INDEX IF NOT EXISTS idx_trade_reviews_reviewee ON trade_reviews(reviewee_id);
     CREATE INDEX IF NOT EXISTS idx_saved_suppliers_buyer ON saved_suppliers(buyer_id);
+
+    -- ── Phase 1: Bill of Lading / Shipment Database ──
+    CREATE TABLE IF NOT EXISTS bol_companies (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      canonical_name TEXT NOT NULL,
+      name_variants TEXT DEFAULT '[]',
+      gstin TEXT,
+      iec_code TEXT,
+      pan TEXT,
+      company_type TEXT DEFAULT 'importer',
+      city TEXT,
+      state TEXT,
+      country TEXT DEFAULT 'India',
+      first_seen_date TEXT,
+      last_seen_date TEXT,
+      total_shipments INTEGER DEFAULT 0,
+      total_import_value_usd REAL DEFAULT 0,
+      total_export_value_usd REAL DEFAULT 0,
+      top_hs_codes TEXT DEFAULT '[]',
+      top_trade_partners TEXT DEFAULT '[]',
+      created_at TEXT DEFAULT (datetime('now')),
+      updated_at TEXT DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS shipments (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      shipment_date TEXT NOT NULL,
+      direction TEXT NOT NULL CHECK (direction IN ('import', 'export')),
+      hs_code TEXT NOT NULL,
+      hs_description TEXT,
+      importer_name TEXT,
+      importer_id INTEGER REFERENCES bol_companies(id),
+      exporter_name TEXT,
+      exporter_id INTEGER REFERENCES bol_companies(id),
+      origin_country TEXT,
+      destination_country TEXT,
+      port_of_loading TEXT,
+      port_of_discharge TEXT,
+      quantity REAL,
+      quantity_unit TEXT,
+      gross_weight_kg REAL,
+      declared_value_usd REAL,
+      declared_value_inr REAL,
+      currency TEXT,
+      vessel_name TEXT,
+      container_count INTEGER,
+      bol_number TEXT,
+      data_source TEXT,
+      raw_data TEXT DEFAULT '{}',
+      created_at TEXT DEFAULT (datetime('now')),
+      updated_at TEXT DEFAULT (datetime('now'))
+    );
+
+    CREATE TABLE IF NOT EXISTS shipment_alerts (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      user_id TEXT NOT NULL,
+      alert_type TEXT NOT NULL CHECK (alert_type IN ('company', 'hs_code', 'trade_route')),
+      alert_value TEXT NOT NULL,
+      alert_label TEXT,
+      last_checked_at TEXT,
+      last_new_shipment_at TEXT,
+      email_notify INTEGER DEFAULT 1,
+      is_active INTEGER DEFAULT 1,
+      created_at TEXT DEFAULT (datetime('now'))
+    );
+
+    -- Shipment indexes
+    CREATE INDEX IF NOT EXISTS idx_shipments_hs_code ON shipments(hs_code);
+    CREATE INDEX IF NOT EXISTS idx_shipments_importer_id ON shipments(importer_id);
+    CREATE INDEX IF NOT EXISTS idx_shipments_exporter_id ON shipments(exporter_id);
+    CREATE INDEX IF NOT EXISTS idx_shipments_date ON shipments(shipment_date);
+    CREATE INDEX IF NOT EXISTS idx_shipments_direction ON shipments(direction);
+    CREATE INDEX IF NOT EXISTS idx_shipments_origin ON shipments(origin_country);
+    CREATE INDEX IF NOT EXISTS idx_shipments_destination ON shipments(destination_country);
+    CREATE INDEX IF NOT EXISTS idx_shipments_hs_date ON shipments(hs_code, shipment_date);
+    CREATE INDEX IF NOT EXISTS idx_shipments_bol ON shipments(bol_number);
+    CREATE INDEX IF NOT EXISTS idx_bol_companies_canonical ON bol_companies(canonical_name);
+    CREATE INDEX IF NOT EXISTS idx_bol_companies_iec ON bol_companies(iec_code);
+    CREATE INDEX IF NOT EXISTS idx_bol_companies_gstin ON bol_companies(gstin);
+    CREATE INDEX IF NOT EXISTS idx_shipment_alerts_user ON shipment_alerts(user_id);
+    CREATE INDEX IF NOT EXISTS idx_shipment_alerts_active ON shipment_alerts(is_active);
+
+    -- FTS5 full-text search for shipments
+    CREATE VIRTUAL TABLE IF NOT EXISTS shipments_fts USING fts5(
+      importer_name,
+      exporter_name,
+      hs_description,
+      hs_code UNINDEXED,
+      content='shipments',
+      content_rowid='id'
+    );
   `);
 
   // ── Migrate existing users table (add new columns if missing) ──
@@ -1492,6 +1583,444 @@ export function updateUserProfile(userId: string, data: Record<string, unknown>)
   // Recalculate trust score after profile update
   calculateTrustScore(userId);
   return true;
+}
+
+// ─────────────────────────────────────────────────────────────────────────────
+// Phase 1: Bill of Lading / Shipment Database Helpers
+// ─────────────────────────────────────────────────────────────────────────────
+
+export interface BolCompany {
+  id: number;
+  canonical_name: string;
+  name_variants: string[];
+  gstin?: string;
+  iec_code?: string;
+  company_type: string;
+  city?: string;
+  state?: string;
+  country: string;
+  first_seen_date?: string;
+  last_seen_date?: string;
+  total_shipments: number;
+  total_import_value_usd: number;
+  total_export_value_usd: number;
+  top_hs_codes: string[];
+  top_trade_partners: string[];
+  created_at: string;
+}
+
+export interface Shipment {
+  id: number;
+  shipment_date: string;
+  direction: 'import' | 'export';
+  hs_code: string;
+  hs_description?: string;
+  importer_name?: string;
+  importer_id?: number;
+  exporter_name?: string;
+  exporter_id?: number;
+  origin_country?: string;
+  destination_country?: string;
+  port_of_loading?: string;
+  port_of_discharge?: string;
+  quantity?: number;
+  quantity_unit?: string;
+  gross_weight_kg?: number;
+  declared_value_usd?: number;
+  declared_value_inr?: number;
+  currency?: string;
+  vessel_name?: string;
+  container_count?: number;
+  bol_number?: string;
+  data_source?: string;
+}
+
+function parseCompanyRow(row: Record<string, unknown>): BolCompany {
+  return {
+    ...row,
+    name_variants: JSON.parse((row.name_variants as string) || '[]'),
+    top_hs_codes: JSON.parse((row.top_hs_codes as string) || '[]'),
+    top_trade_partners: JSON.parse((row.top_trade_partners as string) || '[]'),
+  } as BolCompany;
+}
+
+export function normalizeCompanyName(raw: string): string {
+  return raw
+    .toUpperCase()
+    .replace(/\bPVT\.?\s*LTD\.?\b/gi, '')
+    .replace(/\bPRIVATE\s+LIMITED\b/gi, '')
+    .replace(/\bLIMITED\b/gi, '')
+    .replace(/\bLTD\.?\b/gi, '')
+    .replace(/\bINC\.?\b/gi, '')
+    .replace(/\bCORP\.?\b/gi, '')
+    .replace(/\bGMBH\b/gi, '')
+    .replace(/\bCO\.?\b/gi, '')
+    .replace(/[&]/g, '')
+    .replace(/[^A-Z0-9\s]/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+export function companyNameToSlug(name: string): string {
+  return name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-+|-+$/g, '');
+}
+
+export function slugToCompanyName(slug: string): string {
+  return slug.replace(/-+/g, ' ').toUpperCase();
+}
+
+export function findOrCreateCompany(rawName: string): number {
+  const d = getDb();
+  const canonical = normalizeCompanyName(rawName);
+  if (!canonical) return 0;
+
+  const existing = d.prepare('SELECT id, name_variants FROM bol_companies WHERE canonical_name = ?').get(canonical) as { id: number; name_variants: string } | undefined;
+  if (existing) {
+    const variants: string[] = JSON.parse(existing.name_variants || '[]');
+    if (!variants.includes(rawName)) {
+      variants.push(rawName);
+      d.prepare('UPDATE bol_companies SET name_variants = ? WHERE id = ?').run(JSON.stringify(variants), existing.id);
+    }
+    return existing.id;
+  }
+
+  const result = d.prepare(`
+    INSERT INTO bol_companies (canonical_name, name_variants, created_at, updated_at)
+    VALUES (?, ?, datetime('now'), datetime('now'))
+  `).run(canonical, JSON.stringify([rawName]));
+  return result.lastInsertRowid as number;
+}
+
+export function insertShipment(data: Omit<Shipment, 'id'> & { raw_data?: string }): number {
+  const d = getDb();
+
+  // Find or create companies
+  const importerId = data.importer_name ? findOrCreateCompany(data.importer_name) : null;
+  const exporterId = data.exporter_name ? findOrCreateCompany(data.exporter_name) : null;
+
+  const result = d.prepare(`
+    INSERT INTO shipments (
+      shipment_date, direction, hs_code, hs_description,
+      importer_name, importer_id, exporter_name, exporter_id,
+      origin_country, destination_country, port_of_loading, port_of_discharge,
+      quantity, quantity_unit, gross_weight_kg, declared_value_usd, declared_value_inr,
+      currency, vessel_name, container_count, bol_number, data_source, raw_data
+    ) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+  `).run(
+    data.shipment_date, data.direction, data.hs_code, data.hs_description ?? null,
+    data.importer_name ?? null, importerId, data.exporter_name ?? null, exporterId,
+    data.origin_country ?? null, data.destination_country ?? null,
+    data.port_of_loading ?? null, data.port_of_discharge ?? null,
+    data.quantity ?? null, data.quantity_unit ?? null, data.gross_weight_kg ?? null,
+    data.declared_value_usd ?? null, data.declared_value_inr ?? null,
+    data.currency ?? null, data.vessel_name ?? null, data.container_count ?? null,
+    data.bol_number ?? null, data.data_source ?? null, data.raw_data ?? '{}'
+  );
+
+  const shipmentId = result.lastInsertRowid as number;
+
+  // Update FTS index
+  d.prepare(`INSERT INTO shipments_fts (rowid, importer_name, exporter_name, hs_description, hs_code)
+    VALUES (?, ?, ?, ?, ?)`).run(
+    shipmentId,
+    data.importer_name ?? '',
+    data.exporter_name ?? '',
+    data.hs_description ?? '',
+    data.hs_code
+  );
+
+  // Update company stats
+  if (importerId) updateCompanyStats(importerId);
+  if (exporterId) updateCompanyStats(exporterId);
+
+  return shipmentId;
+}
+
+function updateCompanyStats(companyId: number) {
+  const d = getDb();
+  const stats = d.prepare(`
+    SELECT
+      COUNT(*) as total_shipments,
+      COALESCE(SUM(CASE WHEN direction='import' THEN declared_value_usd ELSE 0 END), 0) as total_import_value_usd,
+      COALESCE(SUM(CASE WHEN direction='export' THEN declared_value_usd ELSE 0 END), 0) as total_export_value_usd,
+      MAX(shipment_date) as last_seen_date,
+      MIN(shipment_date) as first_seen_date
+    FROM shipments
+    WHERE importer_id = ? OR exporter_id = ?
+  `).get(companyId, companyId) as { total_shipments: number; total_import_value_usd: number; total_export_value_usd: number; last_seen_date: string; first_seen_date: string };
+
+  const topHsCodes = d.prepare(`
+    SELECT hs_code, COUNT(*) as cnt FROM shipments
+    WHERE importer_id = ? OR exporter_id = ?
+    GROUP BY hs_code ORDER BY cnt DESC LIMIT 5
+  `).all(companyId, companyId) as { hs_code: string }[];
+
+  const hasImports = d.prepare('SELECT 1 FROM shipments WHERE importer_id = ? LIMIT 1').get(companyId);
+  const hasExports = d.prepare('SELECT 1 FROM shipments WHERE exporter_id = ? LIMIT 1').get(companyId);
+  const companyType = hasImports && hasExports ? 'both' : hasImports ? 'importer' : 'exporter';
+
+  d.prepare(`
+    UPDATE bol_companies SET
+      total_shipments = ?, total_import_value_usd = ?, total_export_value_usd = ?,
+      first_seen_date = ?, last_seen_date = ?, company_type = ?,
+      top_hs_codes = ?, updated_at = datetime('now')
+    WHERE id = ?
+  `).run(
+    stats.total_shipments, stats.total_import_value_usd, stats.total_export_value_usd,
+    stats.first_seen_date, stats.last_seen_date, companyType,
+    JSON.stringify(topHsCodes.map(r => r.hs_code)),
+    companyId
+  );
+}
+
+export interface ShipmentSearchParams {
+  q?: string;
+  hs_code?: string;
+  direction?: 'import' | 'export' | 'all';
+  country?: string;
+  port?: string;
+  date_from?: string;
+  date_to?: string;
+  page?: number;
+  limit?: number;
+  sort?: 'date_desc' | 'date_asc' | 'value_desc';
+}
+
+export function searchShipments(params: ShipmentSearchParams): { shipments: Shipment[]; total: number } {
+  const d = getDb();
+  const {
+    q, hs_code, direction, country, port,
+    date_from, date_to,
+    page = 1, limit = 25, sort = 'date_desc',
+  } = params;
+
+  const pageSize = Math.min(limit, 100);
+  const offset = (page - 1) * pageSize;
+
+  const conditions: string[] = [];
+  const bindings: (string | number)[] = [];
+
+  if (q) {
+    // Use FTS for text search
+    conditions.push(`s.id IN (SELECT rowid FROM shipments_fts WHERE shipments_fts MATCH ?)`);
+    bindings.push(`"${q.replace(/"/g, '')}"`);
+  }
+  if (hs_code) {
+    conditions.push(`s.hs_code LIKE ?`);
+    bindings.push(hs_code + '%');
+  }
+  if (direction && direction !== 'all') {
+    conditions.push(`s.direction = ?`);
+    bindings.push(direction);
+  }
+  if (country) {
+    conditions.push(`(s.origin_country = ? OR s.destination_country = ?)`);
+    bindings.push(country, country);
+  }
+  if (port) {
+    conditions.push(`(s.port_of_loading LIKE ? OR s.port_of_discharge LIKE ?)`);
+    bindings.push(`%${port}%`, `%${port}%`);
+  }
+  if (date_from) {
+    conditions.push(`s.shipment_date >= ?`);
+    bindings.push(date_from);
+  }
+  if (date_to) {
+    conditions.push(`s.shipment_date <= ?`);
+    bindings.push(date_to);
+  }
+
+  const where = conditions.length ? `WHERE ${conditions.join(' AND ')}` : '';
+  const orderBy = sort === 'date_asc' ? 'ORDER BY s.shipment_date ASC'
+    : sort === 'value_desc' ? 'ORDER BY s.declared_value_usd DESC NULLS LAST'
+    : 'ORDER BY s.shipment_date DESC';
+
+  const countRow = d.prepare(`SELECT COUNT(*) as total FROM shipments s ${where}`).get(...bindings) as { total: number };
+  const rows = d.prepare(`SELECT s.* FROM shipments s ${where} ${orderBy} LIMIT ? OFFSET ?`).all(...bindings, pageSize, offset) as Shipment[];
+
+  return { shipments: rows, total: countRow.total };
+}
+
+export function getCompanyBySlug(slug: string): BolCompany | null {
+  const d = getDb();
+  // Convert slug back to a normalized name pattern and search
+  const nameLike = slug.replace(/-+/g, ' ').toUpperCase();
+  const row = d.prepare(`SELECT * FROM bol_companies WHERE canonical_name = ? OR canonical_name LIKE ? LIMIT 1`)
+    .get(nameLike, `%${nameLike}%`) as Record<string, unknown> | undefined;
+  if (!row) return null;
+  return parseCompanyRow(row);
+}
+
+export function searchCompanies(q: string, limit = 10): BolCompany[] {
+  const d = getDb();
+  const rows = d.prepare(`
+    SELECT * FROM bol_companies
+    WHERE canonical_name LIKE ?
+    ORDER BY total_shipments DESC
+    LIMIT ?
+  `).all(`%${q.toUpperCase()}%`, limit) as Record<string, unknown>[];
+  return rows.map(parseCompanyRow);
+}
+
+export function getCompanyShipments(companyId: number, limit = 20): Shipment[] {
+  const d = getDb();
+  return d.prepare(`
+    SELECT * FROM shipments
+    WHERE importer_id = ? OR exporter_id = ?
+    ORDER BY shipment_date DESC
+    LIMIT ?
+  `).all(companyId, companyId, limit) as Shipment[];
+}
+
+export function getMonthlyShipmentVolume(companyId: number): { month: string; count: number; value_usd: number }[] {
+  const d = getDb();
+  return d.prepare(`
+    SELECT
+      strftime('%Y-%m', shipment_date) as month,
+      COUNT(*) as count,
+      COALESCE(SUM(declared_value_usd), 0) as value_usd
+    FROM shipments
+    WHERE (importer_id = ? OR exporter_id = ?)
+      AND shipment_date >= date('now', '-12 months')
+    GROUP BY month
+    ORDER BY month ASC
+  `).all(companyId, companyId) as { month: string; count: number; value_usd: number }[];
+}
+
+export function getCompanyTopHsCodes(companyId: number): { hs_code: string; description: string; count: number }[] {
+  const d = getDb();
+  return d.prepare(`
+    SELECT hs_code, hs_description as description, COUNT(*) as count
+    FROM shipments
+    WHERE importer_id = ? OR exporter_id = ?
+    GROUP BY hs_code
+    ORDER BY count DESC
+    LIMIT 5
+  `).all(companyId, companyId) as { hs_code: string; description: string; count: number }[];
+}
+
+export function getCompanyTopPartners(companyId: number): { name: string; count: number; direction: string }[] {
+  const d = getDb();
+  // Find companies this company trades with
+  const rows = d.prepare(`
+    SELECT
+      CASE WHEN importer_id = ? THEN exporter_name ELSE importer_name END as name,
+      CASE WHEN importer_id = ? THEN 'supplier' ELSE 'buyer' END as direction,
+      COUNT(*) as count
+    FROM shipments
+    WHERE (importer_id = ? OR exporter_id = ?)
+      AND importer_name IS NOT NULL AND exporter_name IS NOT NULL
+    GROUP BY name, direction
+    ORDER BY count DESC
+    LIMIT 5
+  `).all(companyId, companyId, companyId, companyId) as { name: string; count: number; direction: string }[];
+  return rows;
+}
+
+export function getCompaniesByHSCode(hsCode: string): { importers: BolCompany[]; exporters: BolCompany[] } {
+  const d = getDb();
+  const prefix = hsCode.replace(/\./g, '').substring(0, 6);
+
+  const importerRows = d.prepare(`
+    SELECT DISTINCT c.*, COUNT(s.id) as shipment_count
+    FROM bol_companies c
+    JOIN shipments s ON s.importer_id = c.id
+    WHERE replace(s.hs_code, '.', '') LIKE ?
+      AND s.direction = 'import'
+      AND s.shipment_date >= date('now', '-12 months')
+    GROUP BY c.id
+    ORDER BY shipment_count DESC
+    LIMIT 10
+  `).all(prefix + '%') as Record<string, unknown>[];
+
+  const exporterRows = d.prepare(`
+    SELECT DISTINCT c.*, COUNT(s.id) as shipment_count
+    FROM bol_companies c
+    JOIN shipments s ON s.exporter_id = c.id
+    WHERE replace(s.hs_code, '.', '') LIKE ?
+      AND s.direction = 'export'
+      AND s.shipment_date >= date('now', '-12 months')
+    GROUP BY c.id
+    ORDER BY shipment_count DESC
+    LIMIT 10
+  `).all(prefix + '%') as Record<string, unknown>[];
+
+  return {
+    importers: importerRows.map(parseCompanyRow),
+    exporters: exporterRows.map(parseCompanyRow),
+  };
+}
+
+export function getRealImportersByHSCode(hsCode: string, limit = 50): Array<{
+  canonical_name: string; shipment_count: number; total_value_usd: number;
+  last_shipment: string; source_countries: string;
+}> {
+  const d = getDb();
+  const prefix = hsCode.replace(/\./g, '').substring(0, 6);
+  return d.prepare(`
+    SELECT
+      c.canonical_name,
+      COUNT(s.id) as shipment_count,
+      COALESCE(SUM(s.declared_value_usd), 0) as total_value_usd,
+      MAX(s.shipment_date) as last_shipment,
+      GROUP_CONCAT(DISTINCT s.origin_country) as source_countries
+    FROM shipments s
+    JOIN bol_companies c ON s.importer_id = c.id
+    WHERE replace(s.hs_code, '.', '') LIKE ?
+      AND s.direction = 'import'
+      AND s.shipment_date >= date('now', '-24 months')
+    GROUP BY c.canonical_name
+    ORDER BY shipment_count DESC
+    LIMIT ?
+  `).all(prefix + '%', limit) as Array<{ canonical_name: string; shipment_count: number; total_value_usd: number; last_shipment: string; source_countries: string }>;
+}
+
+export interface ShipmentAlert {
+  id: number;
+  user_id: string;
+  alert_type: 'company' | 'hs_code' | 'trade_route';
+  alert_value: string;
+  alert_label?: string;
+  last_checked_at?: string;
+  last_new_shipment_at?: string;
+  email_notify: boolean;
+  is_active: boolean;
+  created_at: string;
+}
+
+export function createShipmentAlert(userId: string, data: {
+  alert_type: 'company' | 'hs_code' | 'trade_route';
+  alert_value: string;
+  alert_label?: string;
+  email_notify?: boolean;
+}): ShipmentAlert {
+  const d = getDb();
+
+  // Check alert limit (10 for Pro, 50 for Enterprise)
+  const existingCount = (d.prepare('SELECT COUNT(*) as cnt FROM shipment_alerts WHERE user_id = ? AND is_active = 1').get(userId) as { cnt: number }).cnt;
+  if (existingCount >= 10) {
+    throw new Error('Alert limit reached. Maximum 10 active alerts per Pro account.');
+  }
+
+  const result = d.prepare(`
+    INSERT INTO shipment_alerts (user_id, alert_type, alert_value, alert_label, email_notify)
+    VALUES (?, ?, ?, ?, ?)
+  `).run(userId, data.alert_type, data.alert_value, data.alert_label ?? data.alert_value, data.email_notify !== false ? 1 : 0);
+
+  return d.prepare('SELECT * FROM shipment_alerts WHERE id = ?').get(result.lastInsertRowid) as ShipmentAlert;
+}
+
+export function getUserShipmentAlerts(userId: string): ShipmentAlert[] {
+  const d = getDb();
+  return d.prepare(`
+    SELECT * FROM shipment_alerts WHERE user_id = ? AND is_active = 1 ORDER BY created_at DESC
+  `).all(userId) as ShipmentAlert[];
+}
+
+export function deleteShipmentAlert(alertId: number, userId: string): boolean {
+  const d = getDb();
+  const result = d.prepare('UPDATE shipment_alerts SET is_active = 0 WHERE id = ? AND user_id = ?').run(alertId, userId);
+  return result.changes > 0;
 }
 
 export default getDb;

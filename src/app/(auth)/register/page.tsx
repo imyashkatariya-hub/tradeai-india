@@ -1,12 +1,10 @@
 'use client';
 
 import Link from 'next/link';
-import Image from 'next/image';
-import { motion } from 'framer-motion';
 import { LogoFull } from '@/components/Logo';
 import {
-  ArrowLeft, ArrowRight, Shield, BarChart3,
-  Users, Zap, CheckCircle, Cpu, Store,
+  ArrowRight, CheckCircle, Shield, BarChart3,
+  Users, Zap, Cpu, Store,
 } from 'lucide-react';
 
 const exporterBenefits = [
@@ -29,130 +27,117 @@ const buyerBenefits = [
 
 export default function RegisterChoicePage() {
   return (
-    <div className="min-h-screen bg-content-bg flex flex-col items-center justify-center px-6 py-12">
-      <div className="absolute inset-0 pointer-events-none" style={{
-        backgroundImage: 'linear-gradient(rgba(0,0,0,0.04) 1px, transparent 1px), linear-gradient(90deg, rgba(0,0,0,0.04) 1px, transparent 1px)',
-        backgroundSize: '48px 48px',
-      }} />
-
-      <div className="relative z-10 w-full max-w-4xl">
-        <Link href="/" className="inline-flex items-center gap-2 text-text-secondary hover:text-teal text-sm mb-8 transition-colors">
-          <ArrowLeft size={16} /> Back to home
-        </Link>
+    <div className="min-h-screen bg-[#FAFAFA] flex flex-col items-center justify-center px-6 py-12">
+      <div className="w-full max-w-4xl">
+        {/* Logo */}
+        <div className="flex justify-center mb-8">
+          <LogoFull />
+        </div>
 
         <div className="text-center mb-10">
-          <div className="mb-4">
-            <LogoFull />
-          </div>
-          <h1 className="font-heading text-3xl md:text-4xl font-bold text-text-primary mb-3">
+          <h1 className="text-[28px] md:text-[32px] font-bold text-[#1a1a1a] mb-2">
             Join TradeAI India
           </h1>
-          <p className="text-text-secondary text-lg">
+          <p className="text-[15px] text-[#6b6b6b]">
             Choose how you want to use the platform
           </p>
         </div>
 
         <div className="grid md:grid-cols-2 gap-6">
           {/* Indian Exporter Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.1 }}
-          >
-            <Link href="/register/exporter" className="block group">
-              <div className="bg-white border border-border-light rounded-2xl p-8 hover:border-saffron/30 transition-all hover:shadow-lg hover:shadow-saffron/5 h-full">
-                <div className="w-14 h-14 rounded-2xl bg-saffron/10 border border-saffron/20 flex items-center justify-center mb-5">
-                  <Image src="/icons/3d/auth-exporter.png" alt="Exporter" width={48} height={48} className="object-contain" />
+          <Link href="/register/exporter" className="block group">
+            <div className="bg-white border border-gray-200 rounded-xl p-7 hover:border-[#F5BA31]/50 transition-all hover:shadow-md h-full">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-lg bg-[#FFF8E1] flex items-center justify-center">
+                  <Cpu size={20} className="text-[#F5BA31]" />
                 </div>
+                <div>
+                  <h2 className="text-[17px] font-bold text-[#1a1a1a] flex items-center gap-2">
+                    Indian Exporter / Seller
+                    <span className="text-[10px] font-bold bg-[#FFF8E1] text-[#D4930D] px-2 py-0.5 rounded-full">POPULAR</span>
+                  </h2>
+                </div>
+              </div>
+              <p className="text-[13px] text-[#6b6b6b] mb-5">
+                List products, get verified, access AI tools, and connect with global buyers.
+              </p>
 
-                <h2 className="font-heading text-xl font-bold text-text-primary mb-2 flex items-center gap-2">
-                  Indian Exporter / Seller
-                  <span className="text-[10px] font-bold bg-saffron/10 text-saffron px-2 py-0.5 rounded-full border border-saffron/20">POPULAR</span>
-                </h2>
-                <p className="text-text-secondary text-sm mb-5">
-                  List products, get verified, access AI tools, and connect with global buyers.
-                </p>
+              <div className="space-y-2.5 mb-6">
+                {exporterBenefits.map(b => (
+                  <div key={b} className="flex items-center gap-2.5 text-[13px] text-[#373737]">
+                    <CheckCircle size={14} className="text-green-500 flex-shrink-0" />
+                    <span>{b}</span>
+                  </div>
+                ))}
+              </div>
 
-                <div className="space-y-2.5 mb-6">
-                  {exporterBenefits.map(b => (
-                    <div key={b} className="flex items-center gap-2.5 text-sm text-text-secondary">
-                      <CheckCircle size={14} className="text-green-500 flex-shrink-0" />
-                      <span>{b}</span>
+              <div className="flex items-center gap-3 mb-4">
+                <div className="flex -space-x-2">
+                  {[Shield, BarChart3, Cpu].map((Icon, i) => (
+                    <div key={i} className="w-7 h-7 rounded-full bg-[#FAFAFA] border border-gray-200 flex items-center justify-center">
+                      <Icon size={12} className="text-[#F5BA31]" />
                     </div>
                   ))}
                 </div>
-
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="flex -space-x-2">
-                    {[Shield, BarChart3, Cpu].map((Icon, i) => (
-                      <div key={i} className="w-7 h-7 rounded-full bg-gray-50 border border-border-light flex items-center justify-center">
-                        <Icon size={12} className="text-saffron" />
-                      </div>
-                    ))}
-                  </div>
-                  <span className="text-text-secondary text-xs">GST & IEC verification available</span>
-                </div>
-
-                <div className="flex items-center justify-between pt-4 border-t border-border-light">
-                  <span className="text-text-primary font-medium text-sm">Register as Exporter</span>
-                  <ArrowRight size={18} className="text-saffron group-hover:translate-x-1 transition-transform" />
-                </div>
+                <span className="text-[#6b6b6b] text-[11px]">GST & IEC verification available</span>
               </div>
-            </Link>
-          </motion.div>
+
+              <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+                <span className="text-[#1a1a1a] font-semibold text-[13px]">Register as Exporter</span>
+                <ArrowRight size={18} className="text-[#F5BA31] group-hover:translate-x-1 transition-transform" />
+              </div>
+            </div>
+          </Link>
 
           {/* Global Buyer Card */}
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ delay: 0.2 }}
-          >
-            <Link href="/register/buyer" className="block group">
-              <div className="bg-white border border-border-light rounded-2xl p-8 hover:border-teal/30 transition-all hover:shadow-lg hover:shadow-teal/5 h-full">
-                <div className="w-14 h-14 rounded-2xl bg-teal/10 border border-teal/20 flex items-center justify-center mb-5">
-                  <Image src="/icons/3d/auth-buyer.png" alt="Buyer" width={48} height={48} className="object-contain" />
+          <Link href="/register/buyer" className="block group">
+            <div className="bg-white border border-gray-200 rounded-xl p-7 hover:border-[#2563EB]/30 transition-all hover:shadow-md h-full">
+              <div className="flex items-center gap-3 mb-4">
+                <div className="w-10 h-10 rounded-lg bg-[#EFF6FF] flex items-center justify-center">
+                  <Store size={20} className="text-[#2563EB]" />
                 </div>
+                <div>
+                  <h2 className="text-[17px] font-bold text-[#1a1a1a] flex items-center gap-2">
+                    Global Buyer
+                    <span className="text-[10px] font-bold bg-green-50 text-green-600 px-2 py-0.5 rounded-full">FREE</span>
+                  </h2>
+                </div>
+              </div>
+              <p className="text-[13px] text-[#6b6b6b] mb-5">
+                Browse Indian exporters, post buying requirements, and send inquiries — all for free.
+              </p>
 
-                <h2 className="font-heading text-xl font-bold text-text-primary mb-2 flex items-center gap-2">
-                  Global Buyer
-                  <span className="text-[10px] font-bold bg-green-500/10 text-green-600 px-2 py-0.5 rounded-full border border-green-500/20">FREE</span>
-                </h2>
-                <p className="text-text-secondary text-sm mb-5">
-                  Browse Indian exporters, post buying requirements, and send inquiries — all for free.
-                </p>
+              <div className="space-y-2.5 mb-6">
+                {buyerBenefits.map(b => (
+                  <div key={b} className="flex items-center gap-2.5 text-[13px] text-[#373737]">
+                    <CheckCircle size={14} className="text-[#2563EB] flex-shrink-0" />
+                    <span>{b}</span>
+                  </div>
+                ))}
+              </div>
 
-                <div className="space-y-2.5 mb-6">
-                  {buyerBenefits.map(b => (
-                    <div key={b} className="flex items-center gap-2.5 text-sm text-text-secondary">
-                      <CheckCircle size={14} className="text-teal flex-shrink-0" />
-                      <span>{b}</span>
+              <div className="flex items-center gap-3 mb-4">
+                <div className="flex -space-x-2">
+                  {[Users, Store, Zap].map((Icon, i) => (
+                    <div key={i} className="w-7 h-7 rounded-full bg-[#FAFAFA] border border-gray-200 flex items-center justify-center">
+                      <Icon size={12} className="text-[#2563EB]" />
                     </div>
                   ))}
                 </div>
-
-                <div className="flex items-center gap-3 mb-4">
-                  <div className="flex -space-x-2">
-                    {[Users, Store, Zap].map((Icon, i) => (
-                      <div key={i} className="w-7 h-7 rounded-full bg-gray-50 border border-border-light flex items-center justify-center">
-                        <Icon size={12} className="text-teal" />
-                      </div>
-                    ))}
-                  </div>
-                  <span className="text-text-secondary text-xs">No payment required</span>
-                </div>
-
-                <div className="flex items-center justify-between pt-4 border-t border-border-light">
-                  <span className="text-text-primary font-medium text-sm">Register as Buyer</span>
-                  <ArrowRight size={18} className="text-teal group-hover:translate-x-1 transition-transform" />
-                </div>
+                <span className="text-[#6b6b6b] text-[11px]">No payment required</span>
               </div>
-            </Link>
-          </motion.div>
+
+              <div className="flex items-center justify-between pt-4 border-t border-gray-200">
+                <span className="text-[#1a1a1a] font-semibold text-[13px]">Register as Buyer</span>
+                <ArrowRight size={18} className="text-[#2563EB] group-hover:translate-x-1 transition-transform" />
+              </div>
+            </div>
+          </Link>
         </div>
 
-        <p className="text-text-secondary text-sm text-center mt-8">
+        <p className="text-[14px] text-[#6b6b6b] text-center mt-8">
           Already have an account?{' '}
-          <Link href="/login" className="text-teal hover:text-teal-dark font-medium">
+          <Link href="/login" className="text-[#2563EB] hover:underline font-medium">
             Sign In
           </Link>
         </p>
