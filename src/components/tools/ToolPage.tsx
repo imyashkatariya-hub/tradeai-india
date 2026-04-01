@@ -608,7 +608,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
 
   return (
     <ToolAccessGate toolId={toolId} toolName={TOOL_NAMES[toolId] || title}>
-    <div className="max-w-6xl mx-auto">
+      <div className="max-w-6xl mx-auto">
       {/* Page Header */}
       <motion.div
         initial={{ opacity: 0, y: 10 }}
@@ -1104,9 +1104,9 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
               <div ref={resultsEndRef} />
             </div>
           )}
+          </div>
         </motion.div>
       </div>
-    </div>
-    </ToolAccessGate>
+    </div></ToolAccessGate>
   );
 }
