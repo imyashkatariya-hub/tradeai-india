@@ -13,10 +13,22 @@ export default function CustomsAssistantPage() {
       fields={[
         {
           name: 'product',
-          label: 'Product Description',
-          type: 'textarea',
-          placeholder: 'Describe your product in detail — name, material, composition, end use, brand (if any)...',
+          label: 'Product Name',
+          type: 'text',
+          placeholder: 'e.g., LED Panels, Darjeeling Tea, Auto Parts, Handicrafts',
           required: true,
+        },
+        {
+          name: 'material',
+          label: 'Material / Composition',
+          type: 'text',
+          placeholder: 'e.g., Aluminum frame, 100% cotton, stainless steel',
+        },
+        {
+          name: 'hsCode',
+          label: 'HS Code (if known)',
+          type: 'text',
+          placeholder: 'e.g., 8541.40, 0902.40',
         },
         {
           name: 'tradeType',
@@ -50,10 +62,26 @@ export default function CustomsAssistantPage() {
           placeholder: 'e.g., 1000 units, 500 kg gross weight',
         },
         {
-          name: 'additionalInfo',
-          label: 'Additional Information',
-          type: 'textarea',
-          placeholder: 'Any special conditions — FTA preference claim, related party transaction, assists provided, special permits held...',
+          name: 'fta_preference',
+          label: 'FTA / Trade Agreement',
+          type: 'select',
+          options: [
+            { value: 'none', label: 'No FTA preference' },
+            { value: 'asean', label: 'India-ASEAN FTA' },
+            { value: 'japan', label: 'India-Japan CEPA' },
+            { value: 'korea', label: 'India-Korea CEPA' },
+            { value: 'singapore', label: 'India-Singapore CECA' },
+            { value: 'safta', label: 'SAFTA' },
+            { value: 'mercosur', label: 'India-MERCOSUR PTA' },
+            { value: 'efta', label: 'India-EFTA TEPA' },
+            { value: 'other', label: 'Other FTA / PTA' },
+          ],
+        },
+        {
+          name: 'special_conditions',
+          label: 'Special Conditions',
+          type: 'text',
+          placeholder: 'e.g., Related party, special permits, duty exemption scheme',
         },
       ]}
       examples={[

@@ -25,10 +25,10 @@ export default function SupplyChainPage() {
           ],
         },
         {
-          name: 'shipment_details',
-          label: 'Shipment / Route Details',
-          type: 'textarea',
-          placeholder: 'Describe your shipment or route:\n\nOrigin: Kochi factory → Mundra Port\nDestination: Jebel Ali, UAE\nProduct: Spices (HS 0902)\nContainer: 40ft\nShipping Line: Currently using Maersk\nFrequency: 4 shipments/month\nCurrent cost: $1,800 per container',
+          name: 'product',
+          label: 'Product / HS Code',
+          type: 'text',
+          placeholder: 'e.g., Spices (HS 0902), Basmati Rice (HS 1006), Cotton Textiles',
           required: true,
         },
         {
@@ -36,12 +36,14 @@ export default function SupplyChainPage() {
           label: 'Origin Port',
           type: 'text',
           placeholder: 'e.g., INMUN (Mundra), INJNP (JNPT), INCHE (Chennai), INCOK (Kochi)',
+          required: true,
         },
         {
           name: 'destination_port',
           label: 'Destination Port',
           type: 'text',
           placeholder: 'e.g., AEJEA (Jebel Ali), USLAX (Los Angeles), SGSIN (Singapore)',
+          required: true,
         },
         {
           name: 'container_type',
@@ -52,6 +54,35 @@ export default function SupplyChainPage() {
             { value: '40ft', label: '40ft Standard' },
             { value: '40hc', label: '40ft High Cube' },
             { value: 'lcl', label: 'LCL (Less than Container)' },
+          ],
+        },
+        {
+          name: 'shipping_line',
+          label: 'Current Shipping Line',
+          type: 'text',
+          placeholder: 'e.g., Maersk, MSC, CMA CGM, Hapag-Lloyd',
+        },
+        {
+          name: 'frequency',
+          label: 'Shipment Frequency',
+          type: 'text',
+          placeholder: 'e.g., 4 shipments/month, weekly, bi-weekly',
+        },
+        {
+          name: 'current_cost',
+          label: 'Current Cost per Container',
+          type: 'text',
+          placeholder: 'e.g., $1,800 per container',
+        },
+        {
+          name: 'optimize_for',
+          label: 'Optimize For',
+          type: 'select',
+          options: [
+            { value: 'cost', label: 'Lowest Cost' },
+            { value: 'transit_time', label: 'Fastest Transit Time' },
+            { value: 'reliability', label: 'Best Reliability / On-time %' },
+            { value: 'balanced', label: 'Balanced (Cost + Speed + Reliability)' },
           ],
         },
       ]}

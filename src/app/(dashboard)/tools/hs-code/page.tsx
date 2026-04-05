@@ -173,17 +173,28 @@ export default function HSCodeClassifierPage() {
       fields={[
         {
           name: 'product',
-          label: 'Product Description',
-          type: 'textarea',
-          placeholder: 'Describe your product in detail...',
+          label: 'Product Name',
+          type: 'text',
+          placeholder: 'e.g., Basmati Rice, Cotton Shirts, LED Panels, Steel Pipes',
           required: true,
         },
         {
           name: 'composition',
-          label: 'Material Composition',
+          label: 'Material / Composition',
           type: 'text',
-          placeholder: 'Material composition if applicable',
-          required: false,
+          placeholder: 'e.g., 60% cotton 40% polyester, 100% silk, stainless steel grade 304',
+        },
+        {
+          name: 'intended_use',
+          label: 'Intended Use / End Application',
+          type: 'text',
+          placeholder: 'e.g., Garment manufacturing, Human consumption, Industrial machinery',
+        },
+        {
+          name: 'form_state',
+          label: 'Form / State / Processing',
+          type: 'text',
+          placeholder: 'e.g., Raw, Semi-finished, Polished, Milled, Frozen, Embroidered',
         },
       ]}
       examples={[

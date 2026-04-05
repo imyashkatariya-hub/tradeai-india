@@ -254,6 +254,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
   const [conversation, setConversation] = useState<ConversationTurn[]>([]);
   const followUpInputRef = useRef<HTMLInputElement>(null);
   const resultsEndRef = useRef<HTMLDivElement>(null);
+  const exampleTargetRef = useRef<HTMLTextAreaElement | HTMLInputElement | null>(null);
 
   const chips = FOLLOW_UP_CHIPS[toolId] || DEFAULT_CHIPS;
   const latestResult = results.length > 0 ? results[results.length - 1].data : null;
@@ -421,6 +422,21 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
     const firstTextField = effectiveFields.find(f => f.type === 'text' || f.type === 'textarea');
     if (firstTextField) {
       setFormData({ ...formData, [firstTextField.name]: example });
+      // Visual feedback — briefly flash border green on the target field
+      requestAnimationFrame(() => {
+        const el = exampleTargetRef.current;
+        if (el) {
+          el.style.transition = 'border-color 0.3s, box-shadow 0.3s';
+          el.style.borderColor = '#1ABC9C';
+          el.style.boxShadow = '0 0 0 2px rgba(26,188,156,0.15)';
+          el.scrollTop = 0;
+          el.focus();
+          setTimeout(() => {
+            el.style.borderColor = '';
+            el.style.boxShadow = '';
+          }, 1000);
+        }
+      });
     }
   };
 
@@ -778,6 +794,27 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                 className="overflow-hidden"
               >
                 <form onSubmit={handleSubmit} className="space-y-4">
+                  {effectiveExamples && effectiveExamples.length > 0 && (
+                    <div className="mb-1">
+                      <span
+                        className="text-xs text-gray-500 mr-1.5"
+                        data-en="Try an example:"
+                        data-hi="एक उदाहरण आज़माएं:"
+                      >Try an example:</span>
+                      <div className="flex flex-wrap gap-2 mt-1.5">
+                        {effectiveExamples.map((ex) => (
+                          <button
+                            key={ex}
+                            type="button"
+                            onClick={() => handleExample(ex)}
+                            className="text-xs bg-gray-50 text-gray-600 hover:text-teal hover:bg-teal/5 px-3 py-1.5 rounded-lg border border-gray-200 hover:border-teal/30 transition-colors"
+                          >
+                            {ex}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
                   <div className="grid md:grid-cols-2 gap-4">
                     {effectiveFields.map((field) => (
                       <div
@@ -791,16 +828,26 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                           {...(field.labelHi ? { 'data-hi': field.labelHi } : {})}
                         >{field.label}</label>
                         {field.type === 'textarea' ? (
-                          <textarea
-                            name={field.name}
-                            value={formData[field.name] || ''}
-                            onChange={handleChange}
-                            className="w-full bg-white border border-gray-200 rounded-lg px-4 py-3 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal/20 min-h-[80px] resize-y transition-all text-sm"
-                            placeholder={field.placeholder}
-                            required={field.required}
-                            data-en-placeholder={field.placeholder}
-                            {...(field.placeholderHi ? { 'data-hi-placeholder': field.placeholderHi } : {})}
-                          />
+                          <>
+                            <textarea
+                              ref={field === effectiveFields.find(f => f.type === 'text' || f.type === 'textarea') ? exampleTargetRef as React.Ref<HTMLTextAreaElement> : undefined}
+                              name={field.name}
+                              value={formData[field.name] || ''}
+                              onChange={handleChange}
+                              className="w-full bg-white border border-gray-200 rounded-lg px-4 py-3 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal/20 min-h-[80px] resize-y transition-all text-sm"
+                              placeholder={field.placeholder}
+                              required={field.required}
+                              data-en-placeholder={field.placeholder}
+                              {...(field.placeholderHi ? { 'data-hi-placeholder': field.placeholderHi } : {})}
+                            />
+                            {effectiveExamples && effectiveExamples.length > 0 && (
+                              <p
+                                className="text-[11px] text-gray-400 mt-1"
+                                data-en="Click an example above to auto-fill, or type your own details"
+                                data-hi="ऊपर दिए उदाहरण पर क्लिक करें या अपना विवरण टाइप करें"
+                              >Click an example above to auto-fill, or type your own details</p>
+                            )}
+                          </>
                         ) : field.type === 'select' ? (
                           <select
                             name={field.name}
@@ -834,6 +881,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                           </div>
                         ) : (
                           <input
+                            ref={field === effectiveFields.find(f => f.type === 'text' || f.type === 'textarea') ? exampleTargetRef as React.Ref<HTMLInputElement> : undefined}
                             name={field.name}
                             type={field.type}
                             value={formData[field.name] || ''}
@@ -867,21 +915,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                       )}
                     </motion.button>
 
-                    {effectiveExamples && effectiveExamples.length > 0 && (
-                      <div className="flex flex-wrap gap-2 flex-1">
-                        <span className="text-gray-400 text-xs self-center">Try:</span>
-                        {effectiveExamples.map((ex) => (
-                          <button
-                            key={ex}
-                            type="button"
-                            onClick={() => handleExample(ex)}
-                            className="text-xs bg-gray-50 text-gray-600 hover:text-teal hover:bg-gray-100 px-3 py-1.5 rounded-lg border border-gray-200 transition-colors"
-                          >
-                            {ex}
-                          </button>
-                        ))}
-                      </div>
-                    )}
+                    {/* Examples moved above the form fields */}
                   </div>
                 </form>
               </motion.div>

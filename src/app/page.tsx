@@ -595,65 +595,160 @@ export default function LandingPage() {
 
             {/* TAB 2: HS Code Lookup */}
             {activeTab === 'hs' && (
-              <div className="p-7" style={{ background: '#1E293B', height: 480 }}>
-                <div className="text-white font-bold text-lg mb-5" style={{ fontFamily: 'Sora' }}>🔍 HS Code Classifier</div>
-                <div className="flex gap-3 mb-6">
-                  <div className="flex-1 rounded-lg px-4 py-3 text-white text-sm" style={{ background: '#0F172A', border: '1px solid #334155' }}>Basmati rice, semi-milled, for export</div>
-                  <button className="rounded-lg px-6 py-3 font-bold text-sm" style={{ background: '#FFC107', color: '#1A1A1A', fontFamily: 'Sora' }}>Classify with AI</button>
-                </div>
-                <div className="rounded-xl p-6" style={{ background: '#0F172A', border: '1px solid #1565C0' }}>
-                  <div className="flex justify-between items-start mb-4">
-                    <div>
-                      <div className="text-[#94A3B8] text-[12px]">HS CODE</div>
-                      <div className="text-white font-extrabold text-[32px]" style={{ fontFamily: 'Sora' }}>1006.30</div>
-                      <div className="text-[#94A3B8] text-[14px]">Rice, semi-milled or wholly milled</div>
+              <div className="flex" style={{ height: 520 }}>
+                {/* Sidebar */}
+                <div className="hidden md:flex flex-col w-[200px] shrink-0 py-4 px-3 border-r border-[#E5E7EB]" style={{ background: '#FFFFFF' }}>
+                  <div className="flex items-center gap-2.5 mb-5 px-2">
+                    <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: '#2563EB' }}>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg>
                     </div>
-                    <span className="text-[13px] font-bold px-3 py-1.5 rounded-full" style={{ background: '#064E3B', color: '#6EE7B7', fontFamily: 'Sora' }}>FREELY IMPORTABLE ✓</span>
+                    <span className="text-[#1E293B] text-sm font-bold" style={{ fontFamily: 'Sora' }}>Trade<span style={{ color: '#2563EB' }}>AI</span></span>
                   </div>
-                  <div className="grid grid-cols-3 gap-3 mb-4">
-                    {[{ label: 'BCD', val: '0%' }, { label: 'IGST', val: '5%' }, { label: 'SWS', val: '0.5%' }].map((d) => (
-                      <div key={d.label} className="rounded-lg p-3 text-center" style={{ background: '#1E293B' }}>
-                        <div className="text-[#94A3B8] text-[11px]">{d.label}</div>
-                        <div className="text-white font-bold text-xl" style={{ fontFamily: 'Sora' }}>{d.val}</div>
+                  <div className="flex flex-col gap-0.5">
+                    {[
+                      { icon: '📊', name: 'Dashboard', active: false },
+                      { icon: '💬', name: 'TradeGuide AI', active: false },
+                    ].map((item) => (
+                      <div key={item.name} className={`px-3 py-2 text-[13px] rounded-lg flex items-center gap-2 ${item.active ? 'text-[#2563EB] font-semibold' : 'text-[#64748B]'}`} style={item.active ? { background: '#EFF6FF' } : {}}>
+                        <span className="text-[12px]">{item.icon}</span> {item.name}
                       </div>
                     ))}
                   </div>
-                  <div className="mb-3">
-                    <div className="flex justify-between mb-1.5"><span className="text-[#94A3B8] text-[12px]">Confidence Score</span><span className="text-[#6EE7B7] text-[12px] font-semibold">96%</span></div>
-                    <div className="h-1.5 rounded-full" style={{ background: '#1E293B' }}><div className="h-full rounded-full" style={{ width: '96%', background: 'linear-gradient(90deg,#1565C0,#6EE7B7)' }} /></div>
+                  <div className="mt-2 mb-1 px-3 text-[10px] font-semibold text-[#94A3B8] uppercase tracking-wider">AI Tools</div>
+                  <div className="flex flex-col gap-0.5">
+                    {['🔍 HS Code Classifier', '💰 Duty Calculator', '📄 Document Checker', '📦 Landed Cost', '🛡️ Sanctions Checker', '🚚 Freight Predictor', '📋 Packaging Compliance', '📈 Trade Intelligence', '🌍 Market Finder'].map((item, idx) => (
+                      <div key={item} className={`px-3 py-1.5 text-[12px] rounded-lg ${idx === 0 ? 'text-[#2563EB] font-semibold' : 'text-[#64748B]'}`} style={idx === 0 ? { background: '#EFF6FF' } : {}}>{item}</div>
+                    ))}
                   </div>
-                  <div className="text-[#64748B] text-[11px]">Source: CBIC Tariff Schedule 2024 • Last updated: 31 Mar 2026</div>
+                  <div className="mt-auto pt-3 border-t border-[#E5E7EB]">
+                    <div className="px-3 text-[10px] font-semibold text-[#94A3B8] uppercase tracking-wider mb-2">Pro Tools 🔒</div>
+                    <div className="px-3 py-1.5 text-[12px] text-[#64748B]">👥 Buyer/Supplier Finder</div>
+                  </div>
+                </div>
+                {/* Main content */}
+                <div className="flex-1 p-5 overflow-auto" style={{ background: '#F5F6FA' }}>
+                  <div className="mb-4">
+                    <div className="text-[#1E293B] font-bold text-base" data-en="HS Code Classifier" data-hi="एचएस कोड वर्गीकरण" style={{ fontFamily: 'Sora' }}>🔍 HS Code Classifier</div>
+                    <div className="text-[#64748B] text-[11px]" data-en="Classify products using AI-powered HS code lookup" data-hi="AI-संचालित एचएस कोड लुकअप से उत्पादों का वर्गीकरण करें">Classify products using AI-powered HS code lookup</div>
+                  </div>
+                  {/* Search card */}
+                  <div className="bg-white rounded-xl p-4 mb-4" style={{ border: '1px solid #E5E7EB', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+                    <div className="text-[#9CA3AF] text-[10px] font-medium uppercase tracking-wide mb-2" data-en="Product Description" data-hi="उत्पाद विवरण">Product Description</div>
+                    <div className="flex gap-3 mb-3">
+                      <div className="flex-1 rounded-lg px-4 py-2.5 text-[#111827] text-sm" style={{ background: '#F8FAFC', border: '1px solid #E5E7EB' }}>Basmati rice, semi-milled, for export</div>
+                      <button className="rounded-lg px-5 py-2.5 font-semibold text-sm text-white" data-en="Classify with AI" data-hi="AI से वर्गीकरण करें" style={{ background: '#2563EB', fontFamily: 'Sora' }}>Classify with AI</button>
+                    </div>
+                  </div>
+                  {/* Result card */}
+                  <div className="bg-white rounded-xl p-5" style={{ border: '1px solid #E5E7EB', borderLeft: '4px solid #2563EB', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+                    <div className="flex justify-between items-start mb-4">
+                      <div>
+                        <div className="text-[#9CA3AF] text-[10px] font-medium uppercase tracking-wide" data-en="HS Code" data-hi="एचएस कोड">HS CODE</div>
+                        <div className="text-[#111827] font-extrabold text-[28px]" style={{ fontFamily: 'Sora' }}>1006.30</div>
+                        <div className="text-[#6B7280] text-[13px]" data-en="Rice, semi-milled or wholly milled" data-hi="चावल, अर्ध-मिल्ड या पूर्ण मिल्ड">Rice, semi-milled or wholly milled</div>
+                      </div>
+                      <span className="text-[12px] font-bold px-3 py-1.5 rounded-full" data-en="Freely Importable" data-hi="स्वतंत्र रूप से आयात योग्य" style={{ background: '#ECFDF5', color: '#10B981' }}>FREELY IMPORTABLE ✓</span>
+                    </div>
+                    <div className="grid grid-cols-3 gap-3 mb-4">
+                      {[{ label: 'BCD', val: '0%' }, { label: 'IGST', val: '5%' }, { label: 'SWS', val: '0.5%' }].map((d) => (
+                        <div key={d.label} className="rounded-lg p-3 text-center bg-white" style={{ border: '1px solid #E5E7EB' }}>
+                          <div className="text-[#9CA3AF] text-[10px] font-medium uppercase tracking-wide">{d.label}</div>
+                          <div className="text-[#111827] font-bold text-xl" style={{ fontFamily: 'Sora' }}>{d.val}</div>
+                        </div>
+                      ))}
+                    </div>
+                    <div className="mb-3">
+                      <div className="flex justify-between mb-1.5"><span className="text-[#9CA3AF] text-[11px]" data-en="Confidence Score" data-hi="विश्वसनीयता स्कोर">Confidence Score</span><span className="text-[#10B981] text-[11px] font-semibold">96%</span></div>
+                      <div className="h-1.5 rounded-full" style={{ background: '#F3F4F6' }}><div className="h-full rounded-full" style={{ width: '96%', background: 'linear-gradient(90deg,#2563EB,#10B981)' }} /></div>
+                    </div>
+                    <div className="text-[#9CA3AF] text-[10px]" data-en="Source: CBIC Tariff Schedule 2024 • Last updated: 31 Mar 2026" data-hi="स्रोत: सीबीआईसी टैरिफ अनुसूची 2024 • अंतिम अपडेट: 31 मार्च 2026">Source: CBIC Tariff Schedule 2024 • Last updated: 31 Mar 2026</div>
+                  </div>
                 </div>
               </div>
             )}
 
             {/* TAB 3: Duty Calculator */}
             {activeTab === 'duty' && (
-              <div className="p-7" style={{ background: '#1E293B', height: 480 }}>
-                <div className="text-white font-bold text-lg mb-5" style={{ fontFamily: 'Sora' }}>💰 Customs Duty Calculator</div>
-                <div className="grid grid-cols-2 gap-3 mb-4">
-                  <div>
-                    <div className="text-[#94A3B8] text-[12px] mb-1.5">HS Code</div>
-                    <div className="rounded-lg px-4 py-2.5 text-white text-sm" style={{ background: '#0F172A', border: '1px solid #334155' }}>8471.30.10</div>
+              <div className="flex" style={{ height: 520 }}>
+                {/* Sidebar */}
+                <div className="hidden md:flex flex-col w-[200px] shrink-0 py-4 px-3 border-r border-[#E5E7EB]" style={{ background: '#FFFFFF' }}>
+                  <div className="flex items-center gap-2.5 mb-5 px-2">
+                    <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: '#2563EB' }}>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg>
+                    </div>
+                    <span className="text-[#1E293B] text-sm font-bold" style={{ fontFamily: 'Sora' }}>Trade<span style={{ color: '#2563EB' }}>AI</span></span>
                   </div>
-                  <div>
-                    <div className="text-[#94A3B8] text-[12px] mb-1.5">CIF Value (₹)</div>
-                    <div className="rounded-lg px-4 py-2.5 text-white text-sm" style={{ background: '#0F172A', border: '1px solid #334155' }}>5,00,000</div>
+                  <div className="flex flex-col gap-0.5">
+                    {[
+                      { icon: '📊', name: 'Dashboard', active: false },
+                      { icon: '💬', name: 'TradeGuide AI', active: false },
+                    ].map((item) => (
+                      <div key={item.name} className={`px-3 py-2 text-[13px] rounded-lg flex items-center gap-2 ${item.active ? 'text-[#2563EB] font-semibold' : 'text-[#64748B]'}`} style={item.active ? { background: '#EFF6FF' } : {}}>
+                        <span className="text-[12px]">{item.icon}</span> {item.name}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-2 mb-1 px-3 text-[10px] font-semibold text-[#94A3B8] uppercase tracking-wider">AI Tools</div>
+                  <div className="flex flex-col gap-0.5">
+                    {['🔍 HS Code Classifier', '💰 Duty Calculator', '📄 Document Checker', '📦 Landed Cost', '🛡️ Sanctions Checker', '🚚 Freight Predictor', '📋 Packaging Compliance', '📈 Trade Intelligence', '🌍 Market Finder'].map((item, idx) => (
+                      <div key={item} className={`px-3 py-1.5 text-[12px] rounded-lg ${idx === 1 ? 'text-[#2563EB] font-semibold' : 'text-[#64748B]'}`} style={idx === 1 ? { background: '#EFF6FF' } : {}}>{item}</div>
+                    ))}
+                  </div>
+                  <div className="mt-auto pt-3 border-t border-[#E5E7EB]">
+                    <div className="px-3 text-[10px] font-semibold text-[#94A3B8] uppercase tracking-wider mb-2">Pro Tools 🔒</div>
+                    <div className="px-3 py-1.5 text-[12px] text-[#64748B]">👥 Buyer/Supplier Finder</div>
                   </div>
                 </div>
-                <button className="w-full rounded-lg py-3 font-bold text-[15px] mb-5" style={{ background: '#FFC107', color: '#1A1A1A', fontFamily: 'Sora' }}>Calculate Total Duties</button>
-                <div className="rounded-xl p-5 text-[13px]" style={{ background: '#0F172A' }}>
-                  {[
-                    { label: 'CIF Value', val: '₹5,00,000' },
-                    { label: 'BCD (0%)', val: '₹0' },
-                    { label: 'Social Welfare Surcharge', val: '₹0' },
-                    { label: 'IGST (18%)', val: '₹90,000' },
-                  ].map((r) => (
-                    <div key={r.label} className="flex justify-between py-2 border-b border-[#1E293B]"><span className="text-[#94A3B8]">{r.label}</span><span className="text-white">{r.val}</span></div>
-                  ))}
-                  <div className="flex justify-between py-2.5 text-white font-bold" style={{ fontFamily: 'Sora' }}><span>Total Import Cost</span><span className="text-[#FFC107]">₹5,90,000</span></div>
-                  <div className="rounded-lg p-2.5 mt-2 text-center" style={{ background: '#1E293B' }}>
-                    <span className="text-[#94A3B8] text-[12px]">Effective Duty Rate: </span><span className="text-[#6EE7B7] font-bold" style={{ fontFamily: 'Sora' }}>18.0%</span>
+                {/* Main content */}
+                <div className="flex-1 p-5 overflow-auto" style={{ background: '#F5F6FA' }}>
+                  <div className="mb-4">
+                    <div className="text-[#1E293B] font-bold text-base" data-en="Customs Duty Calculator" data-hi="सीमा शुल्क कैलकुलेटर" style={{ fontFamily: 'Sora' }}>🧮 Customs Duty Calculator</div>
+                    <div className="text-[#64748B] text-[11px]" data-en="Calculate total import duties and taxes" data-hi="कुल आयात शुल्क और करों की गणना करें">Calculate total import duties and taxes</div>
+                  </div>
+                  {/* Input card */}
+                  <div className="bg-white rounded-xl p-4 mb-4" style={{ border: '1px solid #E5E7EB', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+                    <div className="grid grid-cols-3 gap-3 mb-3">
+                      <div>
+                        <div className="text-[#9CA3AF] text-[10px] font-medium uppercase tracking-wide mb-1.5" data-en="HS Code" data-hi="एचएस कोड">HS Code</div>
+                        <div className="rounded-lg px-3 py-2.5 text-[#111827] text-sm" style={{ background: '#F8FAFC', border: '1px solid #E5E7EB' }}>8471.30.10</div>
+                      </div>
+                      <div>
+                        <div className="text-[#9CA3AF] text-[10px] font-medium uppercase tracking-wide mb-1.5" data-en="Product Value (₹)" data-hi="उत्पाद मूल्य (₹)">Product Value (₹)</div>
+                        <div className="rounded-lg px-3 py-2.5 text-[#111827] text-sm" style={{ background: '#F8FAFC', border: '1px solid #E5E7EB' }}>5,00,000</div>
+                      </div>
+                      <div>
+                        <div className="text-[#9CA3AF] text-[10px] font-medium uppercase tracking-wide mb-1.5" data-en="Country of Origin" data-hi="मूल देश">Country of Origin</div>
+                        <div className="rounded-lg px-3 py-2.5 text-[#111827] text-sm flex items-center justify-between" style={{ background: '#F8FAFC', border: '1px solid #E5E7EB' }}>China <span className="text-[#94A3B8]">▾</span></div>
+                      </div>
+                    </div>
+                    <button className="w-full rounded-lg py-2.5 font-semibold text-[14px] text-white" data-en="Calculate Duty" data-hi="शुल्क की गणना करें" style={{ background: '#2563EB', fontFamily: 'Sora' }}>Calculate Duty</button>
+                  </div>
+                  {/* Result card */}
+                  <div className="bg-white rounded-xl p-5" style={{ border: '1px solid #E5E7EB', borderLeft: '4px solid #F59E0B', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+                    <div className="text-[#9CA3AF] text-[10px] font-medium uppercase tracking-wide mb-3" data-en="Duty Breakdown" data-hi="शुल्क विवरण">Duty Breakdown</div>
+                    <div className="grid grid-cols-3 gap-3 mb-4">
+                      {[{ label: 'BCD', val: '₹0', rate: '0%', color: '#2563EB' }, { label: 'SWS', val: '₹0', rate: '0%', color: '#F59E0B' }, { label: 'IGST', val: '₹90,000', rate: '18%', color: '#10B981' }].map((d) => (
+                        <div key={d.label} className="rounded-lg p-3 text-center bg-white" style={{ border: '1px solid #E5E7EB' }}>
+                          <div className="text-[#9CA3AF] text-[10px] font-medium uppercase tracking-wide">{d.label}</div>
+                          <div className="text-[#111827] font-bold text-lg" style={{ fontFamily: 'Sora' }}>{d.rate}</div>
+                          <div className="text-[#6B7280] text-[11px]">{d.val}</div>
+                        </div>
+                      ))}
+                    </div>
+                    {[
+                      { label: 'CIF Value', val: '₹5,00,000' },
+                      { label: 'BCD (0%)', val: '₹0' },
+                      { label: 'Social Welfare Surcharge', val: '₹0' },
+                      { label: 'IGST (18%)', val: '₹90,000' },
+                    ].map((r) => (
+                      <div key={r.label} className="flex justify-between py-2 border-b border-[#E5E7EB] text-[13px]"><span className="text-[#6B7280]">{r.label}</span><span className="text-[#111827]">{r.val}</span></div>
+                    ))}
+                    <div className="flex justify-between items-center pt-3 mt-1">
+                      <span className="text-[#9CA3AF] text-[10px] font-medium uppercase tracking-wide" data-en="Total Landed Cost" data-hi="कुल लागत">Total Landed Cost</span>
+                      <span className="text-[#111827] font-bold text-[22px]" style={{ fontFamily: 'Sora' }}>₹5,90,000</span>
+                    </div>
+                    <div className="text-[#6B7280] text-[11px] mt-0.5" data-en="Inclusive of all duties and taxes" data-hi="सभी शुल्क और कर सहित">Inclusive of all duties and taxes • Effective rate: 18.0%</div>
+                    <div className="text-[#9CA3AF] text-[10px] mt-3" data-en="Source: CBIC Tariff Schedule 2024 • Last updated: 31 Mar 2026" data-hi="स्रोत: सीबीआईसी टैरिफ अनुसूची 2024 • अंतिम अपडेट: 31 मार्च 2026">Source: CBIC Tariff Schedule 2024 • Last updated: 31 Mar 2026</div>
                   </div>
                 </div>
               </div>
@@ -661,35 +756,89 @@ export default function LandingPage() {
 
             {/* TAB 4: TradeGuide Chat */}
             {activeTab === 'tradeguide' && (
-              <div className="flex flex-col" style={{ background: '#1E293B', height: 480 }}>
-                <div className="px-5 py-4 border-b border-[#0F172A]" style={{ background: '#0F172A' }}>
-                  <div className="text-white font-bold" style={{ fontFamily: 'Sora' }}>💬 TradeGuide AI</div>
-                  <div className="text-[#6EE7B7] text-[12px]">● Online — Hindi &amp; English</div>
-                </div>
-                <div className="flex-1 overflow-auto p-5 flex flex-col gap-4">
-                  <div className="flex justify-end">
-                    <div className="rounded-2xl rounded-br-sm px-4 py-2.5 text-white text-[13px] max-w-[70%]" style={{ background: '#1565C0' }}>Mujhe cotton shirts export karne hain Germany ko</div>
+              <div className="flex" style={{ height: 520 }}>
+                {/* Sidebar */}
+                <div className="hidden md:flex flex-col w-[200px] shrink-0 py-4 px-3 border-r border-[#E5E7EB]" style={{ background: '#FFFFFF' }}>
+                  <div className="flex items-center gap-2.5 mb-5 px-2">
+                    <div className="w-8 h-8 rounded-lg flex items-center justify-center" style={{ background: '#2563EB' }}>
+                      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="white" strokeWidth="2.5"><path d="M22 12h-4l-3 9L9 3l-3 9H2" /></svg>
+                    </div>
+                    <span className="text-[#1E293B] text-sm font-bold" style={{ fontFamily: 'Sora' }}>Trade<span style={{ color: '#2563EB' }}>AI</span></span>
                   </div>
-                  <div className="flex gap-2.5 items-start">
-                    <div className="w-8 h-8 rounded-full flex items-center justify-center text-sm shrink-0" style={{ background: '#1565C0' }}>🤖</div>
-                    <div className="rounded-2xl rounded-bl-sm px-4 py-3 text-[#E2E8F0] text-[13px] leading-relaxed max-w-[75%]" style={{ background: '#0F172A' }}>
-                      Bahut accha! Cotton shirts Germany mein high demand mein hain. Pehle 3 cheezein bataiye:<br /><br />
-                      1. Kya aapki company registered hai? (GST/IEC)<br />
-                      2. Pehle kabhi export kiya hai?<br />
-                      3. Kitni quantity bhejni hai?
+                  <div className="flex flex-col gap-0.5">
+                    {[
+                      { icon: '📊', name: 'Dashboard', active: false },
+                      { icon: '💬', name: 'TradeGuide AI', active: true },
+                    ].map((item) => (
+                      <div key={item.name} className={`px-3 py-2 text-[13px] rounded-lg flex items-center gap-2 ${item.active ? 'text-[#2563EB] font-semibold' : 'text-[#64748B]'}`} style={item.active ? { background: '#EFF6FF' } : {}}>
+                        <span className="text-[12px]">{item.icon}</span> {item.name}
+                      </div>
+                    ))}
+                  </div>
+                  <div className="mt-2 mb-1 px-3 text-[10px] font-semibold text-[#94A3B8] uppercase tracking-wider">AI Tools</div>
+                  <div className="flex flex-col gap-0.5">
+                    {['🔍 HS Code Classifier', '💰 Duty Calculator', '📄 Document Checker', '📦 Landed Cost', '🛡️ Sanctions Checker', '🚚 Freight Predictor', '📋 Packaging Compliance', '📈 Trade Intelligence', '🌍 Market Finder'].map((item) => (
+                      <div key={item} className="px-3 py-1.5 text-[12px] text-[#64748B] rounded-lg">{item}</div>
+                    ))}
+                  </div>
+                  <div className="mt-auto pt-3 border-t border-[#E5E7EB]">
+                    <div className="px-3 text-[10px] font-semibold text-[#94A3B8] uppercase tracking-wider mb-2">Pro Tools 🔒</div>
+                    <div className="px-3 py-1.5 text-[12px] text-[#64748B]">👥 Buyer/Supplier Finder</div>
+                  </div>
+                </div>
+                {/* Main content */}
+                <div className="flex-1 flex flex-col overflow-hidden" style={{ background: '#F5F6FA' }}>
+                  {/* Header */}
+                  <div className="p-4 pb-2" style={{ background: '#FFFFFF', borderBottom: '1px solid #E5E7EB' }}>
+                    <div className="text-[#1E293B] font-bold text-base" data-en="TradeGuide AI" data-hi="ट्रेडगाइड AI" style={{ fontFamily: 'Sora' }}>💬 TradeGuide AI</div>
+                    <div className="text-[#64748B] text-[11px]" data-en="Your AI-powered trade compliance assistant" data-hi="आपका AI-संचालित व्यापार अनुपालन सहायक">Your AI-powered trade compliance assistant</div>
+                  </div>
+                  {/* Chat card */}
+                  <div className="flex-1 flex flex-col m-4 bg-white rounded-xl overflow-hidden" style={{ border: '1px solid #E5E7EB', boxShadow: '0 1px 3px rgba(0,0,0,0.05)' }}>
+                    {/* Chat header bar */}
+                    <div className="px-4 py-2.5 flex items-center gap-2" style={{ background: '#F8FAFC', borderBottom: '1px solid #E5E7EB' }}>
+                      <div className="w-7 h-7 rounded-full flex items-center justify-center text-sm" style={{ background: '#EFF6FF' }}>🤖</div>
+                      <div>
+                        <div className="text-[#1E293B] text-[12px] font-semibold" data-en="TradeGuide" data-hi="ट्रेडगाइड">TradeGuide</div>
+                        <div className="text-[#10B981] text-[10px] flex items-center gap-1">● <span data-en="Online — Hindi & English" data-hi="ऑनलाइन — हिंदी और अंग्रेज़ी">Online — Hindi &amp; English</span></div>
+                      </div>
+                    </div>
+                    {/* Messages */}
+                    <div className="flex-1 overflow-auto p-4 flex flex-col gap-3" style={{ background: '#FAFBFC' }}>
+                      {/* AI welcome */}
+                      <div className="flex gap-2 items-start">
+                        <div className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] shrink-0" style={{ background: '#EFF6FF' }}>🤖</div>
+                        <div className="rounded-2xl rounded-bl-sm px-4 py-2.5 text-[#374151] text-[13px] leading-relaxed max-w-[80%]" style={{ background: '#F3F4F6' }}>
+                          <span data-en="Namaste! I'm TradeGuide AI. Ask me about HS codes, duties, or trade regulations." data-hi="नमस्ते! मैं ट्रेडगाइड AI हूँ। मुझसे एचएस कोड, शुल्क, या व्यापार नियमों के बारे में पूछें।">Namaste! I&apos;m TradeGuide AI. Ask me about HS codes, duties, or trade regulations.</span>
+                        </div>
+                      </div>
+                      {/* User message */}
+                      <div className="flex justify-end">
+                        <div className="rounded-2xl rounded-br-sm px-4 py-2.5 text-white text-[13px] max-w-[70%]" style={{ background: '#2563EB' }}>Mujhe cotton shirts export karne hain Germany ko</div>
+                      </div>
+                      {/* AI response */}
+                      <div className="flex gap-2 items-start">
+                        <div className="w-6 h-6 rounded-full flex items-center justify-center text-[10px] shrink-0" style={{ background: '#EFF6FF' }}>🤖</div>
+                        <div className="rounded-2xl rounded-bl-sm px-4 py-3 text-[#374151] text-[13px] leading-relaxed max-w-[80%]" style={{ background: '#F3F4F6' }}>
+                          Bahut accha! Cotton shirts Germany mein high demand mein hain. Pehle 3 cheezein bataiye:<br /><br />
+                          1. Kya aapki company registered hai? (GST/IEC)<br />
+                          2. Pehle kabhi export kiya hai?<br />
+                          3. Kitni quantity bhejni hai?
+                        </div>
+                      </div>
+                    </div>
+                    {/* Suggested questions */}
+                    <div className="px-4 py-2 flex gap-2 flex-wrap" style={{ borderTop: '1px solid #E5E7EB' }}>
+                      {['What is the duty on electronics?', 'How to get IEC code?', 'Basmati rice export rules'].map((q) => (
+                        <span key={q} className="text-[11px] px-3 py-1.5 rounded-full text-[#6B7280] hover:text-[#2563EB] hover:border-[#2563EB]/30 cursor-pointer transition-colors" style={{ border: '1px solid #E5E7EB', background: '#FFFFFF' }}>{q}</span>
+                      ))}
+                    </div>
+                    {/* Input */}
+                    <div className="px-4 py-3 flex gap-2.5" style={{ borderTop: '1px solid #E5E7EB', background: '#FFFFFF' }}>
+                      <div className="flex-1 rounded-lg px-4 py-2.5 text-[#9CA3AF] text-[13px]" data-en="Ask about HS codes, duties, trade regulations..." data-hi="एचएस कोड, शुल्क, व्यापार नियमों के बारे में पूछें..." style={{ background: '#F8FAFC', border: '1px solid #E5E7EB' }}>Ask in Hindi or English...</div>
+                      <button className="rounded-lg px-5 py-2.5 font-semibold text-sm text-white" data-en="Send" data-hi="भेजें" style={{ background: '#2563EB', fontFamily: 'Sora' }}>Send</button>
                     </div>
                   </div>
-                  <div className="flex gap-2.5 items-start">
-                    <div className="w-8 h-8 rounded-full flex items-center justify-center text-sm shrink-0" style={{ background: '#1565C0' }}>🤖</div>
-                    <div className="rounded-2xl rounded-bl-sm px-4 py-3" style={{ background: '#0F172A' }}>
-                      <span className="text-[#94A3B8] text-[12px]">TradeGuide is typing </span>
-                      <span className="typing-dots text-[#1565C0] text-lg tracking-wider">●●●</span>
-                    </div>
-                  </div>
-                </div>
-                <div className="px-4 py-3 border-t border-[#0F172A] flex gap-2.5">
-                  <div className="flex-1 rounded-lg px-4 py-2.5 text-[#94A3B8] text-[13px]" style={{ background: '#0F172A', border: '1px solid #334155' }}>Ask in Hindi or English...</div>
-                  <button className="rounded-lg px-5 py-2.5 font-bold text-sm" style={{ background: '#FFC107', color: '#1A1A1A', fontFamily: 'Sora' }}>Send</button>
                 </div>
               </div>
             )}

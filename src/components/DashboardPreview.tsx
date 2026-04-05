@@ -87,26 +87,7 @@ const ANNOTATIONS = [
 function DashboardOverviewPanel() {
   return (
     <div className="flex h-full min-h-[320px]">
-      {/* Mini Sidebar */}
-      <div className="hidden md:flex w-[50px] flex-col items-center gap-2 py-3 bg-gray-50 border-r border-border-light shrink-0">
-        {/* Logo circle */}
-        <div className="w-6 h-6 rounded-full bg-saffron/90 flex items-center justify-center mb-2">
-          <span className="text-[8px] font-bold text-white">T</span>
-        </div>
-        {/* Icon dots */}
-        {SIDEBAR_ICONS.map((Icon, i) => (
-          <div
-            key={i}
-            className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${
-              i === 0
-                ? 'bg-saffron/20 border border-saffron/30'
-                : 'hover:bg-gray-100'
-            }`}
-          >
-            <Icon className={`w-3.5 h-3.5 ${i === 0 ? 'text-saffron' : 'text-text-secondary/60'}`} />
-          </div>
-        ))}
-      </div>
+      <MiniSidebar activeIndex={0} />
 
       {/* Main Content */}
       <div className="flex-1 p-3 md:p-4 overflow-hidden">
@@ -185,70 +166,124 @@ function DashboardOverviewPanel() {
   );
 }
 
+function MiniSidebar({ activeIndex }: { activeIndex: number }) {
+  return (
+    <div className="hidden md:flex w-[50px] flex-col items-center gap-2 py-3 bg-gray-50 border-r border-border-light shrink-0">
+      {/* Logo circle */}
+      <div className="w-6 h-6 rounded-full bg-saffron/90 flex items-center justify-center mb-2">
+        <span className="text-[8px] font-bold text-white">T</span>
+      </div>
+      {/* Icon dots */}
+      {SIDEBAR_ICONS.map((Icon, i) => (
+        <div
+          key={i}
+          className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${
+            i === activeIndex
+              ? 'bg-saffron/20 border border-saffron/30'
+              : 'hover:bg-gray-100'
+          }`}
+        >
+          <Icon className={`w-3.5 h-3.5 ${i === activeIndex ? 'text-saffron' : 'text-text-secondary/60'}`} />
+        </div>
+      ))}
+    </div>
+  );
+}
+
 function HSCodePanel() {
   return (
-    <div className="p-4 md:p-6 min-h-[320px]">
-      {/* Search Input */}
-      <div className="mb-4">
-        <p className="text-[9px] text-text-secondary mb-1.5 uppercase tracking-wider">
-          Describe your product
-        </p>
-        <div className="flex items-center gap-2 rounded-lg bg-gray-50 border border-border-light px-3 py-2">
-          <Search className="w-3.5 h-3.5 text-text-secondary/50 shrink-0" />
-          <span className="text-[11px] text-text-primary/80">
-            Basmati rice, long grain, for export
-          </span>
+    <div className="flex h-full min-h-[320px]">
+      <MiniSidebar activeIndex={1} />
+      <div className="flex-1 p-3 md:p-4 overflow-hidden">
+        {/* Page Header */}
+        <div className="mb-3">
+          <p data-en="HS Code Classifier" data-hi="एचएस कोड वर्गीकरण" className="text-xs md:text-sm font-semibold text-text-primary">
+            🔍 HS Code Classifier
+          </p>
+          <p data-en="Classify products using AI-powered HS code lookup" data-hi="AI-संचालित एचएस कोड लुकअप से उत्पादों का वर्गीकरण करें" className="text-[9px] text-text-secondary">
+            Classify products using AI-powered HS code lookup
+          </p>
         </div>
-      </div>
 
-      {/* Result Card */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.3 }}
-        className="rounded-xl bg-gray-50 border border-border-light p-4 mb-3"
-      >
-        <div className="flex items-start justify-between mb-3">
-          <div>
-            <p className="text-[9px] text-text-secondary uppercase tracking-wider mb-0.5">
-              HS Code Classified
-            </p>
-            <p className="text-lg md:text-xl font-bold text-text-primary font-mono">
-              1006.30.20
-            </p>
-            <p className="text-[10px] text-text-secondary mt-0.5">
-              Semi-milled or wholly milled rice, Basmati
-            </p>
-          </div>
-          <div className="flex flex-col items-end gap-1">
-            <span className="badge badge-green text-[9px]">
-              <CheckCircle className="w-3 h-3" />
-              96% HIGH
+        {/* Search Card */}
+        <div className="rounded-lg bg-white border border-border-light p-3 mb-3 shadow-sm">
+          <p data-en="Product Description" data-hi="उत्पाद विवरण" className="text-[8px] text-text-secondary uppercase tracking-wider mb-1.5">
+            Product Description
+          </p>
+          <div className="flex items-center gap-2 rounded-lg bg-gray-50 border border-border-light px-3 py-2 mb-2">
+            <Search className="w-3.5 h-3.5 text-text-secondary/50 shrink-0" />
+            <span data-en="Basmati rice, long grain, for export" data-hi="बासमती चावल, लंबा अनाज, निर्यात के लिए" className="text-[11px] text-text-primary/80">
+              Basmati rice, long grain, for export
             </span>
           </div>
+          <button className="w-full rounded-lg bg-blue-brand text-white text-[10px] font-medium py-1.5 hover:bg-blue-brand/90 transition-colors">
+            <span data-en="Classify with AI" data-hi="AI से वर्गीकरण करें">Classify with AI</span>
+          </button>
         </div>
 
-        {/* Duty Info Grid */}
-        <div className="grid grid-cols-3 gap-2 pt-3 border-t border-border-light">
-          <div className="text-center">
-            <p className="text-[8px] text-text-secondary uppercase">BCD</p>
-            <p className="text-sm font-semibold text-green-light">0%</p>
+        {/* Result Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.3 }}
+          className="rounded-lg bg-white border border-border-light border-l-[3px] border-l-blue-brand p-3 mb-2 shadow-sm"
+        >
+          <div className="flex items-start justify-between mb-2">
+            <div>
+              <p data-en="HS Code" data-hi="एचएस कोड" className="text-[8px] text-text-secondary uppercase tracking-wider mb-0.5">
+                HS Code
+              </p>
+              <p className="text-base md:text-lg font-bold text-text-primary font-mono">
+                1006.30.20
+              </p>
+              <p data-en="Semi-milled or wholly milled rice, Basmati" data-hi="अर्ध-मिल्ड या पूर्ण मिल्ड चावल, बासमती" className="text-[9px] text-text-secondary mt-0.5">
+                Semi-milled or wholly milled rice, Basmati
+              </p>
+            </div>
+            <span className="text-[8px] px-2 py-0.5 rounded-full bg-green-light/10 text-green-light font-medium border border-green-light/20 flex items-center gap-1">
+              <CheckCircle className="w-2.5 h-2.5" />
+              <span data-en="Freely Importable" data-hi="स्वतंत्र रूप से आयात योग्य">96% HIGH</span>
+            </span>
           </div>
-          <div className="text-center">
-            <p className="text-[8px] text-text-secondary uppercase">IGST</p>
-            <p className="text-sm font-semibold text-saffron-light">5%</p>
-          </div>
-          <div className="text-center">
-            <p className="text-[8px] text-text-secondary uppercase">DGFT</p>
-            <p className="text-sm font-semibold text-blue-light">Free</p>
-          </div>
-        </div>
-      </motion.div>
 
-      {/* Additional Info */}
-      <div className="flex items-center gap-2 text-[9px] text-text-secondary/70">
-        <ShieldCheck className="w-3 h-3 text-green-light/60" />
-        <span>Verified against CBIC tariff schedule 2024-25</span>
+          {/* Duty Info Grid */}
+          <div className="grid grid-cols-3 gap-2 pt-2 border-t border-border-light">
+            <div className="rounded-lg bg-gray-50 border border-border-light p-1.5 text-center">
+              <p data-en="BCD" data-hi="बीसीडी" className="text-[7px] text-text-secondary uppercase tracking-wider">BCD</p>
+              <p className="text-sm font-bold text-text-primary">0%</p>
+            </div>
+            <div className="rounded-lg bg-gray-50 border border-border-light p-1.5 text-center">
+              <p data-en="IGST" data-hi="आईजीएसटी" className="text-[7px] text-text-secondary uppercase tracking-wider">IGST</p>
+              <p className="text-sm font-bold text-text-primary">5%</p>
+            </div>
+            <div className="rounded-lg bg-gray-50 border border-border-light p-1.5 text-center">
+              <p data-en="SWS" data-hi="एसडब्ल्यूएस" className="text-[7px] text-text-secondary uppercase tracking-wider">SWS</p>
+              <p className="text-sm font-bold text-text-primary">0%</p>
+            </div>
+          </div>
+
+          {/* Confidence */}
+          <div className="mt-2 flex items-center justify-between">
+            <span data-en="Confidence" data-hi="विश्वसनीयता" className="text-[8px] text-text-secondary">Confidence</span>
+            <span className="text-[8px] font-medium text-green-light">96%</span>
+          </div>
+          <div className="h-1.5 rounded-full bg-gray-100 overflow-hidden mt-1">
+            <motion.div
+              className="h-full rounded-full bg-gradient-to-r from-blue-brand to-green-light"
+              initial={{ width: 0 }}
+              animate={{ width: '96%' }}
+              transition={{ duration: 0.8, delay: 0.5 }}
+            />
+          </div>
+        </motion.div>
+
+        {/* Source */}
+        <div className="flex items-center gap-2 text-[8px] text-text-secondary/60">
+          <ShieldCheck className="w-3 h-3 text-green-light/60" />
+          <span data-en="Source: CBIC Tariff Schedule 2024 • Last updated: 31 Mar 2026" data-hi="स्रोत: सीबीआईसी टैरिफ अनुसूची 2024 • अंतिम अपडेट: 31 मार्च 2026">
+            Source: CBIC Tariff Schedule 2024 • Last updated: 31 Mar 2026
+          </span>
+        </div>
       </div>
     </div>
   );
@@ -256,184 +291,274 @@ function HSCodePanel() {
 
 function DutyCalculatorPanel() {
   const dutyBreakdown = [
-    { label: 'BCD', value: 20, color: 'bg-blue-brand' },
-    { label: 'SWS', value: 10, color: 'bg-saffron' },
-    { label: 'IGST', value: 18, color: 'bg-green-light' },
+    { label: 'BCD', value: 20, amount: '₹2,00,000', color: 'bg-blue-brand' },
+    { label: 'SWS', value: 10, amount: '₹20,000', color: 'bg-saffron' },
+    { label: 'IGST', value: 18, amount: '₹2,19,600', color: 'bg-green-light' },
   ];
 
   return (
-    <div className="p-4 md:p-6 min-h-[320px]">
-      {/* Input */}
-      <div className="mb-4">
-        <p className="text-[9px] text-text-secondary mb-1.5 uppercase tracking-wider">
-          Product &amp; Origin
-        </p>
-        <div className="flex items-center gap-2 rounded-lg bg-gray-50 border border-border-light px-3 py-2">
-          <Calculator className="w-3.5 h-3.5 text-text-secondary/50 shrink-0" />
-          <span className="text-[11px] text-text-primary/80">
-            HS 8517.12 - Mobile phones from China
-          </span>
+    <div className="flex h-full min-h-[320px]">
+      <MiniSidebar activeIndex={2} />
+      <div className="flex-1 p-3 md:p-4 overflow-hidden">
+        {/* Page Header */}
+        <div className="mb-3">
+          <p data-en="Customs Duty Calculator" data-hi="सीमा शुल्क कैलकुलेटर" className="text-xs md:text-sm font-semibold text-text-primary">
+            🧮 Customs Duty Calculator
+          </p>
+          <p data-en="Calculate total import duties and taxes" data-hi="कुल आयात शुल्क और करों की गणना करें" className="text-[9px] text-text-secondary">
+            Calculate total import duties and taxes
+          </p>
         </div>
-      </div>
 
-      {/* Result */}
-      <motion.div
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        transition={{ duration: 0.4, delay: 0.3 }}
-        className="rounded-xl bg-gray-50 border border-border-light p-4 mb-4"
-      >
-        {/* Duty rates */}
-        <div className="grid grid-cols-3 gap-3 mb-4">
-          {dutyBreakdown.map((item) => (
-            <div key={item.label} className="text-center">
-              <p className="text-[8px] text-text-secondary uppercase tracking-wider">{item.label}</p>
-              <p className="text-lg font-bold text-text-primary">{item.value}%</p>
+        {/* Input Card */}
+        <div className="rounded-lg bg-white border border-border-light p-3 mb-3 shadow-sm">
+          <div className="grid grid-cols-3 gap-2 mb-2">
+            <div>
+              <p data-en="HS Code" data-hi="एचएस कोड" className="text-[7px] text-text-secondary uppercase tracking-wider mb-1">HS Code</p>
+              <div className="rounded-md bg-gray-50 border border-border-light px-2 py-1.5">
+                <span className="text-[10px] text-text-primary font-mono">8517.12</span>
+              </div>
             </div>
-          ))}
-        </div>
-
-        {/* Total */}
-        <div className="flex items-center justify-between pt-3 border-t border-border-light mb-4">
-          <span className="text-[10px] text-text-secondary uppercase tracking-wider">
-            Total Effective Duty
-          </span>
-          <span className="text-xl font-bold text-saffron">~55.4%</span>
-        </div>
-
-        {/* Mini bar chart breakdown */}
-        <div>
-          <p className="text-[8px] text-text-secondary mb-2 uppercase tracking-wider">Breakdown</p>
-          <div className="flex rounded-full overflow-hidden h-3 bg-gray-50">
-            {dutyBreakdown.map((item) => (
-              <motion.div
-                key={item.label}
-                className={`${item.color} h-full`}
-                initial={{ width: 0 }}
-                animate={{ width: `${(item.value / 48) * 100}%` }}
-                transition={{ duration: 0.6, delay: 0.4 }}
-              />
-            ))}
+            <div>
+              <p data-en="Value (₹)" data-hi="मूल्य (₹)" className="text-[7px] text-text-secondary uppercase tracking-wider mb-1">Value (₹)</p>
+              <div className="rounded-md bg-gray-50 border border-border-light px-2 py-1.5">
+                <span className="text-[10px] text-text-primary">₹10,00,000</span>
+              </div>
+            </div>
+            <div>
+              <p data-en="Origin" data-hi="मूल देश" className="text-[7px] text-text-secondary uppercase tracking-wider mb-1">Origin</p>
+              <div className="rounded-md bg-gray-50 border border-border-light px-2 py-1.5">
+                <span className="text-[10px] text-text-primary">China</span>
+              </div>
+            </div>
           </div>
-          <div className="flex gap-3 mt-2">
+          <button className="w-full rounded-lg bg-blue-brand text-white text-[10px] font-medium py-1.5 hover:bg-blue-brand/90 transition-colors">
+            <span data-en="Calculate Duty" data-hi="शुल्क की गणना करें">Calculate Duty</span>
+          </button>
+        </div>
+
+        {/* Result Card */}
+        <motion.div
+          initial={{ opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.4, delay: 0.3 }}
+          className="rounded-lg bg-white border border-border-light border-l-[3px] border-l-saffron p-3 mb-2 shadow-sm"
+        >
+          <p data-en="Duty Breakdown" data-hi="शुल्क विवरण" className="text-[8px] text-text-secondary uppercase tracking-wider mb-2">
+            Duty Breakdown
+          </p>
+
+          {/* Duty stat grid */}
+          <div className="grid grid-cols-3 gap-2 mb-3">
             {dutyBreakdown.map((item) => (
-              <div key={item.label} className="flex items-center gap-1">
-                <div className={`w-2 h-2 rounded-full ${item.color}`} />
-                <span className="text-[8px] text-text-secondary">
-                  {item.label} {item.value}%
-                </span>
+              <div key={item.label} className="rounded-lg bg-gray-50 border border-border-light p-1.5 text-center">
+                <p className="text-[7px] text-text-secondary uppercase tracking-wider">{item.label}</p>
+                <p className="text-sm font-bold text-text-primary">{item.value}%</p>
+                <p className="text-[7px] text-text-secondary">{item.amount}</p>
               </div>
             ))}
           </div>
+
+          {/* Total */}
+          <div className="flex items-center justify-between pt-2 border-t border-border-light">
+            <span data-en="Total Landed Cost" data-hi="कुल लागत" className="text-[9px] text-text-secondary uppercase tracking-wider">
+              Total Landed Cost
+            </span>
+            <span className="text-base font-bold text-text-primary">₹14,39,600</span>
+          </div>
+          <p data-en="Inclusive of all duties and taxes" data-hi="सभी शुल्क और कर सहित" className="text-[7px] text-text-secondary mt-0.5">
+            Inclusive of all duties and taxes
+          </p>
+
+          {/* Breakdown bar */}
+          <div className="mt-2">
+            <div className="flex rounded-full overflow-hidden h-2 bg-gray-100">
+              {dutyBreakdown.map((item) => (
+                <motion.div
+                  key={item.label}
+                  className={`${item.color} h-full`}
+                  initial={{ width: 0 }}
+                  animate={{ width: `${(item.value / 48) * 100}%` }}
+                  transition={{ duration: 0.6, delay: 0.4 }}
+                />
+              ))}
+            </div>
+            <div className="flex gap-3 mt-1">
+              {dutyBreakdown.map((item) => (
+                <div key={item.label} className="flex items-center gap-1">
+                  <div className={`w-1.5 h-1.5 rounded-full ${item.color}`} />
+                  <span className="text-[7px] text-text-secondary">
+                    {item.label} {item.value}%
+                  </span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </motion.div>
+
+        {/* Source */}
+        <div className="flex items-center gap-2 text-[8px] text-text-secondary/60">
+          <ShieldCheck className="w-3 h-3 text-green-light/60" />
+          <span data-en="Source: CBIC Tariff Schedule 2024 • Last updated: 31 Mar 2026" data-hi="स्रोत: सीबीआईसी टैरिफ अनुसूची 2024 • अंतिम अपडेट: 31 मार्च 2026">
+            Source: CBIC Tariff Schedule 2024 • Last updated: 31 Mar 2026
+          </span>
         </div>
-      </motion.div>
+      </div>
     </div>
   );
 }
 
 function TradeGuideChatPanel() {
   return (
-    <div className="flex flex-col p-4 md:p-6 min-h-[320px]">
-      {/* Chat header */}
-      <div className="flex items-center gap-2 mb-4 pb-2 border-b border-border-light">
-        <div className="w-6 h-6 rounded-full bg-saffron/20 flex items-center justify-center">
-          <MessageSquare className="w-3 h-3 text-saffron" />
-        </div>
-        <div>
-          <p className="text-[10px] font-medium text-text-primary">TradeGuide AI</p>
-          <p className="text-[8px] text-green-light flex items-center gap-1">
-            <span className="w-1.5 h-1.5 rounded-full bg-green-light inline-block" />
-            Online
+    <div className="flex h-full min-h-[320px]">
+      <MiniSidebar activeIndex={3} />
+      <div className="flex-1 flex flex-col p-3 md:p-4 overflow-hidden">
+        {/* Page Header */}
+        <div className="mb-2">
+          <p data-en="TradeGuide AI" data-hi="ट्रेडगाइड AI" className="text-xs md:text-sm font-semibold text-text-primary">
+            💬 TradeGuide AI
+          </p>
+          <p data-en="Your AI-powered trade compliance assistant" data-hi="आपका AI-संचालित व्यापार अनुपालन सहायक" className="text-[9px] text-text-secondary">
+            Your AI-powered trade compliance assistant
           </p>
         </div>
-      </div>
 
-      {/* Chat messages */}
-      <div className="flex-1 space-y-3">
-        {/* User message */}
-        <motion.div
-          initial={{ opacity: 0, x: 20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.4, delay: 0.2 }}
-          className="flex justify-end"
-        >
-          <div className="max-w-[75%] rounded-2xl rounded-br-sm bg-blue-brand/30 border border-blue-brand/20 px-3 py-2">
-            <p className="text-[10px] md:text-[11px] text-text-primary">
-              Mujhe spices export karne hain Dubai ko
-            </p>
+        {/* Chat Card */}
+        <div className="flex-1 flex flex-col rounded-lg bg-white border border-border-light shadow-sm overflow-hidden">
+          {/* Chat header */}
+          <div className="flex items-center gap-2 px-3 py-2 border-b border-border-light bg-gray-50">
+            <div className="w-5 h-5 rounded-full bg-saffron/20 flex items-center justify-center">
+              <MessageSquare className="w-2.5 h-2.5 text-saffron" />
+            </div>
+            <div>
+              <p data-en="TradeGuide" data-hi="ट्रेडगाइड" className="text-[9px] font-medium text-text-primary">🤖 TradeGuide</p>
+              <p className="text-[7px] text-green-light flex items-center gap-1">
+                <span className="w-1 h-1 rounded-full bg-green-light inline-block" />
+                <span data-en="Online" data-hi="ऑनलाइन">Online</span>
+              </p>
+            </div>
           </div>
-        </motion.div>
 
-        {/* AI response */}
-        <motion.div
-          initial={{ opacity: 0, x: -20 }}
-          animate={{ opacity: 1, x: 0 }}
-          transition={{ duration: 0.4, delay: 0.6 }}
-          className="flex justify-start"
-        >
-          <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-gray-50 border border-border-light px-3 py-2.5">
-            <p className="text-[10px] md:text-[11px] text-text-primary/90 leading-relaxed">
-              <span className="text-saffron font-medium">Spice Export to Dubai</span>
-              <br />
-              <span className="text-text-secondary text-[9px]">
-                Dubai ko spices export ke liye yeh steps follow karein:
-              </span>
-            </p>
-            <ul className="mt-1.5 space-y-1">
-              <li className="text-[9px] md:text-[10px] text-text-secondary flex items-start gap-1.5">
-                <span className="text-saffron mt-0.5">1.</span>
-                <span>FSSAI license &amp; SPICES Board registration karein</span>
-              </li>
-              <li className="text-[9px] md:text-[10px] text-text-secondary flex items-start gap-1.5">
-                <span className="text-saffron mt-0.5">2.</span>
-                <span>HS Code: 0904-0910 (spices category)</span>
-              </li>
-              <li className="text-[9px] md:text-[10px] text-text-secondary flex items-start gap-1.5">
-                <span className="text-saffron mt-0.5">3.</span>
-                <span>Phytosanitary certificate Plant Quarantine se lein</span>
-              </li>
-              <li className="text-[9px] md:text-[10px] text-text-secondary flex items-start gap-1.5">
-                <span className="text-saffron mt-0.5">4.</span>
-                <span>Dubai Municipality food safety standards follow karein</span>
-              </li>
-            </ul>
+          {/* Chat messages */}
+          <div className="flex-1 p-2.5 space-y-2.5 bg-gray-50/30">
+            {/* AI welcome */}
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.4, delay: 0.1 }}
+              className="flex justify-start"
+            >
+              <div className="max-w-[80%] rounded-2xl rounded-bl-sm bg-gray-50 border border-border-light px-3 py-2">
+                <p data-en="Namaste! I'm TradeGuide AI. Ask me about HS codes, duties, or trade regulations." data-hi="नमस्ते! मैं ट्रेडगाइड AI हूँ। मुझसे एचएस कोड, शुल्क, या व्यापार नियमों के बारे में पूछें।" className="text-[9px] text-text-secondary leading-relaxed">
+                  Namaste! I&apos;m TradeGuide AI. Ask me about HS codes, duties, or trade regulations.
+                </p>
+              </div>
+            </motion.div>
+
+            {/* User message */}
+            <motion.div
+              initial={{ opacity: 0, x: 20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.4, delay: 0.3 }}
+              className="flex justify-end"
+            >
+              <div className="max-w-[70%] rounded-2xl rounded-br-sm bg-blue-brand px-3 py-2">
+                <p data-en="I want to export spices to Dubai" data-hi="मुझे दुबई को मसाले निर्यात करने हैं" className="text-[9px] text-white">
+                  Mujhe spices export karne hain Dubai ko
+                </p>
+              </div>
+            </motion.div>
+
+            {/* AI response */}
+            <motion.div
+              initial={{ opacity: 0, x: -20 }}
+              animate={{ opacity: 1, x: 0 }}
+              transition={{ duration: 0.4, delay: 0.6 }}
+              className="flex justify-start"
+            >
+              <div className="max-w-[85%] rounded-2xl rounded-bl-sm bg-gray-50 border border-border-light px-3 py-2">
+                <p className="text-[9px] text-text-primary/90 leading-relaxed">
+                  <span className="text-saffron font-medium" data-en="Spice Export to Dubai" data-hi="दुबई को मसाला निर्यात">Spice Export to Dubai</span>
+                </p>
+                <ul className="mt-1 space-y-0.5">
+                  <li data-en="1. Get FSSAI license & SPICES Board registration" data-hi="1. FSSAI लाइसेंस और मसाला बोर्ड पंजीकरण प्राप्त करें" className="text-[8px] text-text-secondary flex items-start gap-1">
+                    <span className="text-saffron">1.</span>
+                    <span>FSSAI license &amp; SPICES Board registration</span>
+                  </li>
+                  <li data-en="2. HS Code: 0904-0910 (spices)" data-hi="2. एचएस कोड: 0904-0910 (मसाले)" className="text-[8px] text-text-secondary flex items-start gap-1">
+                    <span className="text-saffron">2.</span>
+                    <span>HS Code: 0904-0910 (spices category)</span>
+                  </li>
+                  <li data-en="3. Get Phytosanitary certificate" data-hi="3. फाइटोसैनिटरी प्रमाणपत्र प्राप्त करें" className="text-[8px] text-text-secondary flex items-start gap-1">
+                    <span className="text-saffron">3.</span>
+                    <span>Phytosanitary certificate from Plant Quarantine</span>
+                  </li>
+                  <li data-en="4. Follow Dubai Municipality food safety standards" data-hi="4. दुबई नगरपालिका खाद्य सुरक्षा मानकों का पालन करें" className="text-[8px] text-text-secondary flex items-start gap-1">
+                    <span className="text-saffron">4.</span>
+                    <span>Dubai Municipality food safety standards</span>
+                  </li>
+                </ul>
+              </div>
+            </motion.div>
+
+            {/* Typing indicator */}
+            <motion.div
+              initial={{ opacity: 0 }}
+              animate={{ opacity: 1 }}
+              transition={{ duration: 0.3, delay: 1.2 }}
+              className="flex justify-start"
+            >
+              <div className="rounded-2xl rounded-bl-sm bg-gray-50 border border-border-light px-3 py-2">
+                <div className="flex items-center gap-1">
+                  {[0, 1, 2].map((i) => (
+                    <motion.div
+                      key={i}
+                      className="w-1.5 h-1.5 rounded-full bg-gray-text/50"
+                      animate={{ y: [0, -3, 0], opacity: [0.4, 1, 0.4] }}
+                      transition={{
+                        duration: 0.8,
+                        repeat: Infinity,
+                        delay: i * 0.15,
+                        ease: 'easeInOut',
+                      }}
+                    />
+                  ))}
+                </div>
+              </div>
+            </motion.div>
           </div>
-        </motion.div>
 
-        {/* Typing indicator */}
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          transition={{ duration: 0.3, delay: 1.2 }}
-          className="flex justify-start"
-        >
-          <div className="rounded-2xl rounded-bl-sm bg-gray-50 border border-border-light px-4 py-2.5">
-            <div className="flex items-center gap-1">
-              {[0, 1, 2].map((i) => (
-                <motion.div
-                  key={i}
-                  className="w-1.5 h-1.5 rounded-full bg-gray-text/50"
-                  animate={{ y: [0, -4, 0], opacity: [0.4, 1, 0.4] }}
-                  transition={{
-                    duration: 0.8,
-                    repeat: Infinity,
-                    delay: i * 0.15,
-                    ease: 'easeInOut',
-                  }}
-                />
+          {/* Suggested questions */}
+          <div className="px-2.5 py-1.5 border-t border-border-light bg-white">
+            <div className="flex gap-1.5 overflow-x-auto scrollbar-none">
+              {[
+                { en: 'What is the duty on electronics?', hi: 'इलेक्ट्रॉनिक्स पर शुल्क क्या है?' },
+                { en: 'How to get IEC code?', hi: 'IEC कोड कैसे प्राप्त करें?' },
+                { en: 'Basmati rice export rules', hi: 'बासमती चावल निर्यात नियम' },
+              ].map((q) => (
+                <span
+                  key={q.en}
+                  data-en={q.en}
+                  data-hi={q.hi}
+                  className="text-[7px] px-2 py-1 rounded-full border border-border-light bg-white text-text-secondary whitespace-nowrap hover:border-blue-brand/30 hover:text-blue-brand transition-colors"
+                >
+                  {q.en}
+                </span>
               ))}
             </div>
           </div>
-        </motion.div>
-      </div>
 
-      {/* Input bar */}
-      <div className="mt-3 flex items-center gap-2 rounded-xl bg-gray-50 border border-border-light px-3 py-2">
-        <span className="text-[10px] text-text-secondary/40 flex-1">
-          Ask anything about Indian trade...
-        </span>
-        <div className="w-6 h-6 rounded-lg bg-saffron/20 flex items-center justify-center">
-          <ArrowRight className="w-3 h-3 text-saffron" />
+          {/* Input bar */}
+          <div className="flex items-center gap-2 px-2.5 py-2 border-t border-border-light bg-white">
+            <div className="flex-1 rounded-lg bg-gray-50 border border-border-light px-2.5 py-1.5">
+              <span data-en="Ask about HS codes, duties, trade regulations..." data-hi="एचएस कोड, शुल्क, व्यापार नियमों के बारे में पूछें..." className="text-[8px] text-text-secondary/40">
+                Ask about HS codes, duties, trade regulations...
+              </span>
+            </div>
+            <div className="w-6 h-6 rounded-lg bg-blue-brand flex items-center justify-center">
+              <ArrowRight className="w-3 h-3 text-white" />
+            </div>
+          </div>
         </div>
       </div>
     </div>
