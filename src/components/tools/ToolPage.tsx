@@ -18,6 +18,32 @@ interface ToolField {
   required?: boolean;
   options?: { value: string; label: string }[];
   isCurrencyField?: boolean;
+  // Optional bilingual metadata — picked up by future i18n tooling.
+  labelHi?: string;
+  placeholderHi?: string;
+}
+
+// Optional config to render an Import/Export toggle at the top of the tool.
+// Each direction brings its own title/description/fields/examples/button label.
+// Currently used by the Landed/Export Cost Calculator; opt-in for any tool.
+interface DirectionVariant {
+  title: string;
+  titleHi?: string;
+  description: string;
+  descriptionHi?: string;
+  fields: ToolField[];
+  examples?: string[];
+  buttonLabel: string;
+  buttonLabelHi?: string;
+}
+interface DirectionModeConfig {
+  defaultDirection: 'import' | 'export';
+  importLabel: string;      // toggle pill text
+  importLabelHi?: string;
+  exportLabel: string;
+  exportLabelHi?: string;
+  import: DirectionVariant;
+  export: DirectionVariant;
 }
 
 interface ToolPageProps {
@@ -28,6 +54,7 @@ interface ToolPageProps {
   fields: ToolField[];
   examples?: string[];
   resultFooter?: (result: { result: string; formData: Record<string, string> }) => React.ReactNode;
+  directionMode?: DirectionModeConfig;
 }
 
 interface ErrorInfo {
@@ -197,13 +224,29 @@ const markdownComponents = {
   hr: () => <hr className="border-border-light my-4" />,
 };
 
-export default function ToolPage({ toolId, title, description, icon, fields, examples, resultFooter }: ToolPageProps) {
+export default function ToolPage({ toolId, title, description, icon, fields, examples, resultFooter, directionMode }: ToolPageProps) {
   const { currencyInfo, currency, rates } = useCurrency();
   const [formData, setFormData] = useState<Record<string, string>>({});
   const [results, setResults] = useState<ResultEntry[]>([]);
   const [loading, setLoading] = useState(false);
   const [errorInfo, setErrorInfo] = useState<ErrorInfo | null>(null);
   const [inputCollapsed, setInputCollapsed] = useState(false);
+  const [direction, setDirection] = useState<'import' | 'export'>(
+    directionMode?.defaultDirection || 'import'
+  );
+
+  // When a directionMode is configured, swap the page's title/description/fields/examples
+  // based on the active direction. When no directionMode is present, fall back to the
+  // static props — preserving the exact existing behavior for every other tool.
+  const activeVariant = directionMode ? directionMode[direction] : null;
+  const effectiveTitle = activeVariant?.title ?? title;
+  const effectiveTitleHi = activeVariant?.titleHi;
+  const effectiveDescription = activeVariant?.description ?? description;
+  const effectiveDescriptionHi = activeVariant?.descriptionHi;
+  const effectiveFields = activeVariant?.fields ?? fields;
+  const effectiveExamples = activeVariant?.examples ?? examples;
+  const effectiveButtonLabel = activeVariant?.buttonLabel ?? 'Analyse with AI';
+  const effectiveButtonLabelHi = activeVariant?.buttonLabelHi;
 
   // Follow-up chat state
   const [followUpText, setFollowUpText] = useState('');
@@ -230,7 +273,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
     return Object.entries(formData)
       .filter(([, v]) => v)
       .map(([k, v]) => {
-        const field = fields.find(f => f.name === k);
+        const field = effectiveFields.find(f => f.name === k);
         if (field?.isCurrencyField) {
           return `${field.label}: ${currencyInfo.symbol}${v} ${currency}`;
         }
@@ -249,11 +292,20 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
 
     try {
       const queryStr = buildQueryString();
+      // Prepend a direction hint to the query so the AI keeps context in follow-ups,
+      // and pass structured tradeDirection so the backend can swap to the export prompt.
+      const directionHint = directionMode
+        ? `Trade direction: ${direction === 'export' ? 'EXPORT from India' : 'IMPORT into India'}\n`
+        : '';
+      const fullQuery = directionHint + queryStr;
 
       const res = await fetch(`/api/tools/${toolId}`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query: queryStr }),
+        body: JSON.stringify({
+          query: fullQuery,
+          ...(directionMode ? { tradeDirection: direction } : {}),
+        }),
       });
 
       const data = await res.json();
@@ -313,6 +365,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
         body: JSON.stringify({
           query: followUpQuery,
           messages: cleanMessages,
+          ...(directionMode ? { tradeDirection: direction } : {}),
         }),
       });
 
@@ -365,10 +418,23 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
   };
 
   const handleExample = (example: string) => {
-    const firstTextField = fields.find(f => f.type === 'text' || f.type === 'textarea');
+    const firstTextField = effectiveFields.find(f => f.type === 'text' || f.type === 'textarea');
     if (firstTextField) {
       setFormData({ ...formData, [firstTextField.name]: example });
     }
+  };
+
+  // Switch direction: clear any entered data + prior results so the export card
+  // starts from a clean slate. Matches the spec requirement to "clear previous
+  // results when direction changes".
+  const handleDirectionChange = (next: 'import' | 'export') => {
+    if (next === direction) return;
+    setDirection(next);
+    setFormData({});
+    setResults([]);
+    setConversation([]);
+    setErrorInfo(null);
+    setInputCollapsed(false);
   };
 
   const handleNewAnalysis = () => {
@@ -619,10 +685,66 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
           {icon}
         </div>
         <div>
-          <h1 className="text-xl font-bold text-gray-900" style={{ fontFamily: 'var(--font-heading)' }}>{title}</h1>
-          <p className="text-gray-500 text-sm mt-0.5">{description}</p>
+          <h1
+            className="text-xl font-bold text-gray-900"
+            style={{ fontFamily: 'var(--font-heading)' }}
+            data-en={effectiveTitle}
+            {...(effectiveTitleHi ? { 'data-hi': effectiveTitleHi } : {})}
+          >
+            {effectiveTitle}
+          </h1>
+          <p
+            className="text-gray-500 text-sm mt-0.5"
+            data-en={effectiveDescription}
+            {...(effectiveDescriptionHi ? { 'data-hi': effectiveDescriptionHi } : {})}
+          >
+            {effectiveDescription}
+          </p>
         </div>
       </motion.div>
+
+      {/* Import / Export direction toggle — only rendered when directionMode prop is set */}
+      {directionMode && (
+        <motion.div
+          id="tradeDirectionToggle"
+          initial={{ opacity: 0, y: -4 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ delay: 0.04 }}
+          className="flex gap-2 mb-4"
+          role="tablist"
+          aria-label="Trade direction"
+        >
+          {(['import', 'export'] as const).map((dir) => {
+            const isActive = direction === dir;
+            const label = dir === 'import' ? directionMode.importLabel : directionMode.exportLabel;
+            const labelHi = dir === 'import' ? directionMode.importLabelHi : directionMode.exportLabelHi;
+            return (
+              <button
+                key={dir}
+                id={dir === 'import' ? 'btnImport' : 'btnExport'}
+                type="button"
+                role="tab"
+                aria-selected={isActive}
+                onClick={() => handleDirectionChange(dir)}
+                data-en={label}
+                {...(labelHi ? { 'data-hi': labelHi } : {})}
+                className={
+                  isActive
+                    ? 'flex items-center gap-2 px-5 py-2 rounded-lg font-semibold text-sm text-white transition-all'
+                    : 'flex items-center gap-2 px-5 py-2 rounded-lg font-semibold text-sm text-gray-600 bg-white border border-gray-200 hover:border-teal/40 hover:text-teal transition-all'
+                }
+                style={
+                  isActive
+                    ? { background: 'linear-gradient(135deg,#1ABC9C,#16A085)', boxShadow: '0 4px 14px rgba(26,188,156,0.25)' }
+                    : undefined
+                }
+              >
+                {label}
+              </button>
+            );
+          })}
+        </motion.div>
+      )}
 
       <div className="space-y-5">
         {/* Input Panel */}
@@ -657,12 +779,17 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
               >
                 <form onSubmit={handleSubmit} className="space-y-4">
                   <div className="grid md:grid-cols-2 gap-4">
-                    {fields.map((field, i) => (
+                    {effectiveFields.map((field) => (
                       <div
                         key={field.name}
                         className={field.type === 'textarea' ? 'md:col-span-2' : ''}
+                        data-direction={directionMode ? direction : undefined}
                       >
-                        <label className="text-gray-700 text-sm font-medium block mb-1.5">{field.label}</label>
+                        <label
+                          className="text-gray-700 text-sm font-medium block mb-1.5"
+                          data-en={field.label}
+                          {...(field.labelHi ? { 'data-hi': field.labelHi } : {})}
+                        >{field.label}</label>
                         {field.type === 'textarea' ? (
                           <textarea
                             name={field.name}
@@ -671,6 +798,8 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                             className="w-full bg-white border border-gray-200 rounded-lg px-4 py-3 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal/20 min-h-[80px] resize-y transition-all text-sm"
                             placeholder={field.placeholder}
                             required={field.required}
+                            data-en-placeholder={field.placeholder}
+                            {...(field.placeholderHi ? { 'data-hi-placeholder': field.placeholderHi } : {})}
                           />
                         ) : field.type === 'select' ? (
                           <select
@@ -712,6 +841,8 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                             className="w-full bg-white border border-gray-200 rounded-lg px-4 py-3 text-gray-900 placeholder:text-gray-400 focus:outline-none focus:border-teal focus:ring-1 focus:ring-teal/20 transition-all text-sm"
                             placeholder={field.placeholder}
                             required={field.required}
+                            data-en-placeholder={field.placeholder}
+                            {...(field.placeholderHi ? { 'data-hi-placeholder': field.placeholderHi } : {})}
                           />
                         )}
                       </div>
@@ -726,18 +857,20 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                       whileTap={!loading ? { scale: 0.98 } : {}}
                       className="flex items-center justify-center gap-2 px-6 py-2.5 rounded-lg font-semibold text-sm text-white transition-all disabled:opacity-50 disabled:cursor-not-allowed"
                       style={{ background: 'linear-gradient(135deg,#1ABC9C,#16A085)', boxShadow: '0 4px 14px rgba(26,188,156,0.3)' }}
+                      data-en={effectiveButtonLabel}
+                      {...(effectiveButtonLabelHi ? { 'data-hi': effectiveButtonLabelHi } : {})}
                     >
                       {loading ? (
                         <><RefreshCw size={16} className="animate-spin" /> Analysing…</>
                       ) : (
-                        <><Send size={16} /> Analyse with AI</>
+                        <><Send size={16} /> {effectiveButtonLabel}</>
                       )}
                     </motion.button>
 
-                    {examples && examples.length > 0 && (
+                    {effectiveExamples && effectiveExamples.length > 0 && (
                       <div className="flex flex-wrap gap-2 flex-1">
                         <span className="text-gray-400 text-xs self-center">Try:</span>
-                        {examples.map((ex) => (
+                        {effectiveExamples.map((ex) => (
                           <button
                             key={ex}
                             type="button"
@@ -856,7 +989,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
               >
                 {icon}
               </motion.div>
-              <p className="text-text-secondary text-sm">Enter your query and click &quot;Analyse with AI&quot;</p>
+              <p className="text-text-secondary text-sm">Enter your query and click &quot;{effectiveButtonLabel}&quot;</p>
               <p className="text-gray-400 text-xs mt-1">Results will appear here</p>
             </motion.div>
           )}

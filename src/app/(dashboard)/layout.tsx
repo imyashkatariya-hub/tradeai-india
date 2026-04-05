@@ -22,7 +22,7 @@ const freeToolLinks = [
   { href: '/tools/hs-code', image: '/icons/3d/hs-code.png', label: 'HS Code Classifier', toolId: 'hs-code' },
   { href: '/tools/duty-calculator', image: '/icons/3d/duty-calc.png', label: 'Duty Calculator', toolId: 'duty-calculator' },
   { href: '/tools/document-checker', image: '/icons/3d/doc-checker.png', label: 'Document Checker', toolId: 'document-checker' },
-  { href: '/tools/landed-cost', image: '/icons/3d/landed-cost.png', label: 'Landed Cost', toolId: 'landed-cost' },
+  { href: '/tools/landed-cost', image: '/icons/3d/landed-cost.png', label: 'Landed / Export Cost', toolId: 'landed-cost' },
   { href: '/tools/sanctions-checker', image: '/icons/3d/sanctions.png', label: 'Sanctions Checker', toolId: 'sanctions-checker' },
   { href: '/tools/freight-predictor', image: '/icons/3d/freight.png', label: 'Freight Predictor', toolId: 'freight-predictor' },
   { href: '/tools/packaging-compliance', image: '/icons/3d/packaging.png', label: 'Packaging Compliance', toolId: 'packaging-compliance' },

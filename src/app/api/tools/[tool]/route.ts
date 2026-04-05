@@ -108,9 +108,20 @@ export async function POST(req: Request, { params }: { params: Promise<{ tool: s
       }
     }
 
+    // Peek body early so we can pick a direction-aware prompt where applicable.
+    const body = await req.json();
+
     let systemPrompt = getToolPrompt(tool);
     if (!systemPrompt) {
       return NextResponse.json({ error: 'Tool not found', errorCode: 'TOOL_NOT_FOUND' }, { status: 404 });
+    }
+
+    // Landed Cost tool supports an Import/Export toggle. When the client signals
+    // tradeDirection === 'export', swap to the dedicated export-cost prompt.
+    // Access control stays keyed to 'landed-cost' — the prompt swap is internal.
+    if (tool === 'landed-cost' && body.tradeDirection === 'export') {
+      const exportPrompt = getToolPrompt('landed-cost-export');
+      if (exportPrompt) systemPrompt = exportPrompt;
     }
 
     // Inject live exchange rates for calculation-sensitive tools
@@ -127,7 +138,6 @@ export async function POST(req: Request, { params }: { params: Promise<{ tool: s
       }
     }
 
-    const body = await req.json();
     const userQuery = body.query || JSON.stringify(body);
     const conversationHistory: { role: 'user' | 'assistant'; content: string }[] = body.messages || [];
 
@@ -197,11 +207,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ tool: s
       try { logQuery(userId, tool, userQuery, result); } catch (e) { console.warn('[Tools] logQuery failed:', e); }
     }
 
+    const isExportDirection = tool === 'landed-cost' && body.tradeDirection === 'export';
+
     return NextResponse.json({
       success: true,
       result,
       confidence: estimateConfidence(tool),
-      source: getDataSource(tool),
+      source: isExportDirection
+        ? 'DGFT RoDTEP, CBIC Drawback AIR, India FTAs, Live Rates'
+        : getDataSource(tool),
       timestamp: new Date().toISOString(),
       disclaimer: isDemo
         ? '⚡ DEMO MODE — Showing sample data. AI service is currently unavailable. Results are illustrative examples, not real-time analysis. Verify with a licensed CHA.'
