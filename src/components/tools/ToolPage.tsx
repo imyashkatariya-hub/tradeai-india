@@ -6,6 +6,7 @@ import { Send, AlertTriangle, CheckCircle, Clock, Database, RefreshCw, Copy, Dow
 import toast from 'react-hot-toast';
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import rehypeRaw from 'rehype-raw';
 import { useCurrency } from '@/components/CurrencyProvider';
 import ToolAccessGate from '@/components/ToolAccessGate';
 import { TOOL_NAMES } from '@/lib/access-control';
@@ -1140,7 +1141,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
                   {/* Result content */}
                   <div className="bg-gray-50 rounded-xl p-4 border border-border-light">
                     <div className="prose-chat text-text-primary text-sm leading-relaxed space-y-3">
-                      <ReactMarkdown remarkPlugins={[remarkGfm]} components={markdownComponents}>
+                      <ReactMarkdown remarkPlugins={[remarkGfm]} rehypePlugins={[rehypeRaw]} components={markdownComponents}>
                         {entry.data.result}
                       </ReactMarkdown>
                     </div>
