@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
+import { getAvailableYears } from '@/app/api/comtrade/available-years/route';
 
 // DB imports — wrapped because DB might be unavailable
 let incrementQueryCount: ((userId: string) => void) | null = null;
@@ -189,7 +190,8 @@ async function handleOpportunityScan(
   apiKey: string,
   tier: string
 ) {
-  const year = params.get('year') || '2023';
+  const { latestYear } = await getAvailableYears(apiKey);
+  const year = params.get('year') || String(latestYear);
   const rawHsCode = params.get('hsCode');
   const reporterCode = params.get('reporterCode') || '699'; // India
   const analysisType = params.get('analysisType') || 'export';
@@ -327,11 +329,19 @@ async function handleGrowthTrends(params: URLSearchParams, apiKey: string) {
   }
 
   const hsCode = cleanHsCode(rawHs);
-  const cacheKey = `growth:${hsCode}:${countryCode}`;
+  const { latestYear } = await getAvailableYears(apiKey);
+  const cacheKey = `growth:${hsCode}:${countryCode}:${latestYear}`;
   const cached = getCached(cacheKey);
   if (cached) return cached;
 
-  const years = [2019, 2020, 2021, 2022, 2023];
+  // Most recent 5 available years (dynamic)
+  const years = [
+    latestYear - 4,
+    latestYear - 3,
+    latestYear - 2,
+    latestYear - 1,
+    latestYear,
+  ];
   const trends: Array<{ year: number; value: number }> = [];
 
   for (const year of years) {
@@ -367,7 +377,8 @@ async function handleMarketDeepDive(
 ) {
   const rawHs = params.get('hsCode');
   const countryCode = params.get('countryCode');
-  const year = params.get('year') || '2023';
+  const { latestYear } = await getAvailableYears(apiKey);
+  const year = params.get('year') || String(latestYear);
 
   if (!rawHs || !countryCode) {
     throw new Error('Missing required parameters: hsCode, countryCode');

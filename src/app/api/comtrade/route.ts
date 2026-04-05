@@ -1,6 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
+import { getAvailableYears } from './available-years/route';
 
 const BASE = 'https://comtradeapi.un.org/data/v1/get/C/A/HS';
 
@@ -51,10 +52,14 @@ export async function GET(req: NextRequest) {
   const { searchParams } = req.nextUrl;
   const type = searchParams.get('type');
 
+  // Resolve the latest available Comtrade year (cached 24h, fallback-safe).
+  const availability = await getAvailableYears(apiKey);
+  const latestYear = String(availability.latestYear);
+
   try {
     // ── TOOL 1: Trade Data Search ──────────────────────────────────────────
     if (type === 'search') {
-      const year = searchParams.get('year') || '2023';
+      const year = searchParams.get('year') || latestYear;
       const reporterCode = searchParams.get('reporterCode') || '699';
       const partnerCode = searchParams.get('partnerCode') || '0';
       const cmdCode = cleanHsCode(searchParams.get('cmdCode') || 'TOTAL');
@@ -78,12 +83,16 @@ export async function GET(req: NextRequest) {
     // ── TOOL 2: HS Code Trade Values ────────────────────────────────────────
     if (type === 'hs-lookup') {
       const hsCode = cleanHsCode(searchParams.get('hsCode') || 'TOTAL');
-      const key = `hs-lookup:${hsCode}`;
+      const key = `hs-lookup:${hsCode}:${latestYear}`;
       const cached = fromCache(key);
       if (cached) return NextResponse.json({ ...cached as object, cached: true });
 
-      // Year-over-year: 2021, 2022, 2023
-      const years = ['2021', '2022', '2023'];
+      // Year-over-year: latest 3 available years (dynamic)
+      const years = [
+        String(availability.latestYear - 2),
+        String(availability.latestYear - 1),
+        String(availability.latestYear),
+      ];
       const yearlyResults = await Promise.allSettled(
         years.map(y =>
           comtradeFetch({
@@ -103,7 +112,7 @@ export async function GET(req: NextRequest) {
         reporterCode: '699',
         partnerCode: MAJOR_PARTNERS,
         cmdCode: hsCode,
-        period: '2023',
+        period: latestYear,
         flowCode: 'M,X',
         maxRecords: '100',
       }, apiKey).catch(() => ({ data: [] }));
@@ -121,7 +130,7 @@ export async function GET(req: NextRequest) {
     // ── TOOL 3: Country Trade Profile ───────────────────────────────────────
     if (type === 'country-profile') {
       const countryCode = searchParams.get('countryCode') || '156';
-      const year = searchParams.get('year') || '2023';
+      const year = searchParams.get('year') || latestYear;
       const key = `country-profile:${countryCode}:${year}`;
       const cached = fromCache(key);
       if (cached) return NextResponse.json({ ...cached as object, cached: true });

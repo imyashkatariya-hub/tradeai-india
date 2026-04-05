@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useCallback } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import Image from 'next/image';
 import {
   BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid, Legend,
@@ -51,7 +51,93 @@ const COUNTRIES = [
   { code: '566', name: 'Nigeria' },
   { code: '484', name: 'Mexico' },
 ];
-const YEARS = ['2023', '2022', '2021', '2020', '2019'];
+// Fallback list (dynamically replaced by /api/comtrade/available-years on mount)
+const FALLBACK_LATEST = new Date().getFullYear() - 1;
+const FALLBACK_YEARS = Array.from({ length: 5 }, (_, i) => String(FALLBACK_LATEST - i));
+
+// Shared hook: fetch available Comtrade years once, cache in module scope.
+type AvailableYearsState = {
+  years: string[];
+  latestYear: string;
+  lastChecked: string | null;
+  loaded: boolean;
+};
+let _yearsCache: AvailableYearsState | null = null;
+let _yearsPromise: Promise<AvailableYearsState> | null = null;
+
+function useAvailableYears(): AvailableYearsState {
+  const [state, setState] = useState<AvailableYearsState>(
+    _yearsCache ?? {
+      years: FALLBACK_YEARS,
+      latestYear: String(FALLBACK_LATEST),
+      lastChecked: null,
+      loaded: false,
+    }
+  );
+  useEffect(() => {
+    if (_yearsCache) {
+      setState(_yearsCache);
+      return;
+    }
+    if (!_yearsPromise) {
+      _yearsPromise = fetch('/api/comtrade/available-years')
+        .then(r => r.ok ? r.json() : Promise.reject(new Error('fetch failed')))
+        .then(j => {
+          const years: string[] = Array.isArray(j.availableYears)
+            ? j.availableYears.map((n: number) => String(n))
+            : FALLBACK_YEARS;
+          const latestYear = String(j.latestYear ?? years[0] ?? FALLBACK_LATEST);
+          const next: AvailableYearsState = {
+            years,
+            latestYear,
+            lastChecked: j.lastChecked ?? null,
+            loaded: true,
+          };
+          _yearsCache = next;
+          return next;
+        })
+        .catch(() => {
+          const fb: AvailableYearsState = {
+            years: FALLBACK_YEARS,
+            latestYear: String(FALLBACK_LATEST),
+            lastChecked: null,
+            loaded: true,
+          };
+          _yearsCache = fb;
+          return fb;
+        });
+    }
+    _yearsPromise.then(setState);
+  }, []);
+  return state;
+}
+
+function formatRelative(iso: string | null): string {
+  if (!iso) return '';
+  const then = new Date(iso).getTime();
+  if (Number.isNaN(then)) return '';
+  const diffMs = Date.now() - then;
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 1) return 'just now';
+  if (mins < 60) return `${mins}m ago`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours}h ago`;
+  const days = Math.floor(hours / 24);
+  return `${days}d ago`;
+}
+function formatRelativeHi(iso: string | null): string {
+  if (!iso) return '';
+  const then = new Date(iso).getTime();
+  if (Number.isNaN(then)) return '';
+  const diffMs = Date.now() - then;
+  const mins = Math.floor(diffMs / 60000);
+  if (mins < 1) return 'अभी';
+  if (mins < 60) return `${mins} मिनट पहले`;
+  const hours = Math.floor(mins / 60);
+  if (hours < 24) return `${hours} घंटे पहले`;
+  const days = Math.floor(hours / 24);
+  return `${days} दिन पहले`;
+}
 
 // ── Formatting helpers ─────────────────────────────────────────────────────────
 function fmtUSD(v: number): string {
@@ -94,10 +180,13 @@ function NoData() {
 // TOOL 1 – Trade Data Search
 // ─────────────────────────────────────────────────────────────────────────────
 function TradeSearch() {
+  const { years: YEARS, latestYear } = useAvailableYears();
   const [reporterCode, setReporterCode] = useState('699');
   const [partnerCode, setPartnerCode]   = useState('0');
   const [cmdCode, setCmdCode]           = useState('TOTAL');
-  const [year, setYear]                 = useState('2023');
+  const [year, setYear]                 = useState(latestYear);
+  // Keep year in sync once latest year resolves.
+  useEffect(() => { setYear(prev => (prev === String(FALLBACK_LATEST) ? latestYear : prev)); }, [latestYear]);
   const [loading, setLoading]           = useState(false);
   const [error, setError]               = useState('');
   const [records, setRecords]           = useState<ComtradeRecord[]>([]);
@@ -142,10 +231,13 @@ function TradeSearch() {
             className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-teal/40" />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-text-secondary mb-1">Year</label>
+          <label className="block text-xs font-semibold text-text-secondary mb-1" data-en="Year" data-hi="वर्ष">Year</label>
           <select value={year} onChange={e => setYear(e.target.value)}
             className="w-full border border-gray-200 rounded-lg px-3 py-2 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal/40">
-            {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
+            <option value={latestYear} data-en={`Latest Available (${latestYear})`} data-hi={`नवीनतम उपलब्ध (${latestYear})`}>
+              Latest Available ({latestYear})
+            </option>
+            {YEARS.filter(y => y !== latestYear).map(y => <option key={y} value={y}>{y}</option>)}
           </select>
         </div>
       </div>
@@ -213,6 +305,7 @@ function TradeSearch() {
 // TOOL 2 – HS Code Analysis
 // ─────────────────────────────────────────────────────────────────────────────
 function HSCodeAnalysis() {
+  const { latestYear } = useAvailableYears();
   const [hsCode, setHsCode]           = useState('');
   const [loading, setLoading]         = useState(false);
   const [error, setError]             = useState('');
@@ -299,7 +392,13 @@ function HSCodeAnalysis() {
 
           {top5.length > 0 && (
             <div>
-              <p className="text-sm font-semibold text-text-primary mb-3">Top 5 Trading Partners (2023)</p>
+              <p
+                className="text-sm font-semibold text-text-primary mb-3"
+                data-en={`Top 5 Trading Partners (${latestYear})`}
+                data-hi={`शीर्ष 5 व्यापारिक भागीदार (${latestYear})`}
+              >
+                Top 5 Trading Partners ({latestYear})
+              </p>
               <div className="space-y-2">
                 {top5.map((r, i) => (
                   <div key={i} className="flex items-center gap-3 p-3 bg-gray-50 rounded-xl">
@@ -327,8 +426,10 @@ function HSCodeAnalysis() {
 // TOOL 3 – Country Trade Profile
 // ─────────────────────────────────────────────────────────────────────────────
 function CountryProfile() {
+  const { years: YEARS, latestYear } = useAvailableYears();
   const [countryCode, setCountryCode]     = useState('156');
-  const [year, setYear]                   = useState('2023');
+  const [year, setYear]                   = useState(latestYear);
+  useEffect(() => { setYear(prev => (prev === String(FALLBACK_LATEST) ? latestYear : prev)); }, [latestYear]);
   const [loading, setLoading]             = useState(false);
   const [error, setError]                 = useState('');
   const [bilateral, setBilateral]         = useState<ComtradeRecord[]>([]);
@@ -373,10 +474,13 @@ function CountryProfile() {
           </select>
         </div>
         <div>
-          <label className="block text-xs font-semibold text-text-secondary mb-1">Year</label>
+          <label className="block text-xs font-semibold text-text-secondary mb-1" data-en="Year" data-hi="वर्ष">Year</label>
           <select value={year} onChange={e => setYear(e.target.value)}
             className="w-full border border-gray-200 rounded-xl px-3 py-2.5 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-teal/40">
-            {YEARS.map(y => <option key={y} value={y}>{y}</option>)}
+            <option value={latestYear} data-en={`Latest Available (${latestYear})`} data-hi={`नवीनतम उपलब्ध (${latestYear})`}>
+              Latest Available ({latestYear})
+            </option>
+            {YEARS.filter(y => y !== latestYear).map(y => <option key={y} value={y}>{y}</option>)}
           </select>
         </div>
         <div className="flex items-end">
@@ -471,6 +575,9 @@ const TABS = [
 
 export default function TradeIntelligencePage() {
   const [activeTab, setActiveTab] = useState('search');
+  const { latestYear, lastChecked } = useAvailableYears();
+  const relEn = formatRelative(lastChecked);
+  const relHi = formatRelativeHi(lastChecked);
 
   return (
     <div className="min-h-screen bg-background">
@@ -481,9 +588,29 @@ export default function TradeIntelligencePage() {
             <Image src="/icons/3d/trade-intel.png" alt="Trade Intelligence" width={44} height={44} className="object-contain" />
           </div>
           <div>
-            <div className="flex items-center gap-2 mb-1">
-              <h1 className="text-2xl font-heading font-bold text-text-primary">Trade Intelligence Dashboard</h1>
-              <span className="px-2 py-0.5 bg-teal/10 text-teal text-xs font-semibold rounded-full">Live UN Comtrade Data</span>
+            <div className="flex items-center flex-wrap gap-2 mb-1">
+              <h1
+                className="text-2xl font-heading font-bold text-text-primary"
+                data-en="Trade Intelligence Dashboard"
+                data-hi="व्यापार इंटेलिजेंस डैशबोर्ड"
+              >
+                Trade Intelligence Dashboard
+              </h1>
+              <span
+                className="px-2 py-0.5 bg-teal/10 text-teal text-xs font-semibold rounded-full"
+                data-en="Live UN Comtrade Data"
+                data-hi="लाइव UN Comtrade डेटा"
+              >
+                Live UN Comtrade Data
+              </span>
+              <span
+                className="px-2 py-0.5 bg-blue-50 text-blue-700 text-xs font-semibold rounded-full border border-blue-100"
+                title={lastChecked ? new Date(lastChecked).toLocaleString() : ''}
+                data-en={`Data through ${latestYear}${relEn ? ` · Updated ${relEn}` : ''}`}
+                data-hi={`${latestYear} तक का डेटा${relHi ? ` · अपडेट ${relHi}` : ''}`}
+              >
+                {`Data through ${latestYear}${relEn ? ` · Updated ${relEn}` : ''}`}
+              </span>
             </div>
             <p className="text-text-secondary text-sm">Real-time trade statistics from the UN Comtrade database — search by country, HS code, and year</p>
           </div>
