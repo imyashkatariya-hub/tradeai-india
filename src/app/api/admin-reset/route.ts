@@ -1,17 +1,27 @@
 import { NextRequest, NextResponse } from 'next/server';
+import { rateLimit, RATE_LIMITS } from '@/lib/rate-limit';
 
-// POST /api/admin-reset?secret=YOUR_SECRET
-// Force-creates/resets the admin account from ADMIN_EMAIL + ADMIN_PASSWORD env vars.
-// Protected by ADMIN_SETUP_SECRET env var — set this on Render.
-async function handler(req: NextRequest) {
-  const secret = req.nextUrl.searchParams.get('secret');
-  const expectedSecret = process.env.ADMIN_SETUP_SECRET;
-
-  if (!expectedSecret) {
-    return NextResponse.json({ error: 'ADMIN_SETUP_SECRET env var not configured on server.' }, { status: 500 });
+// POST /api/admin-reset — secret must be in request body, not URL
+export async function POST(req: NextRequest) {
+  const ip = req.headers.get('x-forwarded-for')?.split(',')[0]?.trim() || 'unknown';
+  const rl = rateLimit(`admin-reset:${ip}`, { windowMs: 3600000, max: 3 }); // 3 per hour
+  if (!rl.success) {
+    return NextResponse.json({ error: 'Too many attempts. Try again later.' }, { status: 429 });
   }
 
-  if (!secret || secret !== expectedSecret) {
+  const expectedSecret = process.env.ADMIN_SETUP_SECRET;
+  if (!expectedSecret) {
+    return NextResponse.json({ error: 'ADMIN_SETUP_SECRET env var not configured.' }, { status: 500 });
+  }
+
+  let body: { secret?: string };
+  try {
+    body = await req.json();
+  } catch {
+    return NextResponse.json({ error: 'Invalid JSON body. Send { "secret": "..." }' }, { status: 400 });
+  }
+
+  if (!body.secret || body.secret !== expectedSecret) {
     return NextResponse.json({ error: 'Invalid or missing secret.' }, { status: 401 });
   }
 
@@ -26,14 +36,10 @@ async function handler(req: NextRequest) {
     return NextResponse.json({
       success: true,
       message: result.message,
-      email: result.email,
       note: 'Login at /login with your ADMIN_EMAIL and ADMIN_PASSWORD.',
     });
   } catch (e: unknown) {
     const msg = e instanceof Error ? e.message : String(e);
-    return NextResponse.json({ error: 'DB error: ' + msg }, { status: 500 });
+    return NextResponse.json({ error: 'Server error' }, { status: 500 });
   }
 }
-
-export async function GET(req: NextRequest) { return handler(req); }
-export async function POST(req: NextRequest) { return handler(req); }

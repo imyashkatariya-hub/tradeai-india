@@ -4,11 +4,25 @@ import bcrypt from 'bcryptjs';
 import crypto from 'crypto';
 
 // ── Field-Level Encryption for Sensitive Data (DPDP Act 2023 compliance) ──
-const ENCRYPTION_KEY = process.env.FIELD_ENCRYPTION_KEY || 'tradeai-dev-encryption-key-change-in-prod!!'; // 32+ chars
+// DPDP Act 2023: encryption key MUST come from env — no hardcoded fallback in production
+const ENCRYPTION_KEY = process.env.FIELD_ENCRYPTION_KEY || (process.env.NODE_ENV === 'production' ? '' : 'tradeai-dev-encryption-key-32chars!!');
 const ENCRYPTION_ALGORITHM = 'aes-256-gcm';
 
 function getEncryptionKey(): Buffer {
+  if (!ENCRYPTION_KEY) {
+    throw new Error('FIELD_ENCRYPTION_KEY is not set — refusing to process sensitive data with an empty key.');
+  }
   return crypto.createHash('sha256').update(ENCRYPTION_KEY).digest();
+}
+
+// Deterministic keyed hash used as a blind index so encrypted fields (which use a
+// random IV and are therefore non-deterministic) can still be looked up by value.
+export function hashField(value: string): string {
+  if (!value) return '';
+  if (!ENCRYPTION_KEY) {
+    throw new Error('FIELD_ENCRYPTION_KEY is not set — cannot compute blind index.');
+  }
+  return crypto.createHmac('sha256', ENCRYPTION_KEY).update(value.trim().toUpperCase()).digest('hex');
 }
 
 export function encryptField(plaintext: string): string {
@@ -22,9 +36,15 @@ export function encryptField(plaintext: string): string {
 }
 
 export function decryptField(ciphertext: string): string {
-  if (!ciphertext || !ciphertext.includes(':')) return ciphertext; // Not encrypted (legacy data)
+  if (!ciphertext) return '';
+  const parts = ciphertext.split(':');
+  // Encrypted values have the exact shape iv:authTag:cipher (all hex). Anything
+  // else is legacy plaintext and is returned unchanged.
+  if (parts.length !== 3 || !/^[0-9a-f]+$/i.test(parts[0]) || !/^[0-9a-f]+$/i.test(parts[1])) {
+    return ciphertext;
+  }
   try {
-    const [ivHex, authTagHex, encrypted] = ciphertext.split(':');
+    const [ivHex, authTagHex, encrypted] = parts;
     const iv = Buffer.from(ivHex, 'hex');
     const authTag = Buffer.from(authTagHex, 'hex');
     const decipher = crypto.createDecipheriv(ENCRYPTION_ALGORITHM, getEncryptionKey(), iv);
@@ -32,8 +52,11 @@ export function decryptField(ciphertext: string): string {
     let decrypted = decipher.update(encrypted, 'hex', 'utf8');
     decrypted += decipher.final('utf8');
     return decrypted;
-  } catch {
-    return ciphertext; // Return as-is if decryption fails (legacy unencrypted data)
+  } catch (err) {
+    // A value in the encrypted format that fails to decrypt indicates key rotation
+    // or data corruption — surface it instead of silently returning ciphertext.
+    console.error('[db] decryptField failed on an encrypted-format value:', err instanceof Error ? err.message : err);
+    return ciphertext;
   }
 }
 
@@ -415,6 +438,48 @@ function initDb() {
       content='shipments',
       content_rowid='id'
     );
+
+    -- ── Payments: Razorpay orders + subscriptions ──
+    CREATE TABLE IF NOT EXISTS payments (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      razorpay_order_id TEXT UNIQUE NOT NULL,
+      razorpay_payment_id TEXT,
+      razorpay_signature TEXT,
+      plan TEXT NOT NULL,
+      amount_paise INTEGER NOT NULL,
+      currency TEXT DEFAULT 'INR',
+      status TEXT DEFAULT 'CREATED',
+      billing_cycle TEXT DEFAULT 'monthly',
+      period_start TEXT,
+      period_end TEXT,
+      created_at TEXT DEFAULT (datetime('now')),
+      paid_at TEXT,
+      FOREIGN KEY (user_id) REFERENCES users(id)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_payments_user ON payments(user_id);
+    CREATE INDEX IF NOT EXISTS idx_payments_order ON payments(razorpay_order_id);
+    CREATE INDEX IF NOT EXISTS idx_payments_status ON payments(status);
+
+    -- ── AI Trade Agent: multi-step workflows ──
+    CREATE TABLE IF NOT EXISTS trade_workflows (
+      id TEXT PRIMARY KEY,
+      user_id TEXT NOT NULL,
+      intent TEXT NOT NULL,
+      product TEXT NOT NULL,
+      quantity TEXT,
+      destination TEXT,
+      origin TEXT,
+      steps TEXT DEFAULT '[]',
+      status TEXT DEFAULT 'IN_PROGRESS',
+      created_at TEXT DEFAULT (datetime('now')),
+      completed_at TEXT,
+      FOREIGN KEY (user_id) REFERENCES users(id)
+    );
+
+    CREATE INDEX IF NOT EXISTS idx_workflows_user ON trade_workflows(user_id);
+    CREATE INDEX IF NOT EXISTS idx_workflows_status ON trade_workflows(status);
   `);
 
   // ── Migrate existing users table (add new columns if missing) ──
@@ -494,6 +559,8 @@ function migrateUsersTable() {
     ['avg_response_time', "TEXT DEFAULT '< 24 hours'"],
     ['bio', 'TEXT'],
     ['msme_registered', 'INTEGER DEFAULT 0'],
+    ['gstin_hash', 'TEXT'],
+    ['iec_hash', 'TEXT'],
   ];
   for (const [name, def] of newCols) {
     if (!existing.has(name)) {
@@ -695,12 +762,13 @@ export function resetUserPassword(email: string, newPassword: string): boolean {
   const d = getDb();
   const user = d.prepare('SELECT id FROM users WHERE email = ?').get(email) as { id: string } | undefined;
   if (!user) return false;
-  const hashedPassword = bcrypt.hashSync(newPassword, 10);
+  const hashedPassword = bcrypt.hashSync(newPassword, 12); // Match signup rounds (12)
   d.prepare('UPDATE users SET password = ? WHERE email = ?').run(hashedPassword, email);
   return true;
 }
 
 export function verifyPassword(password: string, hash: string) {
+  if (!password || !hash) return false; // Guard against null/undefined
   return bcrypt.compareSync(password, hash);
 }
 
@@ -710,7 +778,7 @@ export function createPasswordResetToken(email: string): string {
   const d = getDb();
   const id = crypto.randomUUID();
   // 6-digit numeric OTP
-  const token = String(Math.floor(100000 + Math.random() * 900000));
+  const token = String(crypto.randomInt(100000, 1000000));
   // Expires in 15 minutes
   const expiresAt = new Date(Date.now() + 15 * 60 * 1000).toISOString();
 
@@ -752,9 +820,31 @@ export function countRecentResetAttempts(email: string): number {
   return row.count;
 }
 
+// ── Downgrade lapsed paid subscriptions ──
+// A paid plan grants query_limit = 999999. Without this, that unlimited access
+// would persist forever after the billing period ends. Runs before every quota check.
+function enforceSubscriptionExpiry(userId: string) {
+  const d = getDb();
+  const user = d.prepare('SELECT subscription_tier FROM users WHERE id = ?').get(userId) as { subscription_tier: string } | undefined;
+  if (!user) return;
+  // Only the purchasable plans expire — admin ENTERPRISE and FREE are exempt.
+  if (user.subscription_tier !== 'STARTER' && user.subscription_tier !== 'PRO') return;
+
+  const active = d.prepare(
+    `SELECT 1 FROM payments WHERE user_id = ? AND status = 'PAID' AND period_end > datetime('now') LIMIT 1`
+  ).get(userId);
+
+  if (!active) {
+    d.prepare(
+      `UPDATE users SET subscription_tier = 'FREE', query_limit = 10, queries_used = 0, bot_queries_used = 0, query_cycle_start = datetime('now') WHERE id = ?`
+    ).run(userId);
+  }
+}
+
 // ── 15-day cycle reset logic ──
 function checkAndResetCycle(userId: string) {
   const d = getDb();
+  enforceSubscriptionExpiry(userId);
   const user = d.prepare('SELECT query_cycle_start, subscription_tier FROM users WHERE id = ?').get(userId) as { query_cycle_start: string; subscription_tier: string } | undefined;
   if (!user) return;
   if (user.subscription_tier !== 'FREE') return; // Only free tier has cycles
@@ -883,13 +973,17 @@ export function updateUserKyc(userId: string, gstin?: string, iecCode?: string) 
   let kycStatus = 'BASIC';
   if (gstin && iecCode) kycStatus = 'BUSINESS';
 
-  // Encrypt sensitive fields before storage (DPDP Act 2023 compliance)
+  // Encrypt sensitive fields before storage (DPDP Act 2023 compliance).
+  // Also store a deterministic blind-index hash so duplicates can be detected —
+  // the encrypted value itself uses a random IV and cannot be queried directly.
   const encGstin = gstin ? encryptField(gstin) : '';
   const encIec = iecCode ? encryptField(iecCode) : '';
+  const gstinHash = gstin ? hashField(gstin) : '';
+  const iecHash = iecCode ? hashField(iecCode) : '';
 
   d.prepare(`
-    UPDATE users SET gstin = ?, iec_code = ?, kyc_status = ? WHERE id = ?
-  `).run(encGstin, encIec, kycStatus, userId);
+    UPDATE users SET gstin = ?, iec_code = ?, gstin_hash = ?, iec_hash = ?, kyc_status = ? WHERE id = ?
+  `).run(encGstin, encIec, gstinHash, iecHash, kycStatus, userId);
 }
 
 export function createListing(userId: string, data: {
@@ -1016,7 +1110,7 @@ export function getListingById(listingId: string) {
 export function createEmailVerificationToken(email: string): string {
   const d = getDb();
   const id = crypto.randomUUID();
-  const token = String(Math.floor(100000 + Math.random() * 900000));
+  const token = String(crypto.randomInt(100000, 1000000));
   const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString(); // 24 hours
 
   d.prepare('UPDATE email_verification_tokens SET used = 1 WHERE email = ? AND used = 0').run(email);
@@ -1047,7 +1141,8 @@ export function verifyEmailToken(email: string, token: string): boolean {
 
 export function getUserByGstin(gstin: string) {
   const d = getDb();
-  return d.prepare('SELECT id, email FROM users WHERE gstin = ?').get(gstin) as { id: string; email: string } | undefined;
+  // Look up by blind-index hash — the gstin column stores non-deterministic ciphertext.
+  return d.prepare('SELECT id, email FROM users WHERE gstin_hash = ?').get(hashField(gstin)) as { id: string; email: string } | undefined;
 }
 
 // ── Listing Ownership ──
@@ -2021,6 +2116,163 @@ export function deleteShipmentAlert(alertId: number, userId: string): boolean {
   const d = getDb();
   const result = d.prepare('UPDATE shipment_alerts SET is_active = 0 WHERE id = ? AND user_id = ?').run(alertId, userId);
   return result.changes > 0;
+}
+
+// ── Payments / Subscriptions ──
+
+export interface PaymentRecord {
+  id: string;
+  user_id: string;
+  razorpay_order_id: string;
+  razorpay_payment_id?: string;
+  razorpay_signature?: string;
+  plan: string;
+  amount_paise: number;
+  currency: string;
+  status: 'CREATED' | 'PAID' | 'FAILED' | 'REFUNDED';
+  billing_cycle: 'monthly' | 'yearly';
+  period_start?: string;
+  period_end?: string;
+  created_at: string;
+  paid_at?: string;
+}
+
+export function createPaymentRecord(data: {
+  userId: string;
+  razorpayOrderId: string;
+  plan: 'STARTER' | 'PRO';
+  amountPaise: number;
+  billingCycle?: 'monthly' | 'yearly';
+}): string {
+  const d = getDb();
+  const id = crypto.randomUUID();
+  d.prepare(`
+    INSERT INTO payments (id, user_id, razorpay_order_id, plan, amount_paise, billing_cycle, status)
+    VALUES (?, ?, ?, ?, ?, ?, 'CREATED')
+  `).run(id, data.userId, data.razorpayOrderId, data.plan, data.amountPaise, data.billingCycle || 'monthly');
+  return id;
+}
+
+export function getPaymentByOrderId(orderId: string): PaymentRecord | undefined {
+  const d = getDb();
+  return d.prepare('SELECT * FROM payments WHERE razorpay_order_id = ?').get(orderId) as PaymentRecord | undefined;
+}
+
+export function markPaymentPaid(orderId: string, paymentId: string, signature: string): boolean {
+  const d = getDb();
+  const payment = getPaymentByOrderId(orderId);
+  if (!payment) return false;
+
+  const cycle = payment.billing_cycle === 'yearly' ? 365 : 30;
+  const periodStart = new Date();
+  const periodEnd = new Date(Date.now() + cycle * 24 * 60 * 60 * 1000);
+
+  const result = d.prepare(`
+    UPDATE payments
+    SET status = 'PAID',
+        razorpay_payment_id = ?,
+        razorpay_signature = ?,
+        paid_at = datetime('now'),
+        period_start = ?,
+        period_end = ?
+    WHERE razorpay_order_id = ? AND status = 'CREATED'
+  `).run(paymentId, signature, periodStart.toISOString(), periodEnd.toISOString(), orderId);
+
+  if (result.changes === 0) return false;
+
+  // Upgrade user tier
+  d.prepare(`
+    UPDATE users
+    SET subscription_tier = ?,
+        query_limit = 999999,
+        queries_used = 0,
+        query_cycle_start = datetime('now')
+    WHERE id = ?
+  `).run(payment.plan, payment.user_id);
+
+  return true;
+}
+
+export function getUserPayments(userId: string): PaymentRecord[] {
+  const d = getDb();
+  return d.prepare('SELECT * FROM payments WHERE user_id = ? ORDER BY created_at DESC').all(userId) as PaymentRecord[];
+}
+
+export function getActiveSubscription(userId: string): PaymentRecord | undefined {
+  const d = getDb();
+  return d.prepare(`
+    SELECT * FROM payments
+    WHERE user_id = ? AND status = 'PAID' AND period_end > datetime('now')
+    ORDER BY period_end DESC LIMIT 1
+  `).get(userId) as PaymentRecord | undefined;
+}
+
+// ── AI Trade Agent: workflows ──
+
+export interface WorkflowStep {
+  key: string;
+  label: string;
+  tool: string;
+  status: 'pending' | 'running' | 'done' | 'error';
+  output?: string;
+  error?: string;
+  finished_at?: string;
+}
+
+export interface TradeWorkflow {
+  id: string;
+  user_id: string;
+  intent: 'export' | 'import';
+  product: string;
+  quantity?: string;
+  destination?: string;
+  origin?: string;
+  steps: WorkflowStep[];
+  status: 'IN_PROGRESS' | 'COMPLETED' | 'FAILED';
+  created_at: string;
+  completed_at?: string;
+}
+
+export function createTradeWorkflow(data: {
+  userId: string;
+  intent: 'export' | 'import';
+  product: string;
+  quantity?: string;
+  destination?: string;
+  origin?: string;
+  steps: WorkflowStep[];
+}): string {
+  const d = getDb();
+  const id = crypto.randomUUID();
+  d.prepare(`
+    INSERT INTO trade_workflows (id, user_id, intent, product, quantity, destination, origin, steps, status)
+    VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'IN_PROGRESS')
+  `).run(id, data.userId, data.intent, data.product, data.quantity || null, data.destination || null, data.origin || null, JSON.stringify(data.steps));
+  return id;
+}
+
+export function updateWorkflowSteps(workflowId: string, steps: WorkflowStep[], status?: 'IN_PROGRESS' | 'COMPLETED' | 'FAILED'): void {
+  const d = getDb();
+  if (status === 'COMPLETED' || status === 'FAILED') {
+    d.prepare(`
+      UPDATE trade_workflows SET steps = ?, status = ?, completed_at = datetime('now') WHERE id = ?
+    `).run(JSON.stringify(steps), status, workflowId);
+  } else {
+    d.prepare(`UPDATE trade_workflows SET steps = ? WHERE id = ?`).run(JSON.stringify(steps), workflowId);
+  }
+}
+
+export function getTradeWorkflow(workflowId: string, userId: string): TradeWorkflow | undefined {
+  const d = getDb();
+  const row = d.prepare('SELECT * FROM trade_workflows WHERE id = ? AND user_id = ?').get(workflowId, userId) as (TradeWorkflow & { steps: string }) | undefined;
+  if (!row) return undefined;
+  return { ...row, steps: JSON.parse(row.steps as unknown as string) } as TradeWorkflow;
+}
+
+export function getUserWorkflows(userId: string, limit = 20): TradeWorkflow[] {
+  const d = getDb();
+  const rows = d.prepare('SELECT * FROM trade_workflows WHERE user_id = ? ORDER BY created_at DESC LIMIT ?').all(userId, limit) as (TradeWorkflow & { steps: string })[];
+  return rows.map(r => ({ ...r, steps: JSON.parse(r.steps as unknown as string) }));
 }
 
 export default getDb;

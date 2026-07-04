@@ -11,7 +11,7 @@ import {
   Search, MessageCircle,
   LayoutDashboard, Store, UserCircle, LogOut, Menu, X, Settings, ChevronDown, ChevronLeft,
   MessageSquare, Package,
-  ClipboardCheck, FileText, Globe, Lock, Star, Zap, Bell
+  ClipboardCheck, FileText, Globe, Lock, Star, Zap, Bell, Sparkles
 } from 'lucide-react';
 import { useState, useEffect, useCallback } from 'react';
 import CurrencySelector from '@/components/CurrencySelector';
@@ -248,6 +248,23 @@ function SidebarNav({ pathname, unreadMessages, onItemClick, collapsed, tier, on
           title={collapsed ? 'TradeGuide AI' : undefined}>
           <Image src="/icons/3d/tradeguide-bot.png" alt="TradeGuide AI" width={collapsed ? 24 : 20} height={collapsed ? 24 : 20} className="flex-shrink-0" />
           {!collapsed && <span>TradeGuide AI</span>}
+        </Link>
+      )}
+
+      {/* AI Trade Advisor — guided end-to-end workflow */}
+      {!isBuyer && (
+        <Link href="/trade-advisor" onClick={onItemClick}
+          className={`group flex items-center gap-3 px-3 py-2 rounded-lg text-[14px] font-medium transition-all ${
+            pathname === '/trade-advisor' ? 'bg-[#2563EB]/10 text-[#2563EB] font-semibold' : 'text-[#373737] hover:bg-[#F5F5F5]'
+          } ${collapsed ? 'justify-center px-1.5' : ''}`}
+          title={collapsed ? 'AI Trade Advisor' : undefined}>
+          <Sparkles size={collapsed ? 24 : 18} className="flex-shrink-0 text-purple-600" />
+          {!collapsed && (
+            <span className="flex-1 flex items-center justify-between">
+              AI Trade Advisor
+              <span className="text-[9px] font-bold bg-purple-100 text-purple-700 px-1.5 py-0.5 rounded">NEW</span>
+            </span>
+          )}
         </Link>
       )}
 

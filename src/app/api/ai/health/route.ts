@@ -1,14 +1,27 @@
 import { NextResponse } from 'next/server';
+import { getServerSession } from 'next-auth';
+import { authOptions } from '@/lib/auth';
 
 export async function GET() {
+  // Admin-only: this endpoint makes a live (billed) call to the Anthropic API,
+  // so it must not be reachable by anonymous callers who could run up costs.
+  const session = await getServerSession(authOptions);
+  const email = (session?.user as { email?: string } | undefined)?.email;
+  const adminEmail = process.env.ADMIN_EMAIL;
+  const isAdmin = !!adminEmail && email?.toLowerCase() === adminEmail.toLowerCase();
+  if (!isAdmin) {
+    return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+  }
+
   const anthropicKey = process.env.ANTHROPIC_API_KEY;
   const perplexityKey = process.env.PERPLEXITY_API_KEY;
   const geminiKey = process.env.GEMINI_API_KEY;
 
+  // Never expose partial API keys — only report status
   const keys = {
-    anthropic: !anthropicKey ? 'MISSING' : anthropicKey === 'your-anthropic-api-key-here' ? 'PLACEHOLDER' : `SET (${anthropicKey.slice(0, 10)}...)`,
-    perplexity: !perplexityKey ? 'MISSING' : `SET (${perplexityKey.slice(0, 8)}...)`,
-    gemini: !geminiKey ? 'MISSING' : `SET (${geminiKey.slice(0, 8)}...)`,
+    anthropic: !anthropicKey ? 'MISSING' : anthropicKey === 'your-anthropic-api-key-here' ? 'PLACEHOLDER' : 'CONFIGURED',
+    perplexity: !perplexityKey ? 'MISSING' : 'CONFIGURED',
+    gemini: !geminiKey ? 'MISSING' : 'CONFIGURED',
   };
 
   // Quick Anthropic API test

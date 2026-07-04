@@ -8,6 +8,7 @@ import { DataSourceBadge } from '@/components/trust';
 import Link from 'next/link';
 import Image from 'next/image';
 import { useState } from 'react';
+import UpgradeModal from '@/components/UpgradeModal';
 
 const plans = [
   {
@@ -96,6 +97,7 @@ const faqs = [
 export default function PricingPage() {
   const [openFaq, setOpenFaq] = useState<number | null>(null);
   const [showComparison, setShowComparison] = useState(false);
+  const [upgradePlan, setUpgradePlan] = useState<'STARTER' | 'PRO' | null>(null);
 
   return (
     <PublicPageLayout title="Plans and Pricing" subtitle="Start free, scale as you grow. No hidden fees. Cancel anytime.">
@@ -152,16 +154,29 @@ export default function PricingPage() {
                 </ul>
 
                 {/* CTA */}
-                <Link
-                  href={plan.name === 'Enterprise' ? '/contact' : '/register'}
-                  className={`block text-center py-2.5 rounded-lg font-bold text-[13px] mt-6 transition-colors ${
-                    plan.popular
-                      ? 'bg-[#F5BA31] hover:bg-[#e5ac2a] text-black'
-                      : 'bg-white border border-[#2563EB] text-[#2563EB] hover:bg-[#2563EB]/5'
-                  }`}
-                >
-                  {plan.cta}
-                </Link>
+                {plan.name === 'Starter' || plan.name === 'Pro' ? (
+                  <button
+                    onClick={() => setUpgradePlan(plan.name.toUpperCase() as 'STARTER' | 'PRO')}
+                    className={`block w-full text-center py-2.5 rounded-lg font-bold text-[13px] mt-6 transition-colors ${
+                      plan.popular
+                        ? 'bg-[#F5BA31] hover:bg-[#e5ac2a] text-black'
+                        : 'bg-white border border-[#2563EB] text-[#2563EB] hover:bg-[#2563EB]/5'
+                    }`}
+                  >
+                    {plan.cta}
+                  </button>
+                ) : (
+                  <Link
+                    href={plan.name === 'Enterprise' ? '/contact' : '/register'}
+                    className={`block text-center py-2.5 rounded-lg font-bold text-[13px] mt-6 transition-colors ${
+                      plan.popular
+                        ? 'bg-[#F5BA31] hover:bg-[#e5ac2a] text-black'
+                        : 'bg-white border border-[#2563EB] text-[#2563EB] hover:bg-[#2563EB]/5'
+                    }`}
+                  >
+                    {plan.cta}
+                  </Link>
+                )}
               </div>
             </div>
           ))}
@@ -288,6 +303,12 @@ export default function PricingPage() {
 
       {/* Trust Logos */}
       <TrustLogosBar />
+
+      <UpgradeModal
+        open={upgradePlan !== null}
+        onClose={() => setUpgradePlan(null)}
+        defaultPlan={upgradePlan || 'PRO'}
+      />
     </PublicPageLayout>
   );
 }

@@ -46,7 +46,8 @@ function handleRequestOTP(email: string) {
 
   // In production: send OTP via email (e.g. SendGrid, AWS SES, Resend)
   // For now, log it server-side only (never expose to client)
-  console.log(`[TradeAI] Password reset OTP for ${email}: ${otp} (expires in 15 min)`);
+  // Never log OTP values in production — redact for security
+  console.log(`[TradeAI] Password reset OTP sent to ${email.replace(/(.{2}).*(@.*)/, '$1***$2')}`);
 
   return NextResponse.json({
     success: true,
