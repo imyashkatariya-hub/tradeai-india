@@ -21,8 +21,10 @@ export async function GET(req: Request) {
     const { searchParams } = new URL(req.url);
     const type = searchParams.get('type') || undefined;
     const country = searchParams.get('country') || undefined;
-    const listings = getListings({ type, country });
-    return NextResponse.json({ listings });
+    const page = Math.max(parseInt(searchParams.get('page') || '1', 10) || 1, 1);
+    const limit = Math.min(Math.max(parseInt(searchParams.get('limit') || '50', 10) || 50, 1), 100);
+    const listings = getListings({ type, country, limit, offset: (page - 1) * limit });
+    return NextResponse.json({ listings, page, limit });
   } catch {
     return NextResponse.json(
       { error: { code: 'internal_error', message: 'Failed to fetch listings' } },

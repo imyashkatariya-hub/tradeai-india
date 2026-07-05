@@ -165,10 +165,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ tool: s
       try {
         const realImporters = getRealImportersByHSCode(body.hsCode, 20);
         if (realImporters.length > 0) {
-          const importerList = realImporters.slice(0, 15).map((imp, i) =>
-            `${i + 1}. ${imp.canonical_name} — ${imp.shipment_count} shipments, $${Math.round(imp.total_value_usd).toLocaleString()} total value, last imported ${imp.last_shipment}, sources: ${imp.source_countries}`
-          ).join('\n');
-          systemPrompt += `\n\n📦 REAL BUYER DATA FROM INDIA CUSTOMS RECORDS — These are ACTUAL importers of HS code ${body.hsCode}:\n${importerList}\n\nINSTRUCTION: Use these real company names as your primary buyer suggestions. Present them as verified customs data, not AI estimates. Add your analysis on top of these real records.`;
+          const twelveMonthsAgo = new Date(Date.now() - 365 * 24 * 60 * 60 * 1000).toISOString().slice(0, 10);
+          const importerList = realImporters.slice(0, 15).map((imp, i) => {
+            const loc = [imp.city, imp.state].filter(Boolean).join(', ');
+            const traceable = imp.gstin || imp.iec_code ? 'GSTIN/IEC on record' : '';
+            const active = imp.last_shipment && imp.last_shipment >= twelveMonthsAgo ? 'active in last 12mo' : '';
+            const signals = [traceable, active].filter(Boolean).join(', ');
+            return `${i + 1}. ${imp.canonical_name}${loc ? ` (${loc})` : ''} — ${imp.shipment_count} shipments, $${Math.round(imp.total_value_usd).toLocaleString()} total value, last imported ${imp.last_shipment}, sources: ${imp.source_countries}${signals ? ` [contactability: ${signals}]` : ''}`;
+          }).join('\n');
+          systemPrompt += `\n\n📦 REAL BUYER DATA FROM INDIA CUSTOMS RECORDS — These are ACTUAL importers of HS code ${body.hsCode}:\n${importerList}\n\nINSTRUCTION: Use these real company names as your primary buyer suggestions. Present them as verified customs data, not AI estimates. Rank by contactability — prefer companies active in the last 12 months with GSTIN/IEC on record (easier to verify and reach). Do NOT print raw GSTIN/IEC numbers. Add your outreach analysis on top of these real records.`;
         }
       } catch { /* BoL DB may be empty — proceed with AI-only */ }
     }

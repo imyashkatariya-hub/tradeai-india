@@ -493,6 +493,13 @@ function initDb() {
 
   // Ensure admin password matches ADMIN_PASSWORD env var on every startup
   syncAdminPassword();
+
+  // Populate the marketplace from real customs exporter records when available
+  // (no-op until bol_companies is ingested on a persistent DB).
+  try {
+    const n = seedMarketplaceFromBolCompanies();
+    if (n > 0) console.log(`[TradeAI] Seeded ${n} unclaimed supplier profiles from customs records.`);
+  } catch { /* non-fatal */ }
 }
 
 // The admin logs in via an env fast-path (auth.ts) that assigns this fixed id
@@ -580,6 +587,58 @@ function migrateUsersTable() {
   }
 }
 
+// Turn real India-customs exporter records (bol_companies) into unclaimed
+// marketplace supplier profiles, so the marketplace is populated with genuine
+// firms buyers can find and claim. No-ops until bol_companies is ingested
+// (scripts/ingest-bol-data.ts) on a persistent DB. Idempotent.
+export function seedMarketplaceFromBolCompanies(limit = 200): number {
+  const d = getDb();
+  let companies: Array<{
+    id: number; canonical_name: string; gstin: string | null; iec_code: string | null;
+    city: string | null; state: string | null; country: string | null;
+    top_hs_codes: string; total_export_value_usd: number; total_shipments: number;
+  }> = [];
+  try {
+    companies = d.prepare(`
+      SELECT id, canonical_name, gstin, iec_code, city, state, country, top_hs_codes,
+             total_export_value_usd, total_shipments
+      FROM bol_companies
+      WHERE company_type = 'exporter' OR total_export_value_usd > 0
+      ORDER BY total_export_value_usd DESC
+      LIMIT ?
+    `).all(limit) as typeof companies;
+  } catch { return 0; } // table missing / empty
+  if (companies.length === 0) return 0;
+
+  const hashed = bcrypt.hashSync('unclaimed-' + crypto.randomUUID(), 10);
+  const insertUser = d.prepare(`INSERT INTO users (id, name, email, password, company, role, user_type, city, state, country, trust_score, is_verified, gst_verified, iec_verified, export_categories, bio, subscription_tier, query_limit) VALUES (?, ?, ?, ?, ?, 'EXPORTER', 'indian_exporter', ?, ?, ?, ?, 0, ?, ?, '[]', ?, 'FREE', 10)`);
+  const insertProduct = d.prepare(`INSERT INTO product_listings (id, seller_id, product_name, hs_code, category, currency, description, origin_state, is_active) VALUES (?, ?, ?, ?, 'General', 'USD', ?, ?, 1)`);
+
+  let created = 0;
+  const txn = d.transaction(() => {
+    for (const c of companies) {
+      const email = `bol-${c.id}@unclaimed.tradeai.in`;
+      if (d.prepare('SELECT 1 FROM users WHERE email = ?').get(email)) continue; // already seeded
+      const userId = crypto.randomUUID();
+      insertUser.run(
+        userId, c.canonical_name, email, hashed, c.canonical_name, c.city, c.state, c.country || 'India',
+        Math.min(60 + Math.floor((c.total_shipments || 0) / 10), 90),
+        c.gstin ? 1 : 0, c.iec_code ? 1 : 0,
+        'Unclaimed exporter profile derived from India customs shipment records. Claim this profile to manage it.',
+      );
+      created++;
+      let hsList: string[] = [];
+      try { hsList = JSON.parse(c.top_hs_codes || '[]'); } catch { /* ignore */ }
+      for (const hs of hsList.slice(0, 3)) {
+        insertProduct.run(crypto.randomUUID(), userId, `Export product (HS ${hs})`, hs,
+          `Exporter of HS ${hs}, per India customs shipment history. Contact to request catalogue and pricing.`, c.state);
+      }
+    }
+  });
+  txn();
+  return created;
+}
+
 function autoSeed() {
   // Only seed if explicitly enabled via environment variable
   if (process.env.ENABLE_DEMO_SEED !== 'true') return;
@@ -618,6 +677,11 @@ function autoSeed() {
     { name: 'Meena Nair', email: 'meena@ayurvedicworld.in', company: 'Ayurvedic World Exports', city: 'Thrissur', state: 'Kerala', years: 7, trades: 130, trust: 78, categories: ['Pharmaceuticals', 'Agriculture'], bio: 'GMP certified Ayurvedic and herbal product exporter. WHO-GMP certified manufacturing unit.', gst: 1, iec: 1, msme: 0 },
     { name: 'Arjun Singh', email: 'arjun@singhsteel.in', company: 'Singh Steel Works', city: 'Ludhiana', state: 'Punjab', years: 18, trades: 400, trust: 90, categories: ['Machinery', 'Electronics'], bio: 'Steel and iron products manufacturer-exporter. BIS certified. Supply to construction and auto sectors globally.', gst: 1, iec: 1, msme: 1 },
     { name: 'Kavita Joshi', email: 'kavita@leathercraft.in', company: 'LeatherCraft India', city: 'Kanpur', state: 'Uttar Pradesh', years: 9, trades: 155, trust: 76, categories: ['Textiles', 'Handicrafts'], bio: 'Premium leather goods exporter. Eco-friendly tanning. CLE member.', gst: 1, iec: 1, msme: 1 },
+    { name: 'Bhaskar Das', email: 'bhaskar@assamteahouse.in', company: 'Assam Tea House', city: 'Dibrugarh', state: 'Assam', years: 22, trades: 610, trust: 93, categories: ['Agriculture', 'Spices'], bio: 'Orthodox and CTC Assam tea exporter. Tea Board registered. Direct from own estates and auction centres.', gst: 1, iec: 1, msme: 0 },
+    { name: 'Lakshmi Rao', email: 'lakshmi@coorgcoffee.in', company: 'Coorg Coffee Exports', city: 'Madikeri', state: 'Karnataka', years: 14, trades: 260, trust: 87, categories: ['Agriculture'], bio: 'Arabica and Robusta green coffee beans from Coorg. Rainforest Alliance & Fairtrade certified.', gst: 1, iec: 1, msme: 1 },
+    { name: 'Naveen Prasad', email: 'naveen@bluewaveseafood.in', company: 'Blue Wave Seafood', city: 'Visakhapatnam', state: 'Andhra Pradesh', years: 11, trades: 320, trust: 84, categories: ['Agriculture'], bio: 'Frozen shrimp and marine products exporter. HACCP, BAP & EU-approved processing facility.', gst: 1, iec: 1, msme: 0 },
+    { name: 'Farhan Khan', email: 'farhan@agrafootwear.in', company: 'Agra Footwear Co.', city: 'Agra', state: 'Uttar Pradesh', years: 16, trades: 430, trust: 81, categories: ['Textiles', 'Handicrafts'], bio: 'Leather and PU footwear manufacturer-exporter. CFC certified. OEM for European brands.', gst: 1, iec: 1, msme: 1 },
+    { name: 'Harish Bhatt', email: 'harish@rajkotengg.in', company: 'Rajkot Engineering Works', city: 'Rajkot', state: 'Gujarat', years: 19, trades: 540, trust: 89, categories: ['Machinery', 'Electronics'], bio: 'CNC-machined auto & pump components exporter. IATF 16949 certified. Casting and forging capabilities.', gst: 1, iec: 1, msme: 1 },
   ];
 
   const exporterIds: string[] = [];
@@ -667,6 +731,16 @@ function autoSeed() {
     { seller: 8, name: 'MS Angle Iron (Structural)', hs: '7216.21', cat: 'Machinery', moq: 20, unit: 'MT', pMin: 550, pMax: 650, desc: 'Mild steel angle iron. IS 2062 grade. Available in all standard sizes. BIS certified.', state: 'Punjab', certs: ['BIS', 'ISO 9001'] },
     { seller: 9, name: 'Genuine Leather Messenger Bags', hs: '4202.21', cat: 'Textiles', moq: 200, unit: 'pieces', pMin: 25, pMax: 55, desc: 'Full grain leather messenger bags. Vegetable tanned. Custom embossing available. CLE member.', state: 'Uttar Pradesh', certs: ['CLE', 'LWG'] },
     { seller: 9, name: 'Leather Safety Gloves (Industrial)', hs: '4203.29', cat: 'Textiles', moq: 5000, unit: 'pairs', pMin: 2, pMax: 5, desc: 'Split leather safety gloves. CE marked. EN 388 certified. Reinforced palm for heavy duty use.', state: 'Uttar Pradesh', certs: ['CE', 'EN 388'] },
+    { seller: 10, name: 'Assam CTC Black Tea (BOP Grade)', hs: '0902.40', cat: 'Agriculture', moq: 5, unit: 'MT', pMin: 2200, pMax: 3000, desc: 'Strong, bright Assam CTC BOP tea. Tea Board registered. Available loose or in bulk paper sacks.', state: 'Assam', certs: ['Tea Board', 'FSSAI', 'ISO 22000'] },
+    { seller: 10, name: 'Orthodox Whole Leaf Tea (TGFOP)', hs: '0902.30', cat: 'Agriculture', moq: 2, unit: 'MT', pMin: 4500, pMax: 7000, desc: 'Premium orthodox TGFOP whole-leaf Assam tea. Single-estate. Ideal for specialty and gift markets.', state: 'Assam', certs: ['Tea Board', 'Rainforest Alliance'] },
+    { seller: 11, name: 'Arabica Green Coffee Beans (Plantation A)', hs: '0901.11', cat: 'Agriculture', moq: 18, unit: 'MT', pMin: 3800, pMax: 4800, desc: 'Washed Arabica Plantation A green beans from Coorg. Screen 17/18. Fairtrade & Rainforest Alliance certified.', state: 'Karnataka', certs: ['Fairtrade', 'Rainforest Alliance', 'Coffee Board'] },
+    { seller: 11, name: 'Robusta Cherry AB Green Beans', hs: '0901.11', cat: 'Agriculture', moq: 18, unit: 'MT', pMin: 2600, pMax: 3200, desc: 'Robusta Cherry AB, natural process. Full body, low acidity. Suited for espresso blends.', state: 'Karnataka', certs: ['Coffee Board', 'ISO 9001'] },
+    { seller: 12, name: 'Frozen Vannamei Shrimp (HLSO)', hs: '0306.17', cat: 'Agriculture', moq: 10, unit: 'MT', pMin: 5500, pMax: 8500, desc: 'Head-less shell-on Vannamei shrimp. Various counts (16/20–71/90). IQF. HACCP & BAP certified.', state: 'Andhra Pradesh', certs: ['HACCP', 'BAP', 'EU-Approved'] },
+    { seller: 12, name: 'Frozen Cuttlefish Whole Cleaned', hs: '0307.43', cat: 'Agriculture', moq: 5, unit: 'MT', pMin: 3200, pMax: 4200, desc: 'Whole cleaned cuttlefish, IQF. Sizes U/3 to U/10. Export-grade marine product with health certificate.', state: 'Andhra Pradesh', certs: ['HACCP', 'MPEDA'] },
+    { seller: 13, name: 'Leather Formal Shoes (Goodyear Welt)', hs: '6403.99', cat: 'Handicrafts', moq: 300, unit: 'pairs', pMin: 18, pMax: 42, desc: 'Full-grain leather formal shoes. Goodyear welted construction. OEM for European brands. Custom sizing.', state: 'Uttar Pradesh', certs: ['CFC', 'LWG'] },
+    { seller: 13, name: 'PU Safety Boots (Steel Toe)', hs: '6402.91', cat: 'Handicrafts', moq: 1000, unit: 'pairs', pMin: 8, pMax: 16, desc: 'PU injected safety boots with steel toe cap. EN ISO 20345 S3 rated. Oil and slip resistant sole.', state: 'Uttar Pradesh', certs: ['CE', 'EN ISO 20345'] },
+    { seller: 14, name: 'CNC Machined Pump Components', hs: '8413.91', cat: 'Machinery', moq: 500, unit: 'pieces', pMin: 3, pMax: 15, desc: 'Precision CNC-machined pump parts in SS/CI/brass. Drawing-based manufacturing. IATF 16949 certified.', state: 'Gujarat', certs: ['IATF 16949', 'ISO 9001'] },
+    { seller: 14, name: 'Ductile Iron Castings (Machined)', hs: '7325.99', cat: 'Machinery', moq: 5, unit: 'MT', pMin: 1200, pMax: 1900, desc: 'Ductile iron castings, machined and painted. 0.5–150 kg. In-house foundry, forging and machining.', state: 'Gujarat', certs: ['ISO 9001', 'PPAP'] },
   ];
 
   for (const p of products) {
@@ -1010,7 +1084,7 @@ export function createListing(userId: string, data: {
   return id;
 }
 
-export function getListings(filters?: { type?: string; country?: string }) {
+export function getListings(filters?: { type?: string; country?: string; limit?: number; offset?: number }) {
   const d = getDb();
   let query = `
     SELECT ml.*, u.name as user_name, u.company, u.kyc_status
@@ -1018,10 +1092,14 @@ export function getListings(filters?: { type?: string; country?: string }) {
     JOIN users u ON ml.user_id = u.id
     WHERE ml.status = 'ACTIVE'
   `;
-  const params: string[] = [];
+  const params: (string | number)[] = [];
   if (filters?.type) { query += ' AND ml.type = ?'; params.push(filters.type); }
   if (filters?.country) { query += ' AND ml.country LIKE ?'; params.push(`%${filters.country}%`); }
-  query += ' ORDER BY ml.created_at DESC';
+  // Always bound the result set — previously unbounded (BUG-H07).
+  const limit = Math.min(Math.max(filters?.limit ?? 50, 1), 100);
+  const offset = Math.max(filters?.offset ?? 0, 0);
+  query += ' ORDER BY ml.created_at DESC LIMIT ? OFFSET ?';
+  params.push(limit, offset);
 
   return d.prepare(query).all(...params);
 }
@@ -2057,10 +2135,13 @@ export function getCompaniesByHSCode(hsCode: string): { importers: BolCompany[];
   };
 }
 
-export function getRealImportersByHSCode(hsCode: string, limit = 50): Array<{
+export interface RealImporter {
   canonical_name: string; shipment_count: number; total_value_usd: number;
   last_shipment: string; source_countries: string;
-}> {
+  gstin: string | null; iec_code: string | null; city: string | null; state: string | null; country: string | null;
+}
+
+export function getRealImportersByHSCode(hsCode: string, limit = 50): RealImporter[] {
   const d = getDb();
   const prefix = hsCode.replace(/\./g, '').substring(0, 6);
   return d.prepare(`
@@ -2069,7 +2150,8 @@ export function getRealImportersByHSCode(hsCode: string, limit = 50): Array<{
       COUNT(s.id) as shipment_count,
       COALESCE(SUM(s.declared_value_usd), 0) as total_value_usd,
       MAX(s.shipment_date) as last_shipment,
-      GROUP_CONCAT(DISTINCT s.origin_country) as source_countries
+      GROUP_CONCAT(DISTINCT s.origin_country) as source_countries,
+      c.gstin, c.iec_code, c.city, c.state, c.country
     FROM shipments s
     JOIN bol_companies c ON s.importer_id = c.id
     WHERE replace(s.hs_code, '.', '') LIKE ?
@@ -2078,7 +2160,7 @@ export function getRealImportersByHSCode(hsCode: string, limit = 50): Array<{
     GROUP BY c.canonical_name
     ORDER BY shipment_count DESC
     LIMIT ?
-  `).all(prefix + '%', limit) as Array<{ canonical_name: string; shipment_count: number; total_value_usd: number; last_shipment: string; source_countries: string }>;
+  `).all(prefix + '%', limit) as RealImporter[];
 }
 
 export interface ShipmentAlert {
