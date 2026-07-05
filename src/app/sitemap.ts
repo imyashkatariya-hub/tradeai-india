@@ -1,19 +1,11 @@
 import type { MetadataRoute } from 'next';
+import { SITE_URL } from '@/lib/seo';
+import { getAllToolSlugs } from '@/lib/tool-details';
 
-const BASE_URL = 'https://tradeai-india.onrender.com';
+const BASE_URL = SITE_URL;
 
-const TOOL_SLUGS = [
-  'hs-code-classifier',
-  'duty-calculator',
-  'document-checker',
-  'landed-cost-calculator',
-  'buyer-finder',
-  'sanctions-checker',
-  'freight-predictor',
-  'packaging-compliance',
-  'trade-intelligence',
-  'trade-finance',
-];
+// Pulled from the tool catalogue so new tool pages appear in the sitemap automatically.
+const TOOL_SLUGS = getAllToolSlugs();
 
 const BLOG_SLUGS = [
   'hs-code-guide',

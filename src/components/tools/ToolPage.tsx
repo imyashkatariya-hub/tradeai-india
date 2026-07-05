@@ -655,7 +655,7 @@ export default function ToolPage({ toolId, title, description, icon, fields, exa
     </div>
     <div class="footer-right">
       &copy; ${new Date().getFullYear()} TradeAI India<br/>
-      tradeai-india.onrender.com
+      ${(process.env.NEXT_PUBLIC_SITE_URL || 'https://tradeai-india.onrender.com').replace(/^https?:\/\//, '')}
     </div>
   </div>
 </body>

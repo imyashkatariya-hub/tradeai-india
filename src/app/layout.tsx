@@ -4,6 +4,7 @@ import SessionProvider from "@/components/SessionProvider";
 import { CurrencyProvider } from "@/components/CurrencyProvider";
 import { Toaster } from "react-hot-toast";
 import ErrorBoundary from "@/components/ErrorBoundary";
+import { SITE_URL, organizationSchema } from "@/lib/seo";
 
 export const metadata: Metadata = {
   title: {
@@ -20,7 +21,7 @@ export const metadata: Metadata = {
     'UN Comtrade India', 'verified trade data India', 'official export import data',
     'UN trade statistics', 'market opportunity finder',
   ],
-  metadataBase: new URL('https://tradeai-india.onrender.com'),
+  metadataBase: new URL(SITE_URL),
   alternates: { canonical: '/' },
   openGraph: {
     type: 'website',
@@ -28,12 +29,13 @@ export const metadata: Metadata = {
     siteName: 'TradeAI India',
     title: "TradeAI India — AI-Powered Import/Export Platform",
     description: "10 AI tools for Indian traders: HS codes, duty calculation, document checking, buyer finding & more. Free to start.",
-    images: [{ url: '/og-default.png', width: 1200, height: 630, alt: 'TradeAI India Platform' }],
+    images: [{ url: '/og-image', width: 1200, height: 630, alt: 'TradeAI India Platform' }],
   },
   twitter: {
     card: 'summary_large_image',
     title: "TradeAI India — AI Import/Export Platform",
     description: "10 AI tools for Indian traders. HS codes, duty calculation, compliance & more.",
+    images: ['/og-image'],
   },
   robots: { index: true, follow: true },
 };
@@ -56,19 +58,7 @@ export default function RootLayout({
       <body className="antialiased" suppressHydrationWarning>
         <script
           type="application/ld+json"
-          dangerouslySetInnerHTML={{
-            __html: JSON.stringify({
-              '@context': 'https://schema.org',
-              '@type': 'Organization',
-              name: 'TradeAI India',
-              url: 'https://tradeai-india.onrender.com',
-              description: "India's only AI trade platform powered by UN Comtrade official data. Real export-import intelligence for Indian traders.",
-              foundingDate: '2024',
-              address: { '@type': 'PostalAddress', addressLocality: 'Mumbai', addressRegion: 'Maharashtra', addressCountry: 'IN' },
-              contactPoint: { '@type': 'ContactPoint', email: 'hello@tradeai.in', contactType: 'customer service' },
-              sameAs: ['https://comtradeapi.un.org'],
-            }),
-          }}
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(organizationSchema()) }}
         />
         <SessionProvider>
           <CurrencyProvider>

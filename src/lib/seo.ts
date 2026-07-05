@@ -2,7 +2,14 @@
 
 import type { Metadata } from 'next';
 
-const SITE_URL = process.env.SITE_URL || process.env.NEXTAUTH_URL || 'https://tradeai-india.onrender.com';
+// Single source of truth for the site's public origin. Switch the whole app to a
+// custom domain by setting SITE_URL (+ NEXTAUTH_URL) — one env var, no code edits.
+export const SITE_URL = (
+  process.env.SITE_URL ||
+  process.env.NEXT_PUBLIC_SITE_URL ||
+  process.env.NEXTAUTH_URL ||
+  'https://tradeai-india.onrender.com'
+).replace(/\/$/, '');
 const SITE_NAME = 'TradeAI India';
 
 export function generatePageMeta({
@@ -17,7 +24,7 @@ export function generatePageMeta({
   image?: string;
 }): Metadata {
   const url = `${SITE_URL}${path}`;
-  const ogImage = image || `${SITE_URL}/og-default.png`;
+  const ogImage = image || `${SITE_URL}/og-image`;
 
   return {
     title,

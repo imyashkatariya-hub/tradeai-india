@@ -1,7 +1,7 @@
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getToolBySlug, getAllToolSlugs } from '@/lib/tool-details';
-import { generatePageMeta, softwareAppSchema } from '@/lib/seo';
+import { generatePageMeta, softwareAppSchema, faqPageSchema, breadcrumbSchema } from '@/lib/seo';
 import ToolDetailClient from './ToolDetailClient';
 
 export async function generateStaticParams() {
@@ -24,14 +24,27 @@ export default async function ToolDetailPage({ params }: { params: Promise<{ slu
   const tool = getToolBySlug(slug);
   if (!tool) notFound();
 
-  const schema = softwareAppSchema(tool);
+  // Emit SoftwareApplication + FAQPage + Breadcrumb structured data so the tool
+  // page is eligible for rich results and FAQ snippets in Google.
+  const schemas: object[] = [
+    softwareAppSchema(tool),
+    breadcrumbSchema([
+      { name: 'Home', url: '/' },
+      { name: 'Tools', url: '/#tools' },
+      { name: tool.title, url: `/tool/${slug}` },
+    ]),
+  ];
+  if (tool.faqs?.length) schemas.push(faqPageSchema(tool.faqs));
 
   return (
     <>
-      <script
-        type="application/ld+json"
-        dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
-      />
+      {schemas.map((schema, i) => (
+        <script
+          key={i}
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: JSON.stringify(schema) }}
+        />
+      ))}
       <ToolDetailClient slug={slug} />
     </>
   );
