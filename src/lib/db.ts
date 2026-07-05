@@ -60,7 +60,10 @@ export function decryptField(ciphertext: string): string {
   }
 }
 
-const DB_PATH = path.join(process.cwd(), 'tradeai.db');
+// DATABASE_PATH lets the SQLite file live on a mounted persistent disk (e.g. a
+// Render disk at /var/data) instead of the ephemeral project dir, which is wiped
+// on every deploy. Set DATABASE_PATH=/var/data/tradeai.db in production.
+const DB_PATH = process.env.DATABASE_PATH || path.join(process.cwd(), 'tradeai.db');
 
 let db: Database.Database;
 

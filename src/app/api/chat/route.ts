@@ -6,6 +6,15 @@ import { getDemoChatResponse } from '@/lib/demo-responses';
 import Anthropic from '@anthropic-ai/sdk';
 
 const MODEL = 'claude-opus-4-5-20251101';
+const HAIKU_MODEL = 'claude-haiku-4-5-20251001';
+
+// Route trivial pleasantries (greetings, thanks, yes/no) to cheap Haiku;
+// substantive trade questions keep the capable model.
+function isTrivialTurn(msg: string): boolean {
+  const t = (msg || '').trim().toLowerCase();
+  if (t.length > 40) return false;
+  return /^(hi|hii|hello|hey|namaste|thanks|thank you|thankyou|ok|okay|great|nice|cool|got it|yes|no|bye|good morning|good evening|good afternoon)\b/.test(t);
+}
 
 export async function POST(req: Request) {
   try {
@@ -71,9 +80,10 @@ export async function POST(req: Request) {
       async start(controller) {
         try {
           const stream = anthropic.messages.stream({
-            model: MODEL,
+            model: isTrivialTurn(message) ? HAIKU_MODEL : MODEL,
             max_tokens: 4096,
-            system: TOOL_PROMPTS['tradeguide'],
+            // Cache the large TradeGuide system prompt across turns (~5-min TTL).
+            system: [{ type: 'text', text: TOOL_PROMPTS['tradeguide'], cache_control: { type: 'ephemeral' } }],
             messages,
           });
 

@@ -54,12 +54,19 @@ function handleAnthropicError(error: unknown): never {
   );
 }
 
+// Wrap a system prompt so Anthropic caches it across calls (~5-min TTL). Tool
+// and TradeGuide system prompts are large and reused, so this cuts input-token
+// cost substantially on cache hits.
+function cachedSystem(systemPrompt: string): Anthropic.MessageCreateParams['system'] {
+  return [{ type: 'text', text: systemPrompt, cache_control: { type: 'ephemeral' } }];
+}
+
 export async function queryTool(toolName: string, systemPrompt: string, userQuery: string) {
   try {
     const response = await anthropic.messages.create({
       model: 'claude-sonnet-4-5',
       max_tokens: 4096,
-      system: systemPrompt,
+      system: cachedSystem(systemPrompt),
       messages: [{ role: 'user', content: userQuery }],
     });
 
@@ -80,7 +87,7 @@ export async function queryToolWithContext(
     const response = await anthropic.messages.create({
       model: 'claude-sonnet-4-5',
       max_tokens: 4096,
-      system: systemPrompt,
+      system: cachedSystem(systemPrompt),
       messages,
     });
 
@@ -117,7 +124,7 @@ export async function queryToolWithImage(
     const response = await anthropic.messages.create({
       model: 'claude-sonnet-4-5',
       max_tokens: 4096,
-      system: systemPrompt,
+      system: cachedSystem(systemPrompt),
       messages: [{ role: 'user', content }],
     });
 
@@ -137,7 +144,7 @@ export async function streamChat(
     const stream = anthropic.messages.stream({
       model: 'claude-sonnet-4-5',
       max_tokens: 4096,
-      system: systemPrompt,
+      system: cachedSystem(systemPrompt),
       messages,
     });
     return stream;
