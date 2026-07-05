@@ -2,9 +2,13 @@
 
 import Link from 'next/link';
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import { useState, useEffect } from 'react';
 import { LogoFull } from '@/components/Logo';
-import ChatWidget from '@/components/ChatWidget';
+
+// Lazy-load the floating chat widget so framer-motion stays out of the
+// landing page's first-load JS. It mounts after the page is interactive.
+const ChatWidget = dynamic(() => import('@/components/ChatWidget'), { ssr: false });
 import {
   Menu, X, ChevronDown, ChevronRight, ArrowRight, CheckCircle,
   Search, Calculator, FileCheck, DollarSign, Users, Ship,

@@ -14,8 +14,10 @@ import {
   Landmark, ClipboardCheck, Network, Cpu, ScrollText, ChevronDown,
 } from 'lucide-react';
 import Image from 'next/image';
+import dynamic from 'next/dynamic';
 import { LogoFull } from '@/components/Logo';
-import ChatWidget from '@/components/ChatWidget';
+
+const ChatWidget = dynamic(() => import('@/components/ChatWidget'), { ssr: false });
 
 /* ─── Nav links (shared with landing page) ─── */
 const toolLinks = [
