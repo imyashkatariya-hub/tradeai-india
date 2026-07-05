@@ -495,6 +495,11 @@ function initDb() {
   syncAdminPassword();
 }
 
+// The admin logs in via an env fast-path (auth.ts) that assigns this fixed id
+// without a DB lookup. The admin's users row MUST use the same id, or every
+// FK-referencing write by the admin (workflows, listings, messages) fails.
+export const ADMIN_USER_ID = 'admin-master';
+
 // ── Sync admin password from env on every startup ──
 function syncAdminPassword() {
   const adminEmail = process.env.ADMIN_EMAIL;
@@ -505,14 +510,17 @@ function syncAdminPassword() {
 
   if (!user) {
     // Admin doesn't exist (DB was wiped on redeploy) — create them
-    const masterId = crypto.randomUUID();
+    const masterId = ADMIN_USER_ID;
     db.prepare(`INSERT INTO users (id, name, email, password, company, role, user_type, subscription_tier, query_limit, queries_used, kyc_status, trust_score, is_verified, gst_verified, iec_verified, city, state, years_in_business, total_trades, bio, export_categories) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(masterId, process.env.ADMIN_NAME || 'Admin', adminEmail, bcrypt.hashSync(adminPassword, 12), process.env.ADMIN_COMPANY || 'TradeAI India', 'EXPORTER', 'indian_exporter', 'ENTERPRISE', 999999, 0, 'ELITE', 95, 1, 1, 1, 'Mumbai', 'Maharashtra', 10, 250, 'Platform admin and verified exporter.', '["Technology","Software"]');
     console.log('[TradeAI] Admin account auto-created from env vars.');
     return;
   }
 
-  // Always force-update admin to ENTERPRISE with unlimited access
+  // Force-update admin to ENTERPRISE with unlimited access. We intentionally do
+  // NOT change the row id here — an existing admin may have FK-dependent rows,
+  // and changing the PK would orphan them. Fresh boots hit the create branch
+  // above, which already assigns ADMIN_USER_ID.
   const hashed = bcrypt.hashSync(adminPassword, 12);
   db.prepare('UPDATE users SET password = ?, subscription_tier = ?, query_limit = ?, kyc_status = ?, is_verified = ?, trust_score = ? WHERE email = ?')
     .run(hashed, 'ENTERPRISE', 999999, 'ELITE', 1, 95, adminEmail);
@@ -532,7 +540,7 @@ export function forceCreateAdmin(): { success: boolean; message: string; email?:
   // Delete existing admin and recreate fresh
   d.prepare('DELETE FROM users WHERE email = ?').run(adminEmail);
 
-  const masterId = crypto.randomUUID();
+  const masterId = ADMIN_USER_ID;
   d.prepare(`INSERT INTO users (id, name, email, password, company, role, user_type, subscription_tier, query_limit, queries_used, kyc_status, trust_score, is_verified, gst_verified, iec_verified, city, state, years_in_business, total_trades, bio, export_categories) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
     .run(masterId, process.env.ADMIN_NAME || 'Admin', adminEmail, bcrypt.hashSync(adminPassword, 12), process.env.ADMIN_COMPANY || 'TradeAI India', 'EXPORTER', 'indian_exporter', 'ENTERPRISE', 999999, 0, 'ELITE', 95, 1, 1, 1, 'Mumbai', 'Maharashtra', 10, 250, 'Platform admin.', '["Technology","Software"]');
 
@@ -592,7 +600,7 @@ function autoSeed() {
   const adminEmail = process.env.ADMIN_EMAIL;
   const adminPassword = process.env.ADMIN_PASSWORD;
   if (adminEmail && adminPassword) {
-    const masterId = crypto.randomUUID();
+    const masterId = ADMIN_USER_ID;
     db.prepare(`INSERT INTO users (id, name, email, password, company, role, user_type, subscription_tier, query_limit, kyc_status, trust_score, is_verified, gst_verified, iec_verified, city, state, years_in_business, total_trades, bio, export_categories) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
       .run(masterId, process.env.ADMIN_NAME || 'Admin', adminEmail, bcrypt.hashSync(adminPassword, 12), process.env.ADMIN_COMPANY || 'TradeAI India', 'EXPORTER', 'indian_exporter', 'ENTERPRISE', 999999, 'ELITE', 95, 1, 1, 1, 'Mumbai', 'Maharashtra', 10, 250, 'Platform admin and verified exporter.', '["Technology","Software"]');
     console.log('[TradeAI] Admin account created.');

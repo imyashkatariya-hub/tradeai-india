@@ -9,6 +9,7 @@ export const dynamic = 'force-dynamic';
 
 // POST /api/agent/workflow — streams SSE events while executing steps
 export async function POST(req: Request) {
+ try {
   const session = await getServerSession(authOptions);
   if (!session?.user) {
     return new Response(JSON.stringify({ error: 'Unauthorized' }), { status: 401 });
@@ -112,4 +113,11 @@ export async function POST(req: Request) {
       'Connection': 'keep-alive',
     },
   });
+ } catch (err) {
+    console.error('[agent/workflow]', err);
+    return new Response(
+      JSON.stringify({ error: err instanceof Error ? err.message : 'Failed to start workflow' }),
+      { status: 500, headers: { 'Content-Type': 'application/json' } },
+    );
+ }
 }
