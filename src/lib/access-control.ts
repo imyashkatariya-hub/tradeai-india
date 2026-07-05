@@ -18,6 +18,7 @@ export const FREE_TOOLS = [
 // ── LOCKED/PRO TOOLS — Require subscription ──
 export const LOCKED_TOOLS = [
   'buyer-finder',
+  'compliance',            // consolidated workspace: customs-assistant + compliance-dashboard + smart-doc-processor + icegate-dgft
   'trade-finance',
   'document-generator',
   'customs-assistant',
@@ -42,6 +43,7 @@ export const TOOL_NAMES: Record<string, string> = {
   'document-checker': 'Document Checker',
   'landed-cost': 'Landed Cost Calculator',
   'buyer-finder': 'Buyer/Supplier Finder',
+  'compliance': 'Compliance Workspace',
   'sanctions-checker': 'Sanctions Checker',
   'freight-predictor': 'Freight Predictor',
   'packaging-compliance': 'Packaging Compliance',
@@ -84,7 +86,7 @@ export const TIER_CONFIG: Record<SubscriptionTier, TierConfig> = {
     label: 'Starter',
     queryLimit: 999999,
     botLimit: 50,
-    allowedTools: [...FREE_TOOLS, 'buyer-finder', 'trade-finance', 'document-generator', 'customs-assistant', 'fta-finder'],
+    allowedTools: [...FREE_TOOLS, 'buyer-finder', 'compliance', 'trade-finance', 'document-generator', 'customs-assistant', 'fta-finder'],
     price: '₹999/month',
     badge: 'Starter',
   },

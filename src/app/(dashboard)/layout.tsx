@@ -25,7 +25,6 @@ const freeToolLinks = [
   { href: '/tools/landed-cost', image: '/icons/3d/landed-cost.png', label: 'Landed / Export Cost', toolId: 'landed-cost' },
   { href: '/tools/sanctions-checker', image: '/icons/3d/sanctions.png', label: 'Sanctions Checker', toolId: 'sanctions-checker' },
   { href: '/tools/freight-predictor', image: '/icons/3d/freight.png', label: 'Freight Predictor', toolId: 'freight-predictor' },
-  { href: '/tools/packaging-compliance', image: '/icons/3d/packaging.png', label: 'Packaging Compliance', toolId: 'packaging-compliance' },
   { href: '/tools/trade-intelligence', image: '/icons/3d/trade-intel.png', label: 'Trade Intelligence', toolId: 'trade-intelligence' },
   { href: '/tools/market-opportunity', image: '/icons/3d/market-finder.png', label: 'Market Finder', toolId: 'market-opportunity' },
 ];
@@ -33,16 +32,9 @@ const freeToolLinks = [
 // ── Locked/PRO tools section ──
 const lockedToolLinks = [
   { href: '/tools/buyer-finder', image: '/icons/3d/buyer-finder.png', label: 'Buyer/Supplier Finder', toolId: 'buyer-finder' },
-  { href: '/tools/trade-finance', image: '/icons/3d/trade-finance.png', label: 'Trade Finance', toolId: 'trade-finance' },
+  { href: '/tools/compliance', image: '/icons/3d/compliance.png', label: 'Compliance Workspace', toolId: 'compliance' },
   { href: '/tools/document-generator', image: '/icons/3d/doc-generator.png', label: 'Document Generator', toolId: 'document-generator' },
-  { href: '/tools/customs-assistant', image: '/icons/3d/customs.png', label: 'Customs Assistant', toolId: 'customs-assistant' },
   { href: '/tools/fta-finder', image: '/icons/3d/fta-finder.png', label: 'FTA Benefit Finder', toolId: 'fta-finder' },
-  { href: '/tools/shipment-search', image: '/icons/3d/trade-intel-pro.png', label: 'Shipment Search', toolId: 'shipment-search', badge: 'NEW' },
-  { href: '/tools/trade-intelligence-pro', image: '/icons/3d/trade-intel-pro.png', label: 'Trade Intel Pro', toolId: 'trade-intelligence-pro' },
-  { href: '/tools/smart-doc-processor', image: '/icons/3d/smart-doc.png', label: 'Smart Doc Processor', toolId: 'smart-doc-processor' },
-  { href: '/tools/icegate-dgft', image: '/icons/3d/icegate.png', label: 'ICEGATE & DGFT', toolId: 'icegate-dgft' },
-  { href: '/tools/compliance-dashboard', image: '/icons/3d/compliance.png', label: 'Compliance Dashboard', toolId: 'compliance-dashboard' },
-  { href: '/tools/supply-chain', image: '/icons/3d/supply-chain.png', label: 'Supply Chain', toolId: 'supply-chain' },
 ];
 
 const platformLinks = [
