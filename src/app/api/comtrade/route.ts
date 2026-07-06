@@ -27,7 +27,8 @@ function cleanHsCode(raw: string): string {
   return digits.slice(0, 6);
 }
 
-async function comtradeFetch(params: Record<string, string>, apiKey: string) {
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function comtradeFetch(params: Record<string, string>, apiKey: string, attempt = 0): Promise<any> {
   const qs = new URLSearchParams({ ...params, includeDesc: 'true' });
   const url = `${BASE}?${qs.toString()}`;
   console.log('[Comtrade] Fetching:', url);
@@ -35,11 +36,18 @@ async function comtradeFetch(params: Record<string, string>, apiKey: string) {
     headers: { 'Ocp-Apim-Subscription-Key': apiKey },
     next: { revalidate: 0 },
   });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Comtrade ${res.status}: ${text.slice(0, 200)}`);
+  if (res.ok) return res.json();
+
+  // Retry transient rate-limit / server errors with backoff (1s, 2s, 4s).
+  if ((res.status === 429 || res.status >= 500) && attempt < 3) {
+    await new Promise((r) => setTimeout(r, 1000 * Math.pow(2, attempt)));
+    return comtradeFetch(params, apiKey, attempt + 1);
   }
-  return res.json();
+  const text = await res.text();
+  if (res.status === 429) {
+    throw new Error('UN Comtrade is rate-limiting free requests right now. Please try again in a few seconds — results are cached once loaded.');
+  }
+  throw new Error(`Comtrade ${res.status}: ${text.slice(0, 200)}`);
 }
 
 export async function GET(req: NextRequest) {

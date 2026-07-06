@@ -44,18 +44,27 @@ const TIER_LIMITS: Record<string, number> = {
   ENTERPRISE: 9999,
 };
 
-// ── Comtrade fetch helper ──
-async function comtradeFetch(params: Record<string, string>, apiKey: string) {
+// ── Comtrade fetch helper (retries on 429/5xx — the free tier rate-limits bursts) ──
+// eslint-disable-next-line @typescript-eslint/no-explicit-any
+async function comtradeFetch(params: Record<string, string>, apiKey: string, attempt = 0): Promise<any> {
   const qs = new URLSearchParams({ ...params, includeDesc: 'true' });
   const url = `${BASE}?${qs.toString()}`;
   const res = await fetch(url, {
     headers: { 'Ocp-Apim-Subscription-Key': apiKey },
   });
-  if (!res.ok) {
-    const text = await res.text();
-    throw new Error(`Comtrade ${res.status}: ${text.slice(0, 200)}`);
+  if (res.ok) return res.json();
+
+  // Retry transient rate-limit / server errors with backoff (1s, 2s, 4s).
+  if ((res.status === 429 || res.status >= 500) && attempt < 3) {
+    const waitMs = 1000 * Math.pow(2, attempt);
+    await new Promise((r) => setTimeout(r, waitMs));
+    return comtradeFetch(params, apiKey, attempt + 1);
   }
-  return res.json();
+  const text = await res.text();
+  if (res.status === 429) {
+    throw new Error('UN Comtrade is rate-limiting free requests right now. Please try again in a few seconds — results are cached once loaded.');
+  }
+  throw new Error(`Comtrade ${res.status}: ${text.slice(0, 200)}`);
 }
 
 // ── Opportunity score calculation ──
