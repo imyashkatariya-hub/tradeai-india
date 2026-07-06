@@ -20,6 +20,7 @@ interface Opportunity {
   indiaSharePercent: number;
   growthRate: number;
   marketStatus: string;
+  fta?: { hasAgreement: boolean; agreement?: string; short?: string };
 }
 
 interface ScanResult {
@@ -500,6 +501,14 @@ export default function MarketOpportunityPage() {
                       </span>
                       <h3 className="text-lg font-semibold text-text-primary">{opp.countryName}</h3>
                       <StatusBadge status={opp.marketStatus} />
+                      {opp.fta?.hasAgreement && (
+                        <span
+                          title={`${opp.fta.agreement} in force — preferential duty may apply. Verify the exact rate & rules of origin on DGFT.`}
+                          className="inline-flex items-center gap-1 text-[11px] font-semibold px-2 py-0.5 rounded-full bg-green-100 text-green-700 border border-green-200"
+                        >
+                          🤝 {opp.fta.short} — duty advantage
+                        </span>
+                      )}
                     </div>
                     <ScoreBadge score={opp.opportunityScore} />
                   </div>

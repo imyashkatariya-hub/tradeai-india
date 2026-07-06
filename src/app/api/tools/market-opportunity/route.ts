@@ -2,6 +2,7 @@ import { NextRequest, NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { getAvailableYears } from '@/app/api/comtrade/available-years/route';
+import { getFtaForCountry } from '@/lib/fta-partners';
 
 // DB imports — wrapped because DB might be unavailable
 let incrementQueryCount: ((userId: string) => void) | null = null;
@@ -284,15 +285,23 @@ async function handleOpportunityScan(
     const growthRate = 5;
     const score = calculateScore(totalImports, fromIndia, growthRate, maxMarketSize);
 
+    const fta = getFtaForCountry(countryCode);
+    // An in-force FTA is a genuine duty advantage for an Indian exporter, so it
+    // lifts the ranking modestly (transparent +8, capped at 100).
+    const rankedScore = fta ? Math.min(100, score + 8) : score;
     opportunities.push({
       countryCode,
       countryName,
-      opportunityScore: score,
+      opportunityScore: rankedScore,
       totalImports,
       fromIndia,
       indiaSharePercent: Math.round(indiaShare * 100) / 100,
       growthRate,
       marketStatus: getMarketStatus(score),
+      // FTA advantage: whether India has an in-force trade agreement with this
+      // destination (a fact). The preferential rate itself must be verified on
+      // DGFT — we never show a fabricated rate.
+      fta: fta ? { hasAgreement: true, agreement: fta.agreement, short: fta.short } : { hasAgreement: false },
     });
   }
 
