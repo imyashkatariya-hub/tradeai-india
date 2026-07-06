@@ -24,7 +24,9 @@ const freeToolLinks = [
   { href: '/tools/document-checker', image: '/icons/3d/doc-checker.png', label: 'Document Checker', toolId: 'document-checker' },
   { href: '/tools/landed-cost', image: '/icons/3d/landed-cost.png', label: 'Landed / Export Cost', toolId: 'landed-cost' },
   { href: '/tools/sanctions-checker', image: '/icons/3d/sanctions.png', label: 'Sanctions Checker', toolId: 'sanctions-checker' },
-  { href: '/tools/freight-predictor', image: '/icons/3d/freight.png', label: 'Freight Predictor', toolId: 'freight-predictor' },
+  // Freight Predictor demoted from the primary nav until grounded in live rate
+  // data — it only produces clearly-labelled AI estimates (Phase 2 #7). Still
+  // reachable at /tools/freight-predictor.
   { href: '/tools/trade-intelligence', image: '/icons/3d/trade-intel.png', label: 'Trade Intelligence', toolId: 'trade-intelligence' },
   { href: '/tools/market-opportunity', image: '/icons/3d/market-finder.png', label: 'Market Finder', toolId: 'market-opportunity' },
 ];

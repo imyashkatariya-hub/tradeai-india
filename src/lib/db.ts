@@ -465,6 +465,22 @@ function initDb() {
     CREATE INDEX IF NOT EXISTS idx_payments_order ON payments(razorpay_order_id);
     CREATE INDEX IF NOT EXISTS idx_payments_status ON payments(status);
 
+    -- ── Official ITC-HS grounding reference (GST + BCD + policy per HS code) ──
+    -- Populated from official CBIC/DGFT datasets via scripts/ingest-hs-reference.ts.
+    -- Every rate carries a source + effective_date so it can be shown as verified,
+    -- not an AI estimate.
+    CREATE TABLE IF NOT EXISTS hs_reference (
+      hs_code TEXT PRIMARY KEY,
+      description TEXT NOT NULL,
+      gst_rate REAL,
+      bcd_rate REAL,
+      policy TEXT,
+      source TEXT NOT NULL,
+      effective_date TEXT,
+      updated_at TEXT DEFAULT (datetime('now'))
+    );
+    CREATE INDEX IF NOT EXISTS idx_hs_reference_code ON hs_reference(hs_code);
+
     -- ── AI Trade Agent: multi-step workflows ──
     CREATE TABLE IF NOT EXISTS trade_workflows (
       id TEXT PRIMARY KEY,
@@ -2161,6 +2177,57 @@ export function getRealImportersByHSCode(hsCode: string, limit = 50): RealImport
     ORDER BY shipment_count DESC
     LIMIT ?
   `).all(prefix + '%', limit) as RealImporter[];
+}
+
+// ── ITC-HS grounding reference (official GST/BCD per HS code) ──
+
+export interface HsReference {
+  hs_code: string; description: string; gst_rate: number | null; bcd_rate: number | null;
+  policy: string | null; source: string; effective_date: string | null;
+}
+
+// Exact match, then 8→6→4-digit prefix fallback (rates are usually stable at heading level).
+export function getHsReference(hsCode: string): HsReference | undefined {
+  const d = getDb();
+  const clean = hsCode.replace(/\D/g, '');
+  for (const len of [clean.length, 8, 6, 4]) {
+    const key = clean.substring(0, len);
+    if (!key) continue;
+    const row = d.prepare('SELECT * FROM hs_reference WHERE hs_code = ? OR replace(hs_code, \'.\', \'\') = ?').get(key, key) as HsReference | undefined;
+    if (row) return row;
+  }
+  return undefined;
+}
+
+export function countHsReference(): number {
+  const d = getDb();
+  try { return (d.prepare('SELECT COUNT(*) c FROM hs_reference').get() as { c: number }).c; } catch { return 0; }
+}
+
+// Compact grounding block injected into the HS-code prompt so the model cites
+// official rates for known codes instead of guessing. Capped to keep tokens sane.
+export function getHsReferenceForPrompt(limit = 400): string {
+  const d = getDb();
+  let rows: HsReference[] = [];
+  try {
+    rows = d.prepare('SELECT hs_code, description, gst_rate, bcd_rate, policy, source, effective_date FROM hs_reference ORDER BY hs_code LIMIT ?').all(limit) as HsReference[];
+  } catch { return ''; }
+  if (rows.length === 0) return '';
+  const src = rows[0].source;
+  const eff = rows[0].effective_date ? ` (effective ${rows[0].effective_date})` : '';
+  const lines = rows.map(r => `${r.hs_code} | ${r.description} | GST ${r.gst_rate ?? '?'}% | BCD ${r.bcd_rate ?? '?'}% | ${r.policy ?? ''}`).join('\n');
+  return `\n\n📚 OFFICIAL ITC-HS REFERENCE — source: ${src}${eff}. When your classified HS code matches a row here, use these EXACT GST/BCD rates and mark them "verified (source: ${src})". For codes NOT in this table, label GST/BCD as "AI estimate — verify on CBIC/DGFT":\n${lines}`;
+}
+
+// Bulk upsert from an official dataset (used by scripts/ingest-hs-reference.ts).
+export function ingestHsReference(rows: HsReference[]): number {
+  const d = getDb();
+  const stmt = d.prepare(`INSERT INTO hs_reference (hs_code, description, gst_rate, bcd_rate, policy, source, effective_date, updated_at)
+    VALUES (@hs_code, @description, @gst_rate, @bcd_rate, @policy, @source, @effective_date, datetime('now'))
+    ON CONFLICT(hs_code) DO UPDATE SET description=@description, gst_rate=@gst_rate, bcd_rate=@bcd_rate, policy=@policy, source=@source, effective_date=@effective_date, updated_at=datetime('now')`);
+  const txn = d.transaction((items: HsReference[]) => { for (const r of items) stmt.run(r); });
+  txn(rows);
+  return rows.length;
 }
 
 export interface ShipmentAlert {

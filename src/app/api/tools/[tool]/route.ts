@@ -2,7 +2,7 @@ import { NextResponse } from 'next/server';
 import { getServerSession } from 'next-auth';
 import { authOptions } from '@/lib/auth';
 import { queryTool, queryToolWithContext, getToolPrompt, AIServiceError } from '@/lib/anthropic';
-import { incrementQueryCount, getUserQueryCount, logQuery, getCompanyBySlug, getRealImportersByHSCode, normalizeCompanyName } from '@/lib/db';
+import { incrementQueryCount, getUserQueryCount, logQuery, getCompanyBySlug, getRealImportersByHSCode, normalizeCompanyName, getHsReferenceForPrompt } from '@/lib/db';
 import { getDemoResponse } from '@/lib/demo-responses';
 import { fetchLiveRates } from '@/app/api/exchange-rates/route';
 import { canAccessTool, type SubscriptionTier } from '@/lib/access-control';
@@ -177,6 +177,15 @@ export async function POST(req: Request, { params }: { params: Promise<{ tool: s
         }
       } catch { /* BoL DB may be empty — proceed with AI-only */ }
     }
+
+    // ── Ground HS-code classification against the official ITC-HS reference ──
+    if (tool === 'hs-code') {
+      try {
+        const grounding = getHsReferenceForPrompt();
+        if (grounding) systemPrompt += grounding;
+      } catch { /* reference table empty — AI-only, clearly labelled as estimate */ }
+    }
+
     const isFollowUp = conversationHistory.length > 0;
 
     // Try real AI first, fallback to demo
